@@ -64,6 +64,8 @@ public static class BreakText
         ["kindMicro"] = "Short reminder",
         ["set"] = "Set {0} of {1}",
         ["rest"] = "Rest",
+        ["restNext"] = "Rest. Next: set {0} of {1}.",
+        ["restFree"] = "Stay away from the screen. Walk, stand, or rest lying down.",
         ["reopenApps"] = "Reopening {0}",
         ["disclaimer"] = "General suggestions, not medical advice. Check them with your physiotherapist or doctor, and stop any movement at the first discomfort.",
         // history
@@ -118,6 +120,8 @@ public static class BreakText
         ["kindMicro"] = "Reamintire scurtă",
         ["set"] = "Seria {0} din {1}",
         ["rest"] = "Odihnă",
+        ["restNext"] = "Odihnă. Urmează seria {0} din {1}.",
+        ["restFree"] = "Stai departe de ecran. Plimbă-te, stai în picioare sau odihnește-te întins.",
         ["reopenApps"] = "Redeschid {0}",
         ["disclaimer"] = "Sugestii generale, nu sfat medical. Confirmă-le cu kinetoterapeutul sau medicul și oprește orice mișcare la prima senzație de disconfort.",
         ["hCompleted"] = "Complet",

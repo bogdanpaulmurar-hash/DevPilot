@@ -1,6 +1,7 @@
 <Window x:Class="DevPilot.UI.Breaks.BreakOverlayWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:br="clr-namespace:DevPilot.UI.Breaks"
         Title="DevPilot break"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" Topmost="True" ResizeMode="NoResize" ShowActivated="False"
@@ -25,6 +26,8 @@
                         <TextBlock x:Name="StepTitle" FontSize="18" FontWeight="SemiBold"/>
                         <TextBlock x:Name="StepClock" HorizontalAlignment="Right" Foreground="#A2A6AD" VerticalAlignment="Center"/>
                     </Grid>
+                    <TextBlock x:Name="SetText" Foreground="#A2A6AD" Margin="0,2,0,0" Visibility="Collapsed"/>
+                    <br:FigureView x:Name="Figure" Width="320" Height="224" Margin="0,10,0,0" HorizontalAlignment="Center" Visibility="Collapsed"/>
                     <TextBlock x:Name="StepText" Margin="0,10,0,0" TextWrapping="Wrap" LineHeight="24"/>
                     <TextBlock x:Name="NextText" Margin="0,12,0,0" Foreground="#A2A6AD" FontSize="13"/>
                 </StackPanel>

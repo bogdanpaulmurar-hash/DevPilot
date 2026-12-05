@@ -3,17 +3,17 @@ using DevPilot.Models;
 namespace DevPilot.Core.Breaks;
 
 /// <summary>One part of the break's timeline: a set of an exercise, or a rest.</summary>
-public sealed record BreakStep(BreakExercise? Exercise, TimeSpan Start, TimeSpan Length, int Set = 1, int Sets = 1, bool IsRest = false)
+public sealed record BreakStep(BreakExercise? Exercise, TimeSpan Start, TimeSpan Length, int Set = 1, int Sets = 1, bool IsRest = false, string Language = "en")
 {
     public TimeSpan End => Start + Length;
-    public string Title => IsRest || Exercise is null ? "Rest" : Exercise.Name;
+    public string Title => IsRest || Exercise is null ? BreakText.Get(Language, "rest") : Exercise.Name;
     /// <summary>"Set 1 of 2", or empty for a single set and for a rest.</summary>
-    public string SetLabel => !IsRest && Exercise is not null && Sets > 1 ? $"Set {Set} of {Sets}" : string.Empty;
+    public string SetLabel => !IsRest && Exercise is not null && Sets > 1 ? BreakText.Get(Language, "set", Set, Sets) : string.Empty;
     /// <summary>Animation id (empty = none). A rest keeps the animation of the exercise it follows, paused by the view.</summary>
     public string Animation => Exercise?.Animation ?? string.Empty;
 
     public IReadOnlyList<string> Steps => IsRest || Exercise is null
-        ? [Exercise is not null && Set < Sets ? $"Rest. Next: set {Set + 1} of {Sets}." : "Stay away from the screen. Walk, stand, or rest lying down."]
+        ? [Exercise is not null && Set < Sets ? BreakText.Get(Language, "restNext", Set + 1, Sets) : BreakText.Get(Language, "restFree")]
         : Exercise.Steps.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
 }
 
@@ -41,7 +41,7 @@ public static class BreakPlan
         return BreakScheduler.Duration(rule);
     }
 
-    public static IReadOnlyList<BreakStep> Build(BreakRule rule, IReadOnlyList<BreakExercise> library)
+    public static IReadOnlyList<BreakStep> Build(BreakRule rule, IReadOnlyList<BreakExercise> library, string language = "en")
     {
         var total = DurationOf(rule, library);
         var steps = new List<BreakStep>();
@@ -56,12 +56,12 @@ public static class BreakPlan
             {
                 if (at >= total) break;
                 var l = at + len > total ? total - at : len;
-                steps.Add(new BreakStep(ex, at, l, set, sets));
+                steps.Add(new BreakStep(ex, at, l, set, sets, Language: language));
                 at += l;
                 if (set < sets && rest > TimeSpan.Zero && at < total)
                 {
                     var r = at + rest > total ? total - at : rest;
-                    steps.Add(new BreakStep(ex, at, r, set, sets, IsRest: true));
+                    steps.Add(new BreakStep(ex, at, r, set, sets, IsRest: true, Language: language));
                     at += r;
                 }
             }
@@ -70,7 +70,7 @@ public static class BreakPlan
         if (at < total)
         {
             if (steps.Count == 1 && steps[0].Sets == 1) steps[0] = steps[0] with { Length = total };
-            else steps.Add(new BreakStep(null, at, total - at));
+            else steps.Add(new BreakStep(null, at, total - at, Language: language));
         }
         return steps;
     }

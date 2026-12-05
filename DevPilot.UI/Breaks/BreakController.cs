@@ -280,7 +280,7 @@ public sealed class BreakController : ObservableObject
             foreach (var o in _overlays)
             {
                 o.SetTime(BreakPlan.Clock(left), progress);
-                if (step is not null) o.SetStep(step.Title, steps, stepClock, next, index < _plan.Count - 1);
+                if (step is not null) o.SetStep(step.Title, steps, stepClock, next, index < _plan.Count - 1, step.SetLabel, step.Animation, step.IsRest);
                 o.SetSkipLabel(skipLabel);
                 o.HoldTime = TimeSpan.FromSeconds(Settings.SkipHoldSeconds);
             }
@@ -348,7 +348,7 @@ public sealed class BreakController : ObservableObject
     private void ShowBreak(BreakRule rule)
     {
         CloseOverlays();
-        _plan = BreakPlan.Build(rule, Settings.Exercises);
+        _plan = BreakPlan.Build(rule, Settings.Exercises, Lang);
         _manualStep = -1;
         _log.LogInformation("Break {Rule} started ({Minutes} min)", rule.Name, rule.DurationMinutes);
         if (rule.Display == BreakDisplay.Card)
@@ -501,14 +501,14 @@ public sealed class BreakController : ObservableObject
             null, T("hintLeft", 30),
             [(T("startNow"), true, () => { }), (T("plusMin", 5), false, () => { }), (T("plusMin", 10), false, () => { }), (T("plusMin", 15), false, () => { })]);
         card.SetCountdown("2:00");
-        var plan = BreakPlan.Build(rule, Settings.Exercises);
+        var plan = BreakPlan.Build(rule, Settings.Exercises, Lang);
         var overlay = new BreakOverlayWindow(new ScreenInfo("preview", 0, 0, 1280, 800, true), Settings.OverlayOpacity);
         overlay.SetTexts(T("nextExercise"), T("holdToSkip"), T("typeSkip"), T("endBreak"));
         overlay.SetBreak(rule.Name, rule.Message, T("disclaimer"), plan.Count > 1);
         overlay.SetTime("7:42", 0.04);
         if (plan.Count > 0)
             overlay.SetStep(plan[0].Title, string.Join(Environment.NewLine, plan[0].Steps.Select(l => "·  " + l)), "2:42",
-                plan.Count > 1 ? T("nextStep", plan[1].Title) : string.Empty, plan.Count > 1);
+                plan.Count > 1 ? T("nextStep", plan[1].Title) : string.Empty, plan.Count > 1, plan[0].SetLabel, plan[0].Animation);
         overlay.SetSkipLabel(T("holdToSkipLeft", Settings.SkipsPerDay));
         return (card, overlay);
     }
