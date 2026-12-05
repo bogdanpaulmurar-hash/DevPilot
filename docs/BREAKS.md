@@ -83,6 +83,16 @@ An exercise can have an **animation** (`FigureAnimations`): a looping stick figu
 joint angles, shown on the overlay and as a preview in the editor. Animation ids are stored in the configuration and
 never renamed; your own exercises have none unless you pick one.
 
+**Switching exercises off and spine direction.** Each exercise has *In my program*; off means it is used nowhere. The
+shipped exercises carry a label: *neutral* (stabilising, no bending either way; on), or *extension* / *flexion*
+(bending one way; **off**, with a warning as the first step). Which direction suits a disc problem differs between people
+(a physiotherapist finds it by testing movements and watching whether the symptoms move toward the back and away from
+the leg), so DevPilot never switches a directional exercise on by itself and no default program contains one.
+Sources behind the suggestions: StatPearls, *McKenzie Back Exercises* (NCBI Bookshelf NBK539720); an orthopaedic
+clinic's lumbar herniated disc physical therapy prescription (phases, directional preference, no flexion-based
+strengthening early on); Romanian physiotherapy guides on movements to avoid and to do (kinetic.ro, homekineto.ro,
+romedic.ro). They are general information, not a plan for any one person.
+
 ## Closing apps
 
 A reminder can close the apps listed under *Apps to close* (Teams by default in the list) while it runs. Apps are asked

@@ -63,6 +63,29 @@ public static class BreakTranslations
         ("Light (busy day)", "Ușor (zi aglomerată)"),
     ];
 
+    private const string WarnRo = "Doar dacă kinetoterapeutul a constatat că această direcție de mișcare îți ameliorează simptomele; altfel lasă exercițiul dezactivat.";
+
+    // Exercises added in 2.28: matched by id against the English text of the catalog.
+    private static readonly Dictionary<string, (string Name, string Steps)> ByExercise = new()
+    {
+        [BreakCatalog.ExBirdDog] = ("Patrupedie: braț și picior opuse",
+            "În patru labe, mâinile sub umeri, genunchii sub șolduri, spatele drept, gâtul lung.\nÎntărește ușor abdomenul, apoi glisează un braț înainte și piciorul opus înapoi până ajung în linie cu spatele; nu lăsa șoldurile să se rotească și zona lombară să cadă.\nȚine 3 secunde, revino încet și schimbă partea.\nLucrează: mușchii abdominali profunzi, fesierii, extensorii spatelui, stabilizatorii umărului. Oprește-te la primul disconfort."),
+        [BreakCatalog.ExDeadBug] = ("Gândacul întors (dead bug)",
+            "Întinde-te pe spate, brațele în sus deasupra umerilor, șoldurile și genunchii îndoiți la 90°, abdomenul ușor încordat ca zona lombară să rămână nemișcată pe podea.\nCoboară lent un braț peste cap și piciorul opus întins, fără să arcuiești spatele.\nRevino și schimbă partea.\nLucrează: abdominalii profunzi (transvers), flexorii șoldului controlați. Oprește-te la primul disconfort."),
+        [BreakCatalog.ExHinge] = ("Aplecare din șold la perete",
+            "Stai cu spatele la perete, la o palmă distanță, picioarele la lățimea șoldurilor, genunchii ușor îndoiți.\nDu șoldurile drept în spate până ating peretele; spatele rămâne drept, pieptul se apleacă din șolduri.\nÎmpinge în tălpi ca să te ridici, strângând fesierii.\nLucrează: fesierii și ischiogambierii; exersează aplecarea fără rotunjirea zonei lombare."),
+        [BreakCatalog.ExBrace] = ("Încordarea abdominală ușoară",
+            "Stai drept pe scaun sau întins pe spate cu genunchii îndoiți.\nExpiră și trage ușor abdomenul spre interior, ca și cum ai strânge o curea cu o gaură; nu ține respirația.\nȚine 5–10 secunde respirând normal, apoi relaxează. Repetă.\nLucrează: abdominalii profunzi (transvers) și planșeul pelvin."),
+        [BreakCatalog.ExGlutes] = ("Strângerea fesierilor",
+            "Stai în picioare sau întins pe spate.\nStrânge fesierii 5 secunde; spatele rămâne nemișcat, fără arcuire.\nRelaxează lent. Repetă.\nLucrează: mușchiul fesier mare."),
+        [BreakCatalog.ExProne] = ("Pe burtă, sprijinit pe coate",
+            WarnRo + "\nÎntinde-te pe burtă, apoi ridică-te încet pe antebrațe, coatele sub umeri, șoldurile rămân pe podea, spatele relaxat.\nRămâi 10–20 de secunde, coboară lent. Repetă de câteva ori.\nOprește-te dacă durerea se extinde pe picior sau se agravează. Lucrează: extensorii spatelui; întinde peretele abdominal."),
+        [BreakCatalog.ExStandExt] = ("În picioare, aplecare spre spate",
+            WarnRo + "\nStai cu picioarele la lățimea șoldurilor, mâinile în zona lombară, degetele spre spate.\nÎnclină-te ușor spre spate din talie cât e confortabil, genunchii drepți; ține 1–2 secunde și revino. De 5–10 ori.\nOprește-te dacă durerea se extinde pe picior sau se agravează. Lucrează: extensorii spatelui (aplecare ușoară spre spate)."),
+        [BreakCatalog.ExKneeChest] = ("Un genunchi la piept",
+            WarnRo + "\nÎntinde-te pe spate cu genunchii îndoiți. Adu un genunchi spre piept cu ambele mâini, ține 15–20 de secunde, coboară lent și schimbă piciorul.\nNu trage cu forță; oprește-te la primul disconfort. Lucrează: întinde zona lombară și fesierii; flexorii șoldului ridică piciorul."),
+    };
+
     /// <summary>The built-in text in the wanted language, or the text unchanged when it is not a built-in one.</summary>
     public static string Localize(string text, string language)
     {
@@ -70,6 +93,12 @@ public static class BreakTranslations
         bool ro = BreakText.Normalize(language) == BreakText.Romanian;
         foreach (var (en, roText) in Phrases)
             if (text == en || text == roText) return ro ? roText : en;
+        foreach (var ex in BreakCatalog.SuggestedExercises())
+        {
+            if (!ByExercise.TryGetValue(ex.Id, out var r)) continue;
+            if (text == ex.Name || text == r.Name) return ro ? r.Name : ex.Name;
+            if (text == ex.Steps || text == r.Steps) return ro ? r.Steps : ex.Steps;
+        }
         return text;
     }
 

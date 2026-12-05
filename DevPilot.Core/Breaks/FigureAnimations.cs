@@ -129,6 +129,12 @@ public static class FigureAnimations
     public const string KneeSqueeze = "knee-squeeze";
     public const string KneeDrop = "knee-drop";
     public const string CalmBreathing = "calm-breathing";
+    public const string BirdDog = "bird-dog";
+    public const string DeadBug = "dead-bug";
+    public const string HipHinge = "hip-hinge-wall";
+    public const string ProneElbows = "prone-elbows";
+    public const string StandingExtension = "standing-extension";
+    public const string KneeToChest = "knee-to-chest";
 
     private static readonly double[][] Floor90 = [[10, 90, 150, 90]];
 
@@ -197,6 +203,43 @@ public static class FigureAnimations
         var breathing = new FigureAnimation(CalmBreathing, "Calm breathing", new FigureLens(), Floor90,
             [K(0, breathIn), K(4, breathOut), K(10, breathIn)]);
 
-        return [heel, wall, walk, legs, bridge, squeeze, drop, breathing];
+        // Bird dog (quadruped, seen from the side, head to the right): opposite arm and leg reach out level with the back.
+        var quad = new FigureLens(Thigh: 27, Shin: 22, Foot: 6);
+        var qRest = P(50, 55, 90, (0, 0), (0, 0), (0, 90, 90), (0, 90, 90));
+        var qReach = P(50, 55, 90, (90, 0), (0, 0), (-90, 0, 60), (0, 90, 90));
+        var bird = new FigureAnimation(BirdDog, "Bird dog (opposite arm and leg)", quad, [[10, 83, 150, 83]],
+            [K(0, qRest), K(1, qRest), K(3, qReach), K(7, qReach), K(9, qRest), K(10, qRest)]);
+
+        // Dead bug (lying on the back, head to the left): arms up and knees over hips; opposite arm overhead and leg out, low back kept still.
+        var dbRest = P(70, 82, -90, (180, 0), (180, 0), (180, 90, 0), (180, 90, 0));
+        var dbReach = P(70, 82, -90, (270, 0), (180, 0), (100, 0, 0), (180, 90, 0));
+        var dead = new FigureAnimation(DeadBug, "Dead bug (opposite arm and leg)", new FigureLens(), [[10, 86, 150, 86]],
+            [K(0, dbRest), K(1, dbRest), K(3.5, dbReach), K(5, dbReach), K(7.5, dbRest), K(8.5, dbRest)]);
+
+        // Hip hinge at a wall: bottom travels back until it touches the wall, back stays straight, knees soft.
+        var hUp = P(50, 50, 0, (10, 10), (10, 10), (0, 0, 0), (0, 0, 0));
+        var hBack = P(44, 50.6, 45, (20, 10), (20, 10), (14, 10.6, 0), (14, 10.6, 0));
+        var hinge = new FigureAnimation(HipHinge, "Hip hinge at the wall", new FigureLens(), [[10, 90, 150, 90], [38, -15, 38, 90]],
+            [K(0, hUp), K(1, hUp), K(3.5, hBack), K(5, hBack), K(7.5, hUp), K(8.5, hUp)]);
+
+        // Lying face down, rising onto the forearms (extension direction: only when a physiotherapist confirmed it eases the symptoms).
+        var pFlat = P(40, 80, 88, (90, 0), (90, 0), (-90, 0, 0), (-90, 0, 0));
+        var pElbows = P(40, 80, 65, (0, 90), (0, 90), (-90, 0, 0), (-90, 0, 0));
+        var prone = new FigureAnimation(ProneElbows, "Lying face down, up on the elbows", new FigureLens(), [[10, 84, 150, 84]],
+            [K(0, pFlat), K(1, pFlat), K(3, pElbows), K(8, pElbows), K(10, pFlat), K(11, pFlat)]);
+
+        // Standing, hands at the small of the back, gently leaning back (extension direction).
+        var sUp = P(60, 50, 0, (-35, 85), (-35, 85), (0, 0, 0), (0, 0, 0));
+        var sBack = P(62, 50, -13, (-35, 85), (-35, 85), (0, 0, 0), (0, 0, 0));
+        var standExt = new FigureAnimation(StandingExtension, "Standing, leaning back with hands on the hips", new FigureLens(), Floor90,
+            [K(0, sUp), K(1, sUp), K(3, sBack), K(5, sBack), K(7, sUp), K(8, sUp)]);
+
+        // One knee to the chest, lying (flexion direction).
+        var kUp = P(70, 82, -90, (80, 0), (80, 0), (135, 110, 0), (135, 110, 0));
+        var kChest = P(70, 82, -90, (131, 0), (80, 0), (215, 120, 0), (135, 110, 0));
+        var kneeChest = new FigureAnimation(KneeToChest, "One knee to the chest (lying)", new FigureLens(), [[10, 86, 150, 86]],
+            [K(0, kUp), K(1, kUp), K(3, kChest), K(6, kChest), K(8, kUp), K(9, kUp)]);
+
+        return [heel, wall, walk, legs, bridge, squeeze, drop, breathing, bird, dead, hinge, prone, standExt, kneeChest];
     }
 }
