@@ -2,6 +2,12 @@
 
 Manual test steps per version (what you do → what should happen). Automated tests run in GitHub Actions.
 
+## 2.30.0 — Home exercises
+
+1. Exercises: the five new lying / sit-to-stand exercises are listed and on, each with an animation preview that matches its description (ball on the knees pushed away; knees in and out on the ball; crossed ankle drawn up; straight leg raised; sit, stand, toes, heels, sit).
+2. Presets: *At home (lying exercises)* → *Use this preset* → *Start now* on *Home exercises* → the overlay goes through the exercises with "Set 1 of 3" and rests.
+3. Pelvic lift: steps mention the braced belly and back (only if you had not changed them).
+
 ## 2.29.0 — Desk exercises
 
 1. Exercises: *Calf raise on a step*, *Toe and heel, alternating*, *Knee drive at a banister*, *Seated ball press* are listed and on. Preview: calf raise rises onto the toes, the knee drive lifts one knee with the trunk leaning slightly forward and hands on the rail, the ball press pushes the ball forward with straight arms.

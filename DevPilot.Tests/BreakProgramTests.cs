@@ -186,4 +186,17 @@ public class BreakProgramTests
         Assert.StartsWith("Doar dacă kinetoterapeutul", s.Exercises.First(e => e.Id == BreakCatalog.ExProne).Steps);
         Assert.Equal("Patrupedie: braț și picior opuse", s.Exercises.First(e => e.Id == BreakCatalog.ExBirdDog).Name);
     }
+
+    [Fact]
+    public void Users_on_the_previous_seed_get_the_home_exercises_and_the_bridge_text_once()
+    {
+        var s = new BreakSettings { SeedVersion = 4 };
+        s.Exercises.Add(new BreakExercise { Id = BreakCatalog.ExBridge, Name = "Pelvic lift", Steps = BreakCatalog.BridgeStepsV1 });
+        s.Exercises.Add(new BreakExercise { Id = BreakCatalog.ExHeelBall, Name = "Mine", Steps = "own" });
+        BreakCatalog.Normalize(s);
+        Assert.Contains(s.Exercises, e => e.Id == BreakCatalog.ExPeanutPull && e.Enabled);
+        Assert.Equal(BreakCatalog.BridgeSteps, s.Exercises.First(e => e.Id == BreakCatalog.ExBridge).Steps);
+        Assert.Equal("own", s.Exercises.First(e => e.Id == BreakCatalog.ExHeelBall).Steps);
+        Assert.Contains(BreakCatalog.BuiltInPresets(), p => p.Id == BreakCatalog.PresetHome);
+    }
 }
