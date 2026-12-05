@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.31.0
+- **Breaks: how-does-the-back-feel log and warning signs.** On the Breaks page, one tap on 0-10 saves a note (no free text, local file only); the last days show count, average and highest. A fixed card lists signs that mean "stop and contact a doctor". Not medical advice.
+- Calendar reader (Outlook): no second reader thread after switching the option off and on quickly; one bad item no longer stops a pass.
+
 ## 2.30.0
 - **Breaks: home exercises lying down, with animations.** Lying with a ball on the knees, pressing it away; knees pulled in and stretched out on a peanut ball; ankle over the knee drawn up with the leg on the ball; straight leg raised with a strap while the other calf rests on the ball; sit to stand with a ball between the knees, up on the toes. The pelvic lift steps now say to keep the belly and back braced (if you had not edited them). New preset *At home (lying exercises)*. Muscles listed, Romanian included. Each says to stay within the range that does not hurt.
 

@@ -155,6 +155,15 @@ public sealed class BreaksViewModel : ObservableObject, IPage
     public ObservableCollection<BreakScreenVM> Screens { get; } = [];
     public ObservableCollection<BreakPresetVM> Presets { get; } = [];
     public ObservableCollection<HistoryLineVM> History { get; } = [];
+    public ObservableCollection<string> PainDays { get; } = [];
+    public IReadOnlyList<int> PainScores { get; } = Enumerable.Range(0, 11).ToList();
+    public ICommand SetPainCommand { get; }
+    private string _painSaved = string.Empty;
+    public string PainSaved { get => _painSaved; private set => Set(ref _painSaved, value); }
+    public string PainTitle => BreakText.Get(Settings.Language, "painTitle");
+    public string PainHint => BreakText.Get(Settings.Language, "painHint");
+    public string AlarmTitle => BreakText.Get(Settings.Language, "alarmTitle");
+    public string AlarmText => BreakText.Get(Settings.Language, "alarmText");
     public ObservableCollection<QuietPeriodVM> Quiet { get; } = [];
     public ObservableCollection<PauseAppVM> PauseApps { get; } = [];
     public IReadOnlyList<AnimationChoiceVM> Animations { get; } =
@@ -235,6 +244,13 @@ public sealed class BreaksViewModel : ObservableObject, IPage
             BuildPauseApps();
         });
         ShiftProgramCommand = new RelayCommand(Controller.ShiftProgram);
+        SetPainCommand = new RelayCommand((object? p) =>
+        {
+            var score = p is int i ? i : int.TryParse(p?.ToString(), out var n) ? n : 0;
+            Controller.Pain.Add(score, DateTime.Now);
+            PainSaved = BreakText.Get(Settings.Language, "painSaved", score);
+            BuildPain();
+        });
         TakeBreakCommand = new RelayCommand(() => Controller.TakeBreakNow());
         PauseHourCommand = new RelayCommand(() => Controller.PauseFor(TimeSpan.FromHours(1)));
         PauseTodayCommand = new RelayCommand(() => Controller.PauseFor(null));
@@ -279,11 +295,22 @@ public sealed class BreaksViewModel : ObservableObject, IPage
             BuildHistory();
             OnPropertyChanged();
             OnPropertyChanged(nameof(Disclaimer));
+            OnPropertyChanged(nameof(PainTitle));
+            OnPropertyChanged(nameof(PainHint));
+            OnPropertyChanged(nameof(AlarmTitle));
+            OnPropertyChanged(nameof(AlarmText));
         }
+    }
+
+    public void BuildPain()
+    {
+        PainDays.Clear();
+        foreach (var d in Controller.Pain.Recent(DateTime.Now, 7)) PainDays.Add(PainLog.Describe(d, Settings.Language));
     }
 
     public void BuildHistory()
     {
+        BuildPain();
         History.Clear();
         var now = DateTime.Now;
         var lang = Settings.Language;

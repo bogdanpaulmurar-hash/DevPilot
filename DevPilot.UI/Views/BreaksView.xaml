@@ -42,6 +42,34 @@
                 </StackPanel>
             </Border>
 
+            <!-- Pain note and warning signs -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="{Binding PainTitle}" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="{Binding PainHint}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <ItemsControl ItemsSource="{Binding PainScores}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding}" Width="38" Margin="0,0,6,6"
+                                        Command="{Binding DataContext.SetPainCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding PainSaved}" Style="{StaticResource Hint}"/>
+                    <ItemsControl ItemsSource="{Binding PainDays}" Margin="0,6,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate><TextBlock Text="{Binding}" Style="{StaticResource Hint}" Margin="0,1,0,1"/></DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding AlarmTitle}" FontWeight="SemiBold" Margin="0,14,0,2"/>
+                    <TextBlock Text="{Binding AlarmText}" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
             <!-- History -->
             <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                 <StackPanel>
