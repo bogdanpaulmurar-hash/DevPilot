@@ -50,6 +50,10 @@ public class BreakExercise
     public string Animation { get; set; } = string.Empty;
     /// <summary>True for the suggestions DevPilot ships (they can still be edited or removed).</summary>
     public bool Suggested { get; set; }
+    /// <summary>Switched off = never used in any reminder (without losing the exercise or its place in the reminders).</summary>
+    public bool Enabled { get; set; } = true;
+    /// <summary>Direction of the spine movement: "" (none or not spinal), "neutral", "extension" or "flexion". Only a label; directional ones ship switched off.</summary>
+    public string Direction { get; set; } = string.Empty;
 }
 
 /// <summary>A named set of rules the user can switch to (for example "Return to office" or "Normal").</summary>

@@ -88,10 +88,32 @@ public sealed class BreakRuleVM
     public required ICommand TakeNowCommand { get; init; }
 }
 
-public sealed class BreakExerciseVM
+public sealed class BreakExerciseVM : ObservableObject
 {
     public required BreakExercise Exercise { get; init; }
     public required ICommand RemoveCommand { get; init; }
+    public required Action<BreakExercise> EnabledChanged { get; init; }
+
+    /// <summary>Off = left out of every reminder; the exercise and its ticks stay.</summary>
+    public bool InProgram
+    {
+        get => Exercise.Enabled;
+        set
+        {
+            if (value == Exercise.Enabled) return;
+            Exercise.Enabled = value;
+            OnPropertyChanged();
+            EnabledChanged(Exercise);
+        }
+    }
+
+    public string DirectionNote => Exercise.Direction switch
+    {
+        BreakCatalog.DirNeutral => "Spine: neutral (no bending either way)",
+        BreakCatalog.DirExtension => "Spine: backward bending (extension). Only if your physiotherapist confirmed it suits you.",
+        BreakCatalog.DirFlexion => "Spine: forward bending (flexion). Only if your physiotherapist confirmed it suits you.",
+        _ => string.Empty,
+    };
 }
 
 public sealed class BreakScreenVM(ScreenInfo screen, int index, BreakSettings s, IConfigStore config) : ObservableObject
@@ -362,7 +384,7 @@ public sealed class BreaksViewModel : ObservableObject, IPage
             Rules.Add(new BreakRuleVM
             {
                 Rule = rule,
-                Choices = new(Settings.Exercises.Select(e => new ExerciseChoiceVM(rule, e, _config))),
+                Choices = new(Settings.Exercises.Where(e => e.Enabled).Select(e => new ExerciseChoiceVM(rule, e, _config))),
                 RemoveCommand = new RelayCommand(() =>
                 {
                     Settings.Rules.Remove(rule);
@@ -383,6 +405,7 @@ public sealed class BreaksViewModel : ObservableObject, IPage
             Exercises.Add(new BreakExerciseVM
             {
                 Exercise = ex,
+                EnabledChanged = _ => { Touch(); Application.Current.Dispatcher.BeginInvoke(BuildRules); },
                 RemoveCommand = new RelayCommand(() =>
                 {
                     Settings.Exercises.Remove(ex);

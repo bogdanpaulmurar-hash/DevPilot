@@ -26,7 +26,7 @@ public static class BreakPlan
         var total = TimeSpan.Zero;
         foreach (var id in rule.ExerciseIds)
         {
-            if (library.FirstOrDefault(e => e.Id == id) is not { } ex) continue;
+            if (library.FirstOrDefault(e => e.Id == id && e.Enabled) is not { } ex) continue;
             int sets = Math.Clamp(ex.Sets, 1, 10);
             total += TimeSpan.FromSeconds(Math.Max(10, ex.DurationSeconds) * sets + Math.Clamp(ex.RestSeconds, 0, 300) * (sets - 1));
         }
@@ -48,7 +48,7 @@ public static class BreakPlan
         var at = TimeSpan.Zero;
         foreach (var id in rule.ExerciseIds)
         {
-            if (library.FirstOrDefault(e => e.Id == id) is not { } ex) continue;
+            if (library.FirstOrDefault(e => e.Id == id && e.Enabled) is not { } ex) continue;
             int sets = Math.Clamp(ex.Sets, 1, 10);
             var len = TimeSpan.FromSeconds(Math.Max(10, ex.DurationSeconds));
             var rest = TimeSpan.FromSeconds(Math.Clamp(ex.RestSeconds, 0, 300));

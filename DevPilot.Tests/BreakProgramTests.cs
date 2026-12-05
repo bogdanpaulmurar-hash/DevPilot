@@ -144,4 +144,46 @@ public class BreakProgramTests
         Assert.Equal("mine", s.Exercises.First(e => e.Id == BreakCatalog.ExWalk).Steps);
         Assert.Contains(s.PauseApps, a => a.ProcessName == "ms-teams");
     }
+
+    [Fact]
+    public void A_switched_off_exercise_is_left_out_of_the_plan_and_the_duration()
+    {
+        var a = new BreakExercise { Id = "a", Name = "A", DurationSeconds = 60 };
+        var b = new BreakExercise { Id = "b", Name = "B", DurationSeconds = 60, Enabled = false };
+        var rule = new BreakRule { Id = "r", Name = "R", DurationMinutes = 5, AutoDuration = true, ExerciseIds = ["a", "b"] };
+        var steps = BreakPlan.Build(rule, [a, b]);
+        Assert.DoesNotContain(steps, st => st.Exercise?.Id == "b");
+        Assert.Equal(TimeSpan.FromSeconds(60), BreakPlan.DurationOf(rule, [a, b]));
+        Assert.Equal("b", rule.ExerciseIds[1]); // the tick stays, so switching it on again restores it
+    }
+
+    [Fact]
+    public void Exercises_that_bend_the_spine_one_way_ship_switched_off_and_warn()
+    {
+        var all = BreakCatalog.SuggestedExercises();
+        var directional = all.Where(e => e.Direction is BreakCatalog.DirExtension or BreakCatalog.DirFlexion).ToList();
+        Assert.NotEmpty(directional);
+        Assert.All(directional, e =>
+        {
+            Assert.False(e.Enabled, e.Id);
+            Assert.StartsWith(BreakCatalog.DirectionalWarning, e.Steps);
+        });
+        Assert.All(all.Where(e => e.Direction == BreakCatalog.DirNeutral), e => Assert.True(e.Enabled, e.Id));
+        // none of the default programs uses a directional exercise
+        var inPrograms = BreakCatalog.BuiltInPresets().SelectMany(p => p.Rules).SelectMany(r => r.ExerciseIds).ToHashSet();
+        Assert.Empty(directional.Where(e => inPrograms.Contains(e.Id)));
+    }
+
+    [Fact]
+    public void New_exercises_are_added_by_migration_and_translate()
+    {
+        var s = new BreakSettings { SeedVersion = 2 };
+        BreakCatalog.Normalize(s);
+        Assert.Contains(s.Exercises, e => e.Id == BreakCatalog.ExBirdDog && e.Enabled);
+        Assert.False(s.Exercises.First(e => e.Id == BreakCatalog.ExProne).Enabled);
+        s.Language = "ro";
+        BreakTranslations.Apply(s);
+        Assert.StartsWith("Doar dacă kinetoterapeutul", s.Exercises.First(e => e.Id == BreakCatalog.ExProne).Steps);
+        Assert.Equal("Patrupedie: braț și picior opuse", s.Exercises.First(e => e.Id == BreakCatalog.ExBirdDog).Name);
+    }
 }

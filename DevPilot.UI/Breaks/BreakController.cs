@@ -353,7 +353,7 @@ public sealed class BreakController : ObservableObject
 
     private string ExerciseSummary(BreakRule rule)
     {
-        var names = rule.ExerciseIds.Select(id => Settings.Exercises.FirstOrDefault(e => e.Id == id)?.Name).Where(n => n is not null).ToList();
+        var names = rule.ExerciseIds.Select(id => Settings.Exercises.FirstOrDefault(e => e.Id == id && e.Enabled)?.Name).Where(n => n is not null).ToList();
         return names.Count == 0 ? string.Empty : " · " + string.Join(", ", names);
     }
 

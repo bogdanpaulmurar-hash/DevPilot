@@ -8,7 +8,7 @@ namespace DevPilot.Core.Breaks;
 /// </summary>
 public static class BreakCatalog
 {
-    public const int CurrentSeed = 2;
+    public const int CurrentSeed = 3;
 
     public const string ExWalk = "sx-walk";
     public const string ExStand = "sx-stand";
@@ -23,6 +23,21 @@ public static class BreakCatalog
     public const string ExBridge = "sx-bridge";
     public const string ExSqueeze = "sx-squeeze";
     public const string ExKneeDrop = "sx-knee-drop";
+    public const string ExBirdDog = "sx-bird-dog";
+    public const string ExDeadBug = "sx-dead-bug";
+    public const string ExHinge = "sx-hip-hinge";
+    public const string ExBrace = "sx-brace";
+    public const string ExGlutes = "sx-glutes";
+    public const string ExProne = "sx-prone-elbows";
+    public const string ExStandExt = "sx-standing-ext";
+    public const string ExKneeChest = "sx-knee-chest";
+
+    public const string DirNeutral = "neutral";
+    public const string DirExtension = "extension";
+    public const string DirFlexion = "flexion";
+
+    /// <summary>First line of the exercises that bend the spine one way: they ship switched off.</summary>
+    public const string DirectionalWarning = "Only if your physiotherapist found that this direction of movement eases your symptoms; otherwise leave this exercise switched off.";
 
     public const string RulePosture = "sr-posture";
     public const string RuleBreak = "sr-break";
@@ -51,6 +66,14 @@ public static class BreakCatalog
         Ex(ExWallWheel, "Wall wheel reach", 120, "Stand facing the wall, hands on the wheel at shoulder height.\nRoll the wheel slowly up the wall, only as far as it stays comfortable.\nRoll it back down. Do not arch the lower back.", FigureAnimations.WallWheel, sets: 2),
         Ex(ExBridge, "Pelvic lift", 60, "Lie on your back, knees bent, feet flat on the floor.\nLift the pelvis slowly, hold, lower slowly.\nStop before any pain.", FigureAnimations.Bridge, sets: 2, rest: 20),
         Ex(ExSqueeze, "Knee squeeze with a ball", 60, "Lie on your back, knees bent, a ball between the knees.\nSqueeze gently, hold for 5 seconds, release.\nBreathe normally.", FigureAnimations.KneeSqueeze, sets: 2, rest: 20),
+        Ex(ExBirdDog, "Bird dog", 60, "On hands and knees, hands under the shoulders, knees under the hips, back flat, neck long.\nTighten the belly gently, then slide one arm forward and the opposite leg back until both are level with your back; do not let the hips rotate or the lower back sag.\nHold 3 seconds, return slowly and change sides.\nWorks: deep abdominal muscles, glutes, back extensors, shoulder stabilisers. Stop at the first discomfort.", FigureAnimations.BirdDog, sets: 2, rest: 20, direction: DirNeutral),
+        Ex(ExDeadBug, "Dead bug", 60, "Lie on your back, arms up over the shoulders, hips and knees bent 90°, belly gently tightened so the lower back stays still on the floor.\nSlowly lower one arm overhead and the opposite leg out, without arching the back.\nReturn and change sides.\nWorks: deep abdominal muscles (transversus abdominis), hip flexors under control. Stop at the first discomfort.", FigureAnimations.DeadBug, sets: 2, rest: 20, direction: DirNeutral),
+        Ex(ExHinge, "Hip hinge at the wall", 60, "Stand with your back to a wall, a hand-length away, feet hip-width apart, knees slightly bent.\nSend the hips straight back until they touch the wall; the back stays straight and the chest leans forward from the hips.\nPush through the feet to stand up, squeezing the glutes.\nWorks: glutes and hamstrings; practises bending without rounding the lower back.", FigureAnimations.HipHinge, sets: 2, rest: 20, direction: DirNeutral),
+        Ex(ExBrace, "Abdominal bracing", 60, "Sit tall, or lie on your back with the knees bent.\nBreathe out and gently draw the belly in, as if closing a belt by one notch; do not hold your breath.\nHold 5–10 seconds while breathing normally, then relax. Repeat.\nWorks: deep abdominal muscles (transversus abdominis) and pelvic floor.", direction: DirNeutral),
+        Ex(ExGlutes, "Glute squeeze", 60, "Stand upright, or lie on your back.\nSqueeze the buttocks together for 5 seconds; keep the back still, no arching.\nRelease slowly. Repeat.\nWorks: gluteus maximus.", sets: 2, rest: 20, direction: DirNeutral),
+        Ex(ExProne, "Lying face down, up on the elbows", 120, DirectionalWarning + "\nLie face down, then slowly prop yourself on your forearms, elbows under the shoulders, hips staying on the floor and the back relaxed.\nStay 10–20 seconds, lower slowly. Repeat a few times.\nStop if pain spreads down the leg or gets worse. Works: back extensors; stretches the abdominal wall.", FigureAnimations.ProneElbows, direction: DirExtension, enabled: false),
+        Ex(ExStandExt, "Standing, leaning back", 60, DirectionalWarning + "\nStand with the feet hip-width apart, hands on the small of the back, fingers pointing back.\nLean back gently from the waist as far as is comfortable, knees straight; hold 1–2 seconds and return. 5–10 times.\nStop if pain spreads down the leg or gets worse. Works: back extensors (gentle backward bend).", FigureAnimations.StandingExtension, direction: DirExtension, enabled: false),
+        Ex(ExKneeChest, "One knee to the chest", 60, DirectionalWarning + "\nLie on your back with the knees bent. Bring one knee toward the chest with both hands, hold 15–20 seconds, lower slowly and change legs.\nNever pull hard; stop at the first discomfort. Works: stretches the lower back and glutes; hip flexors lift the leg.", FigureAnimations.KneeToChest, direction: DirFlexion, enabled: false),
         Ex(ExKneeDrop, "Knees to one side", 120, "Lie on your back, knees bent, feet flat.\nLower both knees slowly to one side, only to where it stays comfortable; stop at the first discomfort.\nBring them back and do the other side.", FigureAnimations.KneeDrop, sets: 2),
     ];
 
@@ -172,6 +195,12 @@ public static class BreakCatalog
             }
             if (s.PauseApps.Count == 0) s.PauseApps.Add(new PauseApp { ProcessName = "ms-teams", Restart = "ms-teams:" });
         }
+        if (s.SeedVersion < 3)
+        {
+            // Added in 2.28: more exercises (the ones that bend the spine one way ship switched off).
+            var have = s.Exercises.Select(e => e.Id).ToHashSet();
+            s.Exercises.AddRange(SuggestedExercises().Where(e => !have.Contains(e.Id)));
+        }
         s.SeedVersion = CurrentSeed;
         s.Language = BreakText.Normalize(s.Language);
 
@@ -182,6 +211,7 @@ public static class BreakCatalog
             e.Name ??= string.Empty;
             e.Steps ??= string.Empty;
             e.Animation = FigureAnimations.Find(e.Animation)?.Id ?? string.Empty;
+            e.Direction = e.Direction is DirNeutral or DirExtension or DirFlexion ? e.Direction : string.Empty;
             e.Sets = Math.Clamp(e.Sets, 1, 10);
             e.RestSeconds = Math.Clamp(e.RestSeconds, 0, 300);
             e.DurationSeconds = Math.Clamp(e.DurationSeconds, 10, Math.Clamp(s.MaxSetMinutes, 1, 60) * 60);
@@ -261,8 +291,8 @@ public static class BreakCatalog
         _ => "Break",
     };
 
-    private static BreakExercise Ex(string id, string name, int seconds, string steps, string animation = "", int sets = 1, int rest = 30) =>
-        new() { Id = id, Name = name, DurationSeconds = seconds, Steps = steps, Suggested = true, Animation = animation, Sets = sets, RestSeconds = rest };
+    private static BreakExercise Ex(string id, string name, int seconds, string steps, string animation = "", int sets = 1, int rest = 30, string direction = "", bool enabled = true) =>
+        new() { Id = id, Name = name, DurationSeconds = seconds, Steps = steps, Suggested = true, Animation = animation, Sets = sets, RestSeconds = rest, Direction = direction, Enabled = enabled };
 
     private static BreakRule Rule(string name, BreakKind kind, int every, int duration, string message, params string[] exercises) =>
         Rule(name, kind, every, duration, message, BreakDisplay.Overlay, exercises);

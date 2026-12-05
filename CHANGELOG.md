@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.28.0
+- **Breaks: more exercises, with a switch to leave any of them out.**
+  - Every exercise has *In my program*: switched off, it is left out of every reminder and the session length (the tick stays, so switching it on restores it).
+  - New neutral exercises (no bending either way): bird dog, dead bug, hip hinge at the wall (with animations), abdominal bracing, glute squeeze. Each lists the muscles that work.
+  - Exercises that bend the spine one way are labelled and ship **switched off**, with a first line saying to use them only if a physiotherapist found that direction eases the symptoms: lying face down up on the elbows, standing leaning back (extension), one knee to the chest (flexion). Their animations are included. Nothing is switched on or ticked for you.
+  - Everything is translated to Romanian with the break language.
+- Sources used for the suggestions are listed in `docs/BREAKS.md`. Tests: `BreakProgramTests` (+3).
+
 ## 2.27.0
 - **Breaks, round 2**: an exercise program that plans itself, animations, calendar, history and its own language.
   - **Sets and exercise sessions**: each exercise has sets, a rest between sets and a time per set (at most 5 min by default, *Longest set*). A reminder can last "as long as its exercises take". New preset *My program*: change position every 25 min, and an hourly session (seated heel raise with a ball, wall wheel reach, legs raised) of two sets each. New suggested exercises: seated heel raise, wall wheel reach, pelvic lift, knee squeeze with a ball, knees to one side.

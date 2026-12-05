@@ -2,6 +2,13 @@
 
 Manual test steps per version (what you do → what should happen). Automated tests run in GitHub Actions.
 
+## 2.28.0 — More exercises
+
+1. Breaks > Exercises: *Bird dog*, *Dead bug*, *Hip hinge at the wall* are listed and on; *Lying face down, up on the elbows*, *Standing, leaning back* and *One knee to the chest* are off, with a note about the spine direction and a first line about the physiotherapist.
+2. Untick *In my program* on *Heel raise* → it disappears from the reminders' exercise lists; start the exercise session → it is not there and the session is shorter. Tick it again → back, still ticked where it was.
+3. Tick a neutral exercise on *Exercise session* → *Start now* → the figure matches: bird dog (opposite arm and leg level with the back), dead bug (arm overhead, opposite leg out), hip hinge (bottom back to the wall, back straight).
+4. Language Română → the new names and steps are in Romanian, including the muscles line.
+
 ## 2.27.0 — Breaks, round 2
 
 1. Breaks page > *Language of the break screens* → Română. The status line, the buttons of the notice card and the exercise names switch to Romanian; switch back → English. A text you edited yourself stays as you wrote it. The rest of DevPilot does not change.

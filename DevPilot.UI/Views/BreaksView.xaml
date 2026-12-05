@@ -397,6 +397,8 @@
                                     </StackPanel>
                                     <Button Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE74D;" ToolTip="Remove" Command="{Binding RemoveCommand}" Margin="6,0,0,0"/>
                                 </Grid>
+                                <CheckBox Content="In my program (untick to leave it out of every reminder)" IsChecked="{Binding InProgram}" Margin="0,8,0,0"/>
+                                <TextBlock Text="{Binding DirectionNote}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                                 <WrapPanel Margin="0,8,0,0">
                                     <StackPanel Margin="0,0,18,6">
                                         <TextBlock Text="Sets" Style="{StaticResource FieldLabel}"/>
