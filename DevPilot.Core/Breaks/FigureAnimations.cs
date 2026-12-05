@@ -143,6 +143,8 @@ public static class FigureAnimations
     public const string LegCrossPull = "leg-cross-pull";
     public const string StrapLegRaise = "strap-leg-raise";
     public const string SitToStandBall = "sit-to-stand-ball";
+    public const string HeelSlide = "heel-slide";
+    public const string SideBridgeKnees = "side-bridge-knees";
 
     private static readonly double[][] Floor90 = [[10, 90, 150, 90]];
 
@@ -302,6 +304,20 @@ public static class FigureAnimations
             [[10, 70, 150, 70], [46, 52, 68, 52], [46, 52, 46, 26], [48, 52, 48, 70], [66, 52, 66, 70]],
             [K(0, ssSit), K(1, ssSit), K(2.4, ssMid), K(3.6, ssStand), K(4.2, ssStand), K(5.2, ssToes), K(6.4, ssToes), K(7.4, ssStand), K(8.6, ssMid), K(10, ssSit), K(11, ssSit)]);
 
-        return [heel, wall, walk, legs, bridge, squeeze, drop, breathing, bird, dead, hinge, prone, standExt, kneeChest, stepRaise, drive, press, lyingBall, peanut, legCross, strapRaise, sitStand];
+        // Heel slides, lying on the back (head to the left): one heel slides out until the leg is straight, back in, then the other.
+        var hsBent = P(70, 82, -90, (90, 0), (90, 0), (135, 90, 0), (135, 90, 0));
+        var hsOne = P(70, 82, -90, (90, 0), (90, 0), (90, 0, -60), (135, 90, 0));
+        var hsTwo = P(70, 82, -90, (90, 0), (90, 0), (135, 90, 0), (90, 0, -60));
+        var heelSlide = new FigureAnimation(HeelSlide, "Heel slides (lying on the back)", new FigureLens(), [[10, 86, 150, 86]],
+            [K(0, hsBent), K(1, hsBent), K(3.5, hsOne), K(4.5, hsOne), K(7, hsBent), K(8, hsBent), K(10.5, hsTwo), K(11.5, hsTwo), K(14, hsBent), K(15, hsBent)]);
+
+        // Side bridge from the knees, seen from the front: forearm on the floor, hips lift until shoulders, hips and knees line up.
+        var sbLens = new FigureLens(Shin: 5);
+        var sbDown = P(70, 84, -66, (0, -90), (0, -90), (84, 0, 0), (84, 0, 0));
+        var sbUp = P(70, 72, -90, (0, -90), (0, -90), (46, 0, 0), (46, 0, 0));
+        var sideBridge = new FigureAnimation(SideBridgeKnees, "Side bridge from the knees", sbLens, [[10, 86, 150, 86]],
+            [K(0, sbDown), K(1, sbDown), K(3, sbUp), K(7, sbUp), K(9, sbDown), K(10, sbDown)]);
+
+        return [heel, wall, walk, legs, bridge, squeeze, drop, breathing, bird, dead, hinge, prone, standExt, kneeChest, stepRaise, drive, press, lyingBall, peanut, legCross, strapRaise, sitStand, heelSlide, sideBridge];
     }
 }

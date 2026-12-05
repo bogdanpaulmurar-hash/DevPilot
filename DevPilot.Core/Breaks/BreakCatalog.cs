@@ -8,7 +8,7 @@ namespace DevPilot.Core.Breaks;
 /// </summary>
 public static class BreakCatalog
 {
-    public const int CurrentSeed = 6;
+    public const int CurrentSeed = 7;
 
     public const string ExWalk = "sx-walk";
     public const string ExStand = "sx-stand";
@@ -105,9 +105,9 @@ public static class BreakCatalog
         Ex(ExLegCross, "Ankle over the knee, drawn up on the ball", 45, LegCrossSteps, FigureAnimations.LegCrossPull, sets: 3, rest: 20),
         Ex(ExStrapRaise, "Straight leg raised with a strap", 45, StrapRaiseSteps, FigureAnimations.StrapLegRaise, sets: 3, rest: 20),
         Ex(ExSitStand, "Sit to stand with a ball between the knees", 60, "Sit on the edge of a bed or chair, a ball between the knees.\nStand up, rise onto the toes and stay a moment, lower onto the heels and sit down slowly. Repeat until tired, several sets.\nSqueeze the ball gently, keep the back straight and the belly braced.\nWorks: thighs and glutes, inner thighs (squeezing the ball), calves.", FigureAnimations.SitToStandBall, sets: 3, rest: 30),
-        Ex(ExHeelSlide, "Heel slides", 60, "Lie on your back, knees bent, feet flat.\nSlide one heel away along the floor until the leg is straight, keeping the back still and the belly lightly braced, then slide it back. Slow and smooth.\nAlternate legs. Stop before any pain.\nWorks: deep abdominal muscles (keeping the back still), hip and thigh muscles.", sets: 2, rest: 20, direction: DirNeutral),
+        Ex(ExHeelSlide, "Heel slides", 60, "Lie on your back, knees bent, feet flat.\nSlide one heel away along the floor until the leg is straight, keeping the back still and the belly lightly braced, then slide it back. Slow and smooth.\nAlternate legs. Stop before any pain.\nWorks: deep abdominal muscles (keeping the back still), hip and thigh muscles.", FigureAnimations.HeelSlide, sets: 2, rest: 20, direction: DirNeutral),
         Ex(ExClamshell, "Side-lying clamshell", 60, "Lie on your side, knees bent, heels together, a pillow under the head.\nKeeping the feet together and the pelvis still (do not roll backward), lift the top knee and lower it slowly.\nSeveral repetitions, then change side. Stop before any pain.\nWorks: outer hip and glute muscles (gluteus medius).", sets: 2, rest: 20, direction: DirNeutral),
-        Ex(ExSidePlankKnees, "Side bridge from the knees", 30, "Lie on your side, knees bent, resting on the forearm with the elbow under the shoulder.\nLift the hips until shoulders, hips and knees form one line; hold 5-10 seconds breathing normally, lower slowly.\nChange side. Stop before any pain; skip if the shoulder complains.\nWorks: side abdominal muscles and the deep back stabilisers (quadratus lumborum), outer hip.", sets: 2, rest: 20, direction: DirNeutral),
+        Ex(ExSidePlankKnees, "Side bridge from the knees", 30, "Lie on your side, knees bent, resting on the forearm with the elbow under the shoulder.\nLift the hips until shoulders, hips and knees form one line; hold 5-10 seconds breathing normally, lower slowly.\nChange side. Stop before any pain; skip if the shoulder complains.\nWorks: side abdominal muscles and the deep back stabilisers (quadratus lumborum), outer hip.", FigureAnimations.SideBridgeKnees, sets: 2, rest: 20, direction: DirNeutral),
         Ex(ExKneeDrop, "Knees to one side", 120, "Lie on your back, knees bent, feet flat.\nLower both knees slowly to one side, only to where it stays comfortable; stop at the first discomfort.\nBring them back and do the other side.", FigureAnimations.KneeDrop, sets: 2),
     ];
 
@@ -260,6 +260,15 @@ public static class BreakCatalog
             // Added in 2.28-2.32: more exercises (the ones that bend the spine one way ship switched off).
             var have = s.Exercises.Select(e => e.Id).ToHashSet();
             s.Exercises.AddRange(SuggestedExercises().Where(e => !have.Contains(e.Id)));
+        }
+        if (s.SeedVersion < 7)
+        {
+            // 2.33: animations for heel slides and the side bridge (only where none was chosen).
+            foreach (var (id, anim) in new[] { (ExHeelSlide, FigureAnimations.HeelSlide), (ExSidePlankKnees, FigureAnimations.SideBridgeKnees) })
+            {
+                var ex = s.Exercises.FirstOrDefault(e => e.Id == id);
+                if (ex is not null && string.IsNullOrEmpty(ex.Animation)) ex.Animation = anim;
+            }
         }
         s.SeedVersion = CurrentSeed;
         s.Language = BreakText.Normalize(s.Language);

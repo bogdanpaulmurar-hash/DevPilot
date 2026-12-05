@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.33.0
+- **Breaks: animations for heel slides and the side bridge from the knees** (lying on the back, one heel then the other; seen from the front, hips lifting). The side-lying clamshell stays without animation (it moves in depth, which the side view cannot show).
+
 ## 2.32.0
 - **Breaks: home exercises match how they are really done.** Strap raise: both calves on the ball, legs straight, the arms pull one leg up on the strap so the leg muscles stay relaxed, 2 sets per leg. Ankle over the knee: the ball is rolled slowly with the supporting leg. Both change only if you had not edited their text.
 - Three more neutral suggestions (no spine bending): heel slides, side-lying clamshell, side bridge from the knees. They have no animation yet; a custom exercise can use any existing animation.

@@ -218,3 +218,8 @@ Update before testing: exit DevPilot from the tray → `git checkout main` + `gi
 1. Breaks > Exercises: *Straight leg raised with a strap* shows both calves on the ball; *Ankle over the knee* mentions rolling the ball. Romanian too.
 2. Heel slides, clamshell and side bridge are listed (none animated) and can be switched in/out of the program.
 3. A text you edited yourself is not overwritten after the update.
+
+## 2.33.0
+1. Breaks > Exercises: *Heel slides* and *Side bridge from the knees* show an animation; the clamshell does not.
+2. Heel slides: one heel slides out until straight, back, then the other; the figure's back stays still.
+3. Side bridge: hips rise until shoulders, hips and knees line up; check it looks like the real exercise.
