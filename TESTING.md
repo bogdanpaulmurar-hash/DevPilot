@@ -213,3 +213,8 @@ Update before testing: exit DevPilot from the tray → `git checkout main` + `gi
 3. Switch break language to Romanian → card texts change.
 4. The warning-signs card is always visible and its text does not change with settings.
 5. Calendar: switch *Outlook calendar* off and on three times quickly → no error in the log.
+
+## 2.32.0
+1. Breaks > Exercises: *Straight leg raised with a strap* shows both calves on the ball; *Ankle over the knee* mentions rolling the ball. Romanian too.
+2. Heel slides, clamshell and side bridge are listed (none animated) and can be switched in/out of the program.
+3. A text you edited yourself is not overwritten after the update.

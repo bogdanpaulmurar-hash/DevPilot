@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.32.0
+- **Breaks: home exercises match how they are really done.** Strap raise: both calves on the ball, legs straight, the arms pull one leg up on the strap so the leg muscles stay relaxed, 2 sets per leg. Ankle over the knee: the ball is rolled slowly with the supporting leg. Both change only if you had not edited their text.
+- Three more neutral suggestions (no spine bending): heel slides, side-lying clamshell, side bridge from the knees. They have no animation yet; a custom exercise can use any existing animation.
+
 ## 2.31.0
 - **Breaks: how-does-the-back-feel log and warning signs.** On the Breaks page, one tap on 0-10 saves a note (no free text, local file only); the last days show count, average and highest. A fixed card lists signs that mean "stop and contact a doctor". Not medical advice.
 - Calendar reader (Outlook): no second reader thread after switching the option off and on quickly; one bad item no longer stops a pass.
