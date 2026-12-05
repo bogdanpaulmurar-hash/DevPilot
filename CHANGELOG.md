@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.29.0
+- **Breaks: exercises like the ones learned in rehabilitation, doable at the desk.** Calf raise on a step (with a rail), toe and heel alternating, knee drive at a banister (arms take part of the weight, trunk leaning slightly forward), and a seated ball press (belly braced, spine growing tall). Animations for the calf raise, the knee drive and the ball press; muscles listed for each; translated. *My program*'s hourly session now includes the knee drive, ball press and calf raise. Stop at the first discomfort, as with all of them.
+
 ## 2.28.0
 - **Breaks: more exercises, with a switch to leave any of them out.**
   - Every exercise has *In my program*: switched off, it is left out of every reminder and the session length (the tick stays, so switching it on restores it).
