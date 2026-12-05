@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.26.0
+- **Breaks** (new page): ergonomic breaks and posture reminders, built into DevPilot (one tray, one configuration, part of the backups).
+  - Reminders with their own interval, length, type (change of position, break, exercises, short reminder) and display: a semi-dark overlay with a countdown, or only a card in the corner. Suggested: change position every 25 min (1 min), movement break every 50 min (8 min). Presets (*Return to work (frequent)*, *Normal*, *Light*) and your own presets. Working hours and days; *Pause 1 hour* / *Pause for today*; *Take a break now*.
+  - A shorter reminder due within 5 minutes of a longer one is merged into it, and a break also restarts the shorter timers. Time away from the keyboard counts as a break when it lasts as long as the break (keep-awake nudges are not mistaken for the user coming back).
+  - **Notice** N minutes before (default 2): *Start now* or postpone (+5/+10/+15 min by default) up to a total of 30 min per reminder; after that only *Start now*.
+  - **Calls**: while an app uses the microphone or camera (read from Windows' privacy usage records, no admin rights) a due break waits until the call ends (+2 min), postponing is not limited, and a call that starts during a break lifts it. Apps whose microphone use is not a call can be listed.
+  - **Screens**: tick which monitors get the overlay (*Identify* shows their numbers); screens where a call app (Teams, Zoom, Webex, Slack by default) has a window are left free. The overlay keeps the keyboard focus on covered screens.
+  - **Urgent work**: hold *Skip* for 3 s (3 times a day); after that the word "skip" has to be typed as well. A skipped break returns after 20 min. Every skip is logged.
+  - **Exercise library**: suggested general, low-risk exercises (walk, stand and reset posture, lie on your back with legs raised, breathing, shoulders, calf raises, water, eyes) plus your own, each with a duration and steps; pick them per reminder. The page and the overlay say to check them with a physiotherapist.
+  - Today's numbers on the page (taken, minutes away, postponed, skipped) from `%LOCALAPPDATA%\DevPilot\breaks.jsonl`.
+  - Tray menu: *Take a break now*, *Pause break reminders for 1 hour* / *Resume*. New shortcut action *Take a break now*.
+- Core: `Breaks/BreakScheduler`, `BreakCatalog`, `BreakPlan`, `BreakLog`, policies (`SkipPolicy`, `IdleFilter`, `CallDetection`, `OverlayScreens`); `KeepAwakeSchedule.IsInside`; `IKeepAwakeService.LastNudgeTick`. Infrastructure: `BreakProbes`. UI: `BreakController`, `BreakCardWindow`, `BreakOverlayWindow`, `BreaksViewModel` / `BreaksView`. Tests: `BreakTests` (23).
+
 ## 2.25.0
 - **Tool buttons in the hub's top bar**: a tool can also be a button in the top bar, left of the keep-awake and Repositories buttons, with a thin divider. A click opens its options at once (as a right-click on its row), so a tool is reachable without looking for it in the list. Set per tool in *Tools & groups > Look in the hub > Button in the hub's top bar*; at most two tools are shown (hub order), so the bar keeps its title and buttons on a narrow hub.
 - The ZonePilot preset turns it on: its button opens Start, the layouts and *Configure…*. A ZonePilot entry added with 2.24.0 needs the box ticked once.

@@ -42,6 +42,7 @@ public static class Glyphs
     public const string ChevronUp = "";
     public const string Home = "";
     public const string History = "";
+    public const string Walk = "\uE805";
     public const string Clock = "";
     public const string Info = "";
     public const string Warning = "";

@@ -66,6 +66,21 @@ public static class SmokeRunner
             Capture(FindMain(), Path.Combine(outDir, "page-zonepilot.png"));
             report.AppendLine("page zonepilot: ok");
 
+            // Break reminders: the notice card and the overlay (preview content, no scheduler involved)
+            var breaks = App.GetService<DevPilot.UI.Breaks.BreakController>();
+            if (breaks.MainRule is { } breakRule)
+            {
+                var (card, overlay) = breaks.Preview(breakRule);
+                card.Show();
+                overlay.Show();
+                await Settle(900);
+                Capture(card, Path.Combine(outDir, "break-notice.png"));
+                Capture(overlay, Path.Combine(outDir, "break-overlay.png"));
+                report.AppendLine($"breaks: {breaks.Status}; overlay {overlay.ActualWidth}x{overlay.ActualHeight}; screens {breaks.Screens().Count}");
+                card.Close();
+                overlay.Close();
+            }
+
             // Repositories page with one command being edited, and the hub's repositories panel
             var repos = App.GetService<ReposViewModel>();
             main.Navigate("repos");
@@ -220,6 +235,7 @@ public static class SmokeRunner
         var config = App.GetService<IConfigStore>();
         var s = config.Current;
         if (s.Tools.Count > 0) return;
+        s.Breaks.Enabled = true;
         // CI starts DevPilot inside the checkout: its parent shows the Repositories page with one clone (scan only, no pull).
         var parent = Path.GetDirectoryName(Environment.CurrentDirectory.TrimEnd(Path.DirectorySeparatorChar));
         if (parent is not null && DevPilot.Core.Repos.RepoScanner.IsRepo(Environment.CurrentDirectory)) s.Repos.Root = parent;

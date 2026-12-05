@@ -81,3 +81,9 @@ jobs:
         with:
           name: DevPilot-win-x64
           path: publish/DevPilot
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-screenshots
+          path: ${{ runner.temp }}/shots/*.png
+          if-no-files-found: ignore

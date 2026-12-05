@@ -1,0 +1,291 @@
+using System.Collections.ObjectModel;
+using System.Windows;
+using System.Windows.Input;
+using DevPilot.Core.Breaks;
+using DevPilot.Core.Interfaces;
+using DevPilot.Models;
+using DevPilot.UI.Breaks;
+using DevPilot.UI.Mvvm;
+
+namespace DevPilot.UI.ViewModels;
+
+public sealed class BreakDayVM(BreakSettings s, IConfigStore config, int day, string label) : ObservableObject
+{
+    public string Label { get; } = label;
+
+    public bool IsOn
+    {
+        get => s.WorkDays.Contains(day);
+        set
+        {
+            if (value == IsOn) return;
+            if (value) { s.WorkDays.Add(day); s.WorkDays.Sort(); }
+            else s.WorkDays.Remove(day);
+            config.Touch(ConfigArea.Breaks);
+            OnPropertyChanged();
+        }
+    }
+}
+
+/// <summary>An exercise of the library, ticked or not for one reminder.</summary>
+public sealed class ExerciseChoiceVM(BreakRule rule, BreakExercise exercise, IConfigStore config) : ObservableObject
+{
+    public string Name => string.IsNullOrWhiteSpace(exercise.Name) ? "(unnamed)" : exercise.Name;
+    public string Detail => BreakPlan.Clock(TimeSpan.FromSeconds(exercise.DurationSeconds));
+
+    public bool IsOn
+    {
+        get => rule.ExerciseIds.Contains(exercise.Id);
+        set
+        {
+            if (value == IsOn) return;
+            if (value) rule.ExerciseIds.Add(exercise.Id);
+            else rule.ExerciseIds.Remove(exercise.Id);
+            config.Touch(ConfigArea.Breaks);
+            OnPropertyChanged();
+        }
+    }
+}
+
+public sealed class BreakRuleVM
+{
+    public required BreakRule Rule { get; init; }
+    public required ObservableCollection<ExerciseChoiceVM> Choices { get; init; }
+    public required ICommand RemoveCommand { get; init; }
+    public required ICommand TakeNowCommand { get; init; }
+}
+
+public sealed class BreakExerciseVM
+{
+    public required BreakExercise Exercise { get; init; }
+    public required ICommand RemoveCommand { get; init; }
+}
+
+public sealed class BreakScreenVM(ScreenInfo screen, int index, BreakSettings s, IConfigStore config) : ObservableObject
+{
+    public string Label { get; } = screen.Label(index);
+    public string Device => screen.DeviceName.Replace(@"\\.\", string.Empty);
+
+    public bool Cover
+    {
+        get => !s.ExcludedMonitors.Contains(screen.DeviceName, StringComparer.OrdinalIgnoreCase);
+        set
+        {
+            if (value == Cover) return;
+            if (value) s.ExcludedMonitors.RemoveAll(m => string.Equals(m, screen.DeviceName, StringComparison.OrdinalIgnoreCase));
+            else s.ExcludedMonitors.Add(screen.DeviceName);
+            config.Touch(ConfigArea.Breaks);
+            OnPropertyChanged();
+        }
+    }
+}
+
+public sealed record BreakPresetVM(BreakPreset Preset, bool BuiltIn)
+{
+    public string Name => BuiltIn ? Preset.Name : Preset.Name + " (mine)";
+    public string Summary => string.Join(" · ", Preset.Rules.Select(r => $"{r.Name} {r.DurationMinutes} min every {r.EveryMinutes}"));
+}
+
+/// <summary>The Breaks page: the cockpit of the ergonomic reminders.</summary>
+public sealed class BreaksViewModel : ObservableObject, IPage
+{
+    private readonly IConfigStore _config;
+    private BreakPresetVM? _selectedPreset;
+    private string _newPresetName = string.Empty;
+
+    public BreakController Controller { get; }
+    public ObservableCollection<BreakDayVM> Days { get; } = [];
+    public ObservableCollection<BreakRuleVM> Rules { get; } = [];
+    public ObservableCollection<BreakExerciseVM> Exercises { get; } = [];
+    public ObservableCollection<BreakScreenVM> Screens { get; } = [];
+    public ObservableCollection<BreakPresetVM> Presets { get; } = [];
+
+    public IReadOnlyList<BreakKind> Kinds { get; } = Enum.GetValues<BreakKind>();
+    public IReadOnlyList<BreakDisplay> Displays { get; } = Enum.GetValues<BreakDisplay>();
+    public string Disclaimer => BreakCatalog.Disclaimer;
+
+    public ICommand AddRuleCommand { get; }
+    public ICommand AddExerciseCommand { get; }
+    public ICommand ApplyPresetCommand { get; }
+    public ICommand SavePresetCommand { get; }
+    public ICommand DeletePresetCommand { get; }
+    public ICommand TakeBreakCommand { get; }
+    public ICommand PauseHourCommand { get; }
+    public ICommand PauseTodayCommand { get; }
+    public ICommand ResumeCommand { get; }
+    public ICommand IdentifyCommand { get; }
+    public ICommand RefreshScreensCommand { get; }
+    public ICommand RestoreSuggestionsCommand { get; }
+
+    public BreaksViewModel(IConfigStore config, BreakController controller)
+    {
+        _config = config;
+        Controller = controller;
+        AddRuleCommand = new RelayCommand(() =>
+        {
+            Settings.Rules.Add(new BreakRule { Name = "New reminder", EveryMinutes = 30, DurationMinutes = 2 });
+            Touch();
+            BuildRules();
+        });
+        AddExerciseCommand = new RelayCommand(() =>
+        {
+            Settings.Exercises.Add(new BreakExercise { Name = "My exercise", DurationSeconds = 60, Steps = "Step 1\nStep 2" });
+            Touch();
+            BuildExercises();
+            BuildRules();
+        });
+        ApplyPresetCommand = new RelayCommand(() =>
+        {
+            if (SelectedPreset is null) return;
+            BreakCatalog.ApplyPreset(Settings, SelectedPreset.Preset);
+            Touch();
+            BuildRules();
+        }, () => SelectedPreset is not null);
+        SavePresetCommand = new RelayCommand(() =>
+        {
+            var p = BreakCatalog.SaveAsPreset(Settings, NewPresetName);
+            NewPresetName = string.Empty;
+            Touch();
+            BuildPresets();
+            SelectedPreset = Presets.FirstOrDefault(x => x.Preset.Id == p.Id);
+        });
+        DeletePresetCommand = new RelayCommand(() =>
+        {
+            if (SelectedPreset is not { BuiltIn: false } sel) return;
+            Settings.Presets.Remove(sel.Preset);
+            Touch();
+            BuildPresets();
+        }, () => SelectedPreset is { BuiltIn: false });
+        TakeBreakCommand = new RelayCommand(() => Controller.TakeBreakNow());
+        PauseHourCommand = new RelayCommand(() => Controller.PauseFor(TimeSpan.FromHours(1)));
+        PauseTodayCommand = new RelayCommand(() => Controller.PauseFor(null));
+        ResumeCommand = new RelayCommand(Controller.Resume);
+        IdentifyCommand = new RelayCommand(Controller.IdentifyMonitors);
+        RefreshScreensCommand = new RelayCommand(BuildScreens);
+        RestoreSuggestionsCommand = new RelayCommand(() =>
+        {
+            var have = Settings.Exercises.Select(e => e.Id).ToHashSet();
+            Settings.Exercises.AddRange(BreakCatalog.SuggestedExercises().Where(e => !have.Contains(e.Id)));
+            Touch();
+            BuildExercises();
+            BuildRules();
+        });
+        _config.Changed += (_, a) => { if (a == ConfigArea.All) Application.Current.Dispatcher.BeginInvoke(OnShown); };
+        OnShown();
+    }
+
+    public BreakSettings Settings => _config.Current.Breaks;
+
+    public BreakPresetVM? SelectedPreset
+    {
+        get => _selectedPreset;
+        set { if (Set(ref _selectedPreset, value)) CommandManager.InvalidateRequerySuggested(); }
+    }
+
+    public string NewPresetName { get => _newPresetName; set => Set(ref _newPresetName, value ?? string.Empty); }
+
+    public string PostponeText
+    {
+        get => string.Join(", ", Settings.PostponeOptions);
+        set
+        {
+            var list = (value ?? string.Empty).Split([',', ' ', ';'], StringSplitOptions.RemoveEmptyEntries)
+                .Select(p => int.TryParse(p, out var n) ? n : 0).Where(n => n is >= 1 and <= 120).Distinct().Order().Take(4).ToList();
+            if (list.Count > 0) Settings.PostponeOptions = list;
+        }
+    }
+
+    public string CallAppsText
+    {
+        get => string.Join(", ", Settings.CallApps);
+        set => Settings.CallApps = BreakCatalog.CleanNames((value ?? string.Empty).Split([',', ';'], StringSplitOptions.RemoveEmptyEntries));
+    }
+
+    public string IgnoredMicText
+    {
+        get => string.Join(", ", Settings.IgnoredMicApps);
+        set => Settings.IgnoredMicApps = BreakCatalog.CleanNames((value ?? string.Empty).Split([',', ';'], StringSplitOptions.RemoveEmptyEntries));
+    }
+
+    public string TodayText
+    {
+        get
+        {
+            var t = Controller.Today;
+            return $"Today: {t.Completed} break(s) taken, {t.BreakMinutes} min away from the screen, "
+                 + $"{t.Postponed} postponed ({t.PostponedMinutes} min), {t.Skipped} skipped.";
+        }
+    }
+
+    public void OnShown()
+    {
+        Days.Clear();
+        string[] names = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+        for (int i = 0; i < 7; i++) Days.Add(new BreakDayVM(Settings, _config, i + 1, names[i]));
+        BuildExercises();
+        BuildRules();
+        BuildScreens();
+        BuildPresets();
+        RefreshAll();
+    }
+
+    private void Touch() => _config.Touch(ConfigArea.Breaks);
+
+    private void BuildRules()
+    {
+        Rules.Clear();
+        foreach (var r in Settings.Rules)
+        {
+            var rule = r;
+            Rules.Add(new BreakRuleVM
+            {
+                Rule = rule,
+                Choices = new(Settings.Exercises.Select(e => new ExerciseChoiceVM(rule, e, _config))),
+                RemoveCommand = new RelayCommand(() =>
+                {
+                    Settings.Rules.Remove(rule);
+                    Touch();
+                    BuildRules();
+                }),
+                TakeNowCommand = new RelayCommand(() => Controller.TakeBreakNow(rule)),
+            });
+        }
+    }
+
+    private void BuildExercises()
+    {
+        Exercises.Clear();
+        foreach (var e in Settings.Exercises)
+        {
+            var ex = e;
+            Exercises.Add(new BreakExerciseVM
+            {
+                Exercise = ex,
+                RemoveCommand = new RelayCommand(() =>
+                {
+                    Settings.Exercises.Remove(ex);
+                    foreach (var r in Settings.Rules) r.ExerciseIds.Remove(ex.Id);
+                    Touch();
+                    BuildExercises();
+                    BuildRules();
+                }),
+            });
+        }
+    }
+
+    private void BuildScreens()
+    {
+        Screens.Clear();
+        var list = Controller.Screens();
+        for (int i = 0; i < list.Count; i++) Screens.Add(new BreakScreenVM(list[i], i, Settings, _config));
+    }
+
+    private void BuildPresets()
+    {
+        var keep = SelectedPreset?.Preset.Id;
+        Presets.Clear();
+        foreach (var p in BreakCatalog.BuiltInPresets()) Presets.Add(new BreakPresetVM(p, true));
+        foreach (var p in Settings.Presets) Presets.Add(new BreakPresetVM(p, false));
+        SelectedPreset = Presets.FirstOrDefault(p => p.Preset.Id == keep) ?? Presets.FirstOrDefault();
+    }
+}

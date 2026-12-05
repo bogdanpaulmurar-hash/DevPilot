@@ -18,6 +18,7 @@
         <DataTemplate DataType="{x:Type vm:OverviewViewModel}"><views:OverviewView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:ToolsViewModel}"><views:ToolsView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:KeepAwakeViewModel}"><views:KeepAwakeView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:BreaksViewModel}"><views:BreaksView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:StartupViewModel}"><views:StartupView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:MonitorViewModel}"><views:MonitorView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:GuardViewModel}"><views:GuardView/></DataTemplate>

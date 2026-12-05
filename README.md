@@ -10,6 +10,7 @@ One tray icon for all your tools. DevPilot is a Windows hub (C# / WPF, .NET 8) t
 - **Spotlight card** — ScreenPilot gets a special card at the top: big capture buttons, live status and the latest captures as thumbnails.
 - **Tray icon per tool, if you want** — each tool can live only in the hub, get a separate icon drawn by DevPilot, or keep its own icon.
 - **One owner for duplicated features** — DevPilot is the only one that keeps the PC awake and starts with Windows. Managed tools get `DEVPILOT_MANAGED=1` and `DEVPILOT_SUPPRESS=tray,keepawake,autostart`; the *Startup & conflicts* page takes over their Windows autostart entries (with a backup) and starts them itself.
+- **Breaks** — ergonomic breaks and posture reminders: change position every N minutes, longer movement breaks with suggested or your own exercises, a notice before each one with a limited postpone, a semi-dark countdown on the screens you choose, an urgent-work skip, and no forced break during a call. See [docs/BREAKS.md](docs/BREAKS.md).
 - **Keep-awake** — silent power request (recommended), mouse nudge or F15 key, only when idle, with a schedule.
 - **Monitor** — real process detection (also for Python scripts), health URLs, auto-restart with an hourly limit.
 - **Customisable** — theme (dark / light / Windows), one accent colour, hub width / height / corners / opacity / density / text size / position, flyout side and hover delay, group title style; per group logo, centred title, larger size, font (semibold / serif / mono), bold, italic; per tool symbol, colour marker, bold, italic.

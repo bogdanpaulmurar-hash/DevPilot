@@ -26,7 +26,7 @@ public sealed class MainViewModel : ObservableObject
     public string Version => "v" + (typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? "2.0.0");
 
     public MainViewModel(IConfigStore config, OverviewViewModel overview, ToolsViewModel tools, KeepAwakeViewModel keepAwake,
-        StartupViewModel startup, MonitorViewModel monitor, GuardViewModel guard, ReposViewModel repos, AppearanceViewModel appearance, SettingsViewModel settings, GuideViewModel guide, ActivityViewModel activity,
+        StartupViewModel startup, BreaksViewModel breaks, MonitorViewModel monitor, GuardViewModel guard, ReposViewModel repos, AppearanceViewModel appearance, SettingsViewModel settings, GuideViewModel guide, ActivityViewModel activity,
         ZonePilotViewModel zonePilot)
     {
         _config = config;
@@ -36,6 +36,7 @@ public sealed class MainViewModel : ObservableObject
             new NavItem { Key = "hub", Title = "Overview", Glyph = Glyphs.Home, Page = overview },
             new NavItem { Key = "tools", Title = "Tools & groups", Glyph = Glyphs.List, Page = tools },
             new NavItem { Key = "keepawake", Title = "Keep-awake", Glyph = Glyphs.Sun, Page = keepAwake },
+            new NavItem { Key = "breaks", Title = "Breaks", Glyph = Glyphs.Walk, Page = breaks },
             new NavItem { Key = "startup", Title = "Startup & conflicts", Glyph = Glyphs.Play, Page = startup },
             new NavItem { Key = "monitor", Title = "Monitor", Glyph = Glyphs.Diagnostic, Page = monitor },
             new NavItem { Key = "guard", Title = "Egress Guard", Glyph = Glyphs.Lock, Page = guard },

@@ -24,6 +24,7 @@ public class AppSettings
     public TyperSettings Typer { get; set; } = new();
     public GuardSettings Guard { get; set; } = new();
     public RepoSettings Repos { get; set; } = new();
+    public BreakSettings Breaks { get; set; } = new();
 }
 
 /// <summary>When DevPilot runs <c>git pull</c> on the selected repositories by itself.</summary>

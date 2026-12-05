@@ -1,0 +1,271 @@
+<UserControl x:Class="DevPilot.UI.Views.BreaksView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:DevPilot.UI.ViewModels"
+             xmlns:svc="clr-namespace:DevPilot.UI.Services"
+             xmlns:core="clr-namespace:DevPilot.Core.Interfaces;assembly=DevPilot.Core">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" svc:EditTracker.Area="{x:Static core:ConfigArea.Breaks}">
+        <StackPanel Margin="32,4,32,32" MaxWidth="860" HorizontalAlignment="Left">
+            <TextBlock Text="Breaks" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Ergonomic breaks and posture reminders: change position often, step away regularly, and never during a call." Style="{StaticResource PageSubtitle}" TextWrapping="Wrap"/>
+
+            <!-- Status -->
+            <Border Style="{StaticResource Card}" Margin="0,20,0,12">
+                <StackPanel>
+                    <Grid>
+                        <StackPanel>
+                            <TextBlock Text="Break reminders" FontSize="15" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding Controller.Status}" Style="{StaticResource Hint}"/>
+                        </StackPanel>
+                        <CheckBox Style="{StaticResource Switch}" HorizontalAlignment="Right" IsChecked="{Binding Settings.Enabled}"/>
+                    </Grid>
+                    <WrapPanel Margin="0,12,0,0">
+                        <Button Style="{StaticResource AccentButton}" Content="Take a break now" Command="{Binding TakeBreakCommand}" Margin="0,0,8,6"/>
+                        <Button Content="Pause 1 hour" Command="{Binding PauseHourCommand}" Margin="0,0,8,6"/>
+                        <Button Content="Pause for today" Command="{Binding PauseTodayCommand}" Margin="0,0,8,6"/>
+                        <Button Style="{StaticResource GhostButton}" Content="Resume" Command="{Binding ResumeCommand}" Margin="0,0,8,6"
+                                Visibility="{Binding Controller.IsPaused, Converter={StaticResource BoolToVis}}"/>
+                    </WrapPanel>
+                    <TextBlock Text="{Binding TodayText}" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Controller.CallStatus}" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Working hours -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Working hours" Style="{StaticResource SectionTitle}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="From" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox Text="{Binding Settings.WorkFrom, UpdateSourceTrigger=PropertyChanged}" Width="70"/>
+                        <TextBlock Text="to" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="12,0,8,0"/>
+                        <TextBox Text="{Binding Settings.WorkTo, UpdateSourceTrigger=PropertyChanged}" Width="70"/>
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding Days}" Margin="0,10,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:BreakDayVM}">
+                                <ToggleButton Style="{StaticResource DayToggle}" Content="{Binding Label}" IsChecked="{Binding IsOn}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <CheckBox Content="Time away from the keyboard counts as a break (when it lasts as long as the break)"
+                              IsChecked="{Binding Settings.IdleCountsAsBreak}" Margin="0,10,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Presets -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Presets" Style="{StaticResource SectionTitle}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <ComboBox ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset}" DisplayMemberPath="Name" MinWidth="260"
+                                  svc:EditTracker.NoTrack="True"/>
+                        <Button Content="Use this preset" Command="{Binding ApplyPresetCommand}" Margin="8,0,0,0"/>
+                        <Button Style="{StaticResource GhostButton}" Content="Delete" Command="{Binding DeletePresetCommand}" Margin="8,0,0,0"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding SelectedPreset.Summary}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <TextBox Text="{Binding NewPresetName, UpdateSourceTrigger=PropertyChanged}" Width="260" svc:EditTracker.NoTrack="True"/>
+                        <Button Content="Save current reminders as preset" Command="{Binding SavePresetCommand}" Margin="8,0,0,0"/>
+                    </StackPanel>
+                    <TextBlock Text="Using a preset replaces the reminders below." Style="{StaticResource Hint}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Reminders -->
+            <Grid Margin="0,8,0,8">
+                <TextBlock Text="REMINDERS" Style="{StaticResource Overline}" VerticalAlignment="Center"/>
+                <Button Content="Add reminder" Command="{Binding AddRuleCommand}" HorizontalAlignment="Right"/>
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Rules}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:BreakRuleVM}">
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,10">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Rule.Enabled}" VerticalAlignment="Center"/>
+                                    <TextBox Grid.Column="1" Text="{Binding Rule.Name, UpdateSourceTrigger=PropertyChanged}" FontWeight="SemiBold" Margin="10,0,10,0"/>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                        <Button Style="{StaticResource GhostButton}" Content="Start now" Command="{Binding TakeNowCommand}"/>
+                                        <Button Style="{StaticResource IconButton}" Content="&#xE74D;" ToolTip="Remove" Command="{Binding RemoveCommand}"/>
+                                    </StackPanel>
+                                </Grid>
+                                <WrapPanel Margin="0,10,0,0">
+                                    <StackPanel Margin="0,0,18,6">
+                                        <TextBlock Text="Every (min)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Text="{Binding Rule.EveryMinutes, UpdateSourceTrigger=PropertyChanged}" Width="80"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,18,6">
+                                        <TextBlock Text="Lasts (min)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Text="{Binding Rule.DurationMinutes, UpdateSourceTrigger=PropertyChanged}" Width="80"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,18,6">
+                                        <TextBlock Text="Type" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox ItemsSource="{Binding DataContext.Kinds, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                  SelectedItem="{Binding Rule.Kind}" Width="120"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,18,6">
+                                        <TextBlock Text="Show as" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox ItemsSource="{Binding DataContext.Displays, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                  SelectedItem="{Binding Rule.Display}" Width="120"/>
+                                    </StackPanel>
+                                </WrapPanel>
+                                <TextBlock Text="Message" Style="{StaticResource FieldLabel}" Margin="0,4,0,0"/>
+                                <TextBox Text="{Binding Rule.Message, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Text="Exercises (in the order you tick them, each for its own time; the time left is rest)" Style="{StaticResource FieldLabel}" Margin="0,10,0,4"/>
+                                <ItemsControl ItemsSource="{Binding Choices}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:ExerciseChoiceVM}">
+                                            <CheckBox IsChecked="{Binding IsOn}" Margin="0,0,16,6">
+                                                <TextBlock><Run Text="{Binding Name, Mode=OneWay}"/><Run Text=" " /><Run Text="{Binding Detail, Mode=OneWay}" Foreground="{DynamicResource TextTertiaryBrush}"/></TextBlock>
+                                            </CheckBox>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Notice and postpone -->
+            <Border Style="{StaticResource Card}" Margin="0,4,0,12">
+                <StackPanel>
+                    <TextBlock Text="Notice and postpone" Style="{StaticResource SectionTitle}"/>
+                    <WrapPanel>
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="Notice before (min, 0 = none)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Settings.NoticeMinutes, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="Postpone choices (min)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding PostponeText, UpdateSourceTrigger=PropertyChanged}" Width="140" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="Postpone at most (min)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Settings.PostponeCapMinutes, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </WrapPanel>
+                    <TextBlock Text="Past the limit only Start is offered. During a call postponing is not limited." Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                    <CheckBox Content="Play a sound with the notice" IsChecked="{Binding Settings.PlaySound}" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Calls -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Calls and meetings" Style="{StaticResource SectionTitle}"/>
+                    <CheckBox Style="{StaticResource Switch}" Content="Never start a break while the microphone or camera is in use" IsChecked="{Binding Settings.DetectCalls}"/>
+                    <TextBlock Text="A break due during a call waits until the call ends; a call that starts during a break lifts it." Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                    <WrapPanel Margin="0,10,0,0">
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="After a call, wait (min)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Settings.AfterCallMinutes, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="Microphone use that is not a call (app names)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding IgnoredMicText, UpdateSourceTrigger=PropertyChanged}" Width="300" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </WrapPanel>
+                    <TextBlock Text="Calendar (Outlook) comes in the next version." Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Screens -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <Grid>
+                        <TextBlock Text="Screens" Style="{StaticResource SectionTitle}"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Style="{StaticResource GhostButton}" Content="Identify" Command="{Binding IdentifyCommand}"/>
+                            <Button Style="{StaticResource GhostButton}" Content="Refresh" Command="{Binding RefreshScreensCommand}"/>
+                        </StackPanel>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Screens}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:BreakScreenVM}">
+                                <CheckBox IsChecked="{Binding Cover}" Margin="0,0,0,6">
+                                    <TextBlock><Run Text="{Binding Label, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding Device, Mode=OneWay}" Foreground="{DynamicResource TextTertiaryBrush}"/></TextBlock>
+                                </CheckBox>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="Ticked screens are darkened during a break." Style="{StaticResource Hint}"/>
+                    <CheckBox Content="Leave free every screen where a call app has a window" IsChecked="{Binding Settings.SkipMonitorsWithCallApps}" Margin="0,10,0,0"/>
+                    <TextBlock Text="Call apps (process names)" Style="{StaticResource FieldLabel}" Margin="0,6,0,0"/>
+                    <TextBox Text="{Binding CallAppsText, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Text="{Binding Settings.OverlayOpacity, StringFormat='Darkness {0:P0}'}" Style="{StaticResource FieldLabel}" Margin="0,10,0,0"/>
+                    <Slider Minimum="0.5" Maximum="0.95" SmallChange="0.05" LargeChange="0.1" Value="{Binding Settings.OverlayOpacity}" Width="300" HorizontalAlignment="Left"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Emergency -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Urgent work (skip a break)" Style="{StaticResource SectionTitle}"/>
+                    <WrapPanel>
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="Hold Skip for (s)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Settings.SkipHoldSeconds, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="Skips per day with the hold only" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Settings.SkipsPerDay, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="A skipped break returns after (min)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Settings.SkipRetryMinutes, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </WrapPanel>
+                    <TextBlock Text="Past the daily skips, the word “skip” has to be typed as well. You are never locked out; every skip is noted." Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Exercises -->
+            <Grid Margin="0,8,0,4">
+                <TextBlock Text="EXERCISES" Style="{StaticResource Overline}" VerticalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource GhostButton}" Content="Restore suggestions" Command="{Binding RestoreSuggestionsCommand}" Margin="0,0,8,0"/>
+                    <Button Content="Add exercise" Command="{Binding AddExerciseCommand}"/>
+                </StackPanel>
+            </Grid>
+            <TextBlock Text="{Binding Disclaimer}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+            <ItemsControl ItemsSource="{Binding Exercises}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:BreakExerciseVM}">
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,10">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Text="{Binding Exercise.Name, UpdateSourceTrigger=PropertyChanged}" FontWeight="SemiBold"/>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
+                                        <TextBox Text="{Binding Exercise.DurationSeconds, UpdateSourceTrigger=PropertyChanged}" Width="64"/>
+                                        <TextBlock Text="s" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                    </StackPanel>
+                                    <Button Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE74D;" ToolTip="Remove" Command="{Binding RemoveCommand}" Margin="6,0,0,0"/>
+                                </Grid>
+                                <TextBlock Text="Steps (one per line)" Style="{StaticResource FieldLabel}" Margin="0,8,0,4"/>
+                                <TextBox Style="{StaticResource MultiLineBox}" Text="{Binding Exercise.Steps, UpdateSourceTrigger=PropertyChanged}" MinHeight="60"/>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

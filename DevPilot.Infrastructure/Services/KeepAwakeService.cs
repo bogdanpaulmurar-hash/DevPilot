@@ -22,6 +22,7 @@ public sealed class KeepAwakeService : IKeepAwakeService
     private DateTime _lastNudge = DateTime.MinValue;
 
     public bool IsActive { get; private set; }
+    public uint LastNudgeTick { get; private set; }
     public string StatusText { get; private set; } = "Off";
     public event EventHandler? StateChanged;
 
@@ -82,6 +83,7 @@ public sealed class KeepAwakeService : IKeepAwakeService
                 if (s.Mode == KeepAwakeMode.MouseNudge) NativeInput.NudgeMouse();
                 else NativeInput.TapF15();
                 _lastNudge = DateTime.UtcNow;
+                LastNudgeTick = unchecked((uint)Environment.TickCount);
             }
         }
 
