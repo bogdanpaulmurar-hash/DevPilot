@@ -206,3 +206,10 @@ Update before testing: exit DevPilot from the tray → `git checkout main` + `gi
 6. *Automatic pull* = "Once, when DevPilot starts" → restart DevPilot → about 30 s later the repositories are pulled (no notification if everything was up to date and the quiet option is on).
 7. A repository on another branch with no remote branch → "Skipped: no upstream".
 8. Disconnect the network → *Pull selected* → "Remote unreachable", DevPilot stays responsive.
+
+## 2.31.0 - pain log
+1. Breaks page > *How does your back feel?* > tap 3 → "Saved". Tap 7 → the day line shows 2 notes, average 5, highest 7.
+2. Restart DevPilot → the day line is still there.
+3. Switch break language to Romanian → card texts change.
+4. The warning-signs card is always visible and its text does not change with settings.
+5. Calendar: switch *Outlook calendar* off and on three times quickly → no error in the log.

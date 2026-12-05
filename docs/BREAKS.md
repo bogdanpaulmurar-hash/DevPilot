@@ -111,3 +111,6 @@ left alone. Add a language by extending `BreakText`.
 `%LOCALAPPDATA%\DevPilot\breaks.jsonl`, one JSON line per event (time, reminder name, outcome, minutes): completed,
 started, completed, interrupted (cut short, with the minutes done), idle (time away), postponed, deferred (call or meeting), skipped. A break is completed only when it ran to its end. The page shows the last 7 days. Used for the daily summary and the skip allowance; nothing else
 is stored.
+
+## Back-feel log
+One tap on 0-10 saves a note to `%LOCALAPPDATA%\DevPilot\breaks-pain.jsonl` (time and score only, never sent anywhere). The page shows the last days. A fixed card lists signs that call for a doctor; it is informational, not medical advice.

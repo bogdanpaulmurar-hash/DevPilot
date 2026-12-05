@@ -24,8 +24,7 @@ public sealed class OutlookCalendar : ICalendarSource, IDisposable
     private IReadOnlyList<CalendarEvent> _events = [];
     private string _status = "Off";
     private Thread? _thread;
-    private volatile bool _stop;
-    private readonly AutoResetEvent _wake = new(false);
+    private CancellationTokenSource? _cts;
 
     public OutlookCalendar(ILogger<OutlookCalendar> log) => _log = log;
 
@@ -40,35 +39,37 @@ public sealed class OutlookCalendar : ICalendarSource, IDisposable
     {
         if (enabled && _thread is null)
         {
-            _stop = false;
-            _thread = new Thread(Loop) { IsBackground = true, Name = "DevPilot calendar" };
+            // One token per thread: a quick off/on can never leave two readers running.
+            var cts = new CancellationTokenSource();
+            _cts = cts;
+            _thread = new Thread(() => Loop(cts.Token)) { IsBackground = true, Name = "DevPilot calendar" };
             _thread.SetApartmentState(ApartmentState.STA);
             _thread.Start();
         }
         else if (!enabled && _thread is not null)
         {
-            _stop = true;
-            _wake.Set();
+            _cts?.Cancel();
+            _cts = null;
             _thread = null;
             lock (_gate) { _events = []; _status = "Off"; }
         }
     }
 
-    private void Loop()
+    private void Loop(CancellationToken token)
     {
-        while (!_stop)
+        while (!token.IsCancellationRequested)
         {
-            try { Read(); }
+            try { Read(token); }
             catch (Exception ex)
             {
                 _log.LogDebug(ex, "Outlook calendar read failed");
-                Set([], "Outlook is not available");
+                if (!token.IsCancellationRequested) Set([], "Outlook is not available");
             }
-            _wake.WaitOne(Every);
+            if (token.WaitHandle.WaitOne(Every)) break;
         }
     }
 
-    private void Read()
+    private void Read(CancellationToken token)
     {
         if (CLSIDFromProgID("Outlook.Application", out var clsid) != 0) { Set([], "Outlook is not installed"); return; }
         if (GetActiveObject(ref clsid, IntPtr.Zero, out var app) != 0 || app is null) { Set([], "Outlook is not running"); return; }
@@ -102,9 +103,10 @@ public sealed class OutlookCalendar : ICalendarSource, IDisposable
                     list.Add(new CalendarEvent(start, end, busy switch { 0 or 4 => CalendarBusy.Free, 1 => CalendarBusy.Tentative, 3 => CalendarBusy.OutOfOffice, _ => CalendarBusy.Busy },
                         allDay, response == 4));
                 }
-                catch (Exception ex) when (ex is COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException) { }
+                catch (Exception) { /* an item of another kind (meeting request, task): skip it */ }
                 finally { if (item is not null && Marshal.IsComObject(item)) Marshal.ReleaseComObject(item); }
             }
+            if (token.IsCancellationRequested) return;
             Set(list, list.Count == 1 ? "1 entry in the next 24 hours" : $"{list.Count} entries in the next 24 hours");
         }
         finally
@@ -119,9 +121,5 @@ public sealed class OutlookCalendar : ICalendarSource, IDisposable
         lock (_gate) { _events = events; _status = status; }
     }
 
-    public void Dispose()
-    {
-        _stop = true;
-        _wake.Set();
-    }
+    public void Dispose() => _cts?.Cancel();
 }

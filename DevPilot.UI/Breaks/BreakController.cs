@@ -40,6 +40,7 @@ public sealed class BreakController : ObservableObject
 
     public BreakScheduler Scheduler { get; }
     public BreakLog Log { get; }
+    public PainLog Pain { get; }
     /// <summary>Raised after an entry was added to the history.</summary>
     public event EventHandler? HistoryChanged;
 
@@ -55,6 +56,7 @@ public sealed class BreakController : ObservableObject
             CalendarBlock = (start, length) => CalendarGate.BlockedUntil(_calendar.Events(start.AddHours(-1), start.AddHours(24)), Settings.Calendar, start, length),
         };
         Log = new BreakLog(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DevPilot", "breaks.jsonl"));
+        Pain = new PainLog(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DevPilot", "breaks-pain.jsonl"));
         Log.Added += (_, _) => Application.Current?.Dispatcher.BeginInvoke(() => HistoryChanged?.Invoke(this, EventArgs.Empty));
         _timer.Tick += (_, _) => Tick();
         config.Changed += (_, area) =>
