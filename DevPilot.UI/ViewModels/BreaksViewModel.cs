@@ -99,10 +99,12 @@ public sealed class BreaksViewModel : ObservableObject, IPage
     public ObservableCollection<BreakExerciseVM> Exercises { get; } = [];
     public ObservableCollection<BreakScreenVM> Screens { get; } = [];
     public ObservableCollection<BreakPresetVM> Presets { get; } = [];
+    public ObservableCollection<HistoryLineVM> History { get; } = [];
+    public IReadOnlyList<BreakLanguageVM> Languages { get; } = BreakText.Languages.Select(l => new BreakLanguageVM(l.Code, l.Name)).ToList();
 
     public IReadOnlyList<BreakKind> Kinds { get; } = Enum.GetValues<BreakKind>();
     public IReadOnlyList<BreakDisplay> Displays { get; } = Enum.GetValues<BreakDisplay>();
-    public string Disclaimer => BreakCatalog.Disclaimer;
+    public string Disclaimer => BreakText.Get(Settings.Language, "disclaimer");
 
     public ICommand AddRuleCommand { get; }
     public ICommand AddExerciseCommand { get; }
@@ -138,6 +140,7 @@ public sealed class BreaksViewModel : ObservableObject, IPage
         {
             if (SelectedPreset is null) return;
             BreakCatalog.ApplyPreset(Settings, SelectedPreset.Preset);
+            BreakTranslations.Apply(Settings);
             Touch();
             BuildRules();
         }, () => SelectedPreset is not null);
@@ -170,6 +173,7 @@ public sealed class BreaksViewModel : ObservableObject, IPage
             BuildExercises();
             BuildRules();
         });
+        Controller.HistoryChanged += (_, _) => BuildHistory();
         _config.Changed += (_, a) => { if (a == ConfigArea.All) Application.Current.Dispatcher.BeginInvoke(OnShown); };
         OnShown();
     }
@@ -180,6 +184,41 @@ public sealed class BreaksViewModel : ObservableObject, IPage
     {
         get => _selectedPreset;
         set { if (Set(ref _selectedPreset, value)) CommandManager.InvalidateRequerySuggested(); }
+    }
+
+    /// <summary>Language of the break screens; changing it also switches the built-in exercise, rule and preset texts.</summary>
+    public string LanguageCode
+    {
+        get => BreakText.Normalize(Settings.Language);
+        set
+        {
+            var code = BreakText.Normalize(value);
+            if (code == Settings.Language) return;
+            Settings.Language = code;
+            BreakTranslations.Apply(Settings);
+            Touch();
+            BuildRules();
+            BuildExercises();
+            BuildPresets();
+            BuildHistory();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(Disclaimer));
+        }
+    }
+
+    public void BuildHistory()
+    {
+        History.Clear();
+        var now = DateTime.Now;
+        var lang = Settings.Language;
+        foreach (var day in Controller.Log.Recent(now, 7).GroupBy(e => DateOnly.FromDateTime(e.At)).OrderByDescending(g => g.Key))
+        {
+            var sum = BreakLog.Summarize(day);
+            History.Add(new HistoryLineVM($"{day.Key.ToString("ddd d MMM", lang == BreakText.Romanian ? new System.Globalization.CultureInfo("ro-RO") : System.Globalization.CultureInfo.InvariantCulture)}  ·  "
+                + $"{sum.Completed} ✓  {sum.Interrupted} ⏹  {sum.Skipped} ⤼  {sum.Postponed} ⏱ ({sum.PostponedMinutes} min)  ·  {sum.BreakMinutes} min", true));
+            foreach (var e in day.OrderByDescending(x => x.At))
+                History.Add(new HistoryLineVM(BreakLog.Describe(e, lang), false));
+        }
     }
 
     public string NewPresetName { get => _newPresetName; set => Set(ref _newPresetName, value ?? string.Empty); }
@@ -226,6 +265,7 @@ public sealed class BreaksViewModel : ObservableObject, IPage
         BuildRules();
         BuildScreens();
         BuildPresets();
+        BuildHistory();
         RefreshAll();
     }
 
@@ -289,3 +329,7 @@ public sealed class BreaksViewModel : ObservableObject, IPage
         SelectedPreset = Presets.FirstOrDefault(p => p.Preset.Id == keep) ?? Presets.FirstOrDefault();
     }
 }
+
+/// <summary>One line of the history list: a day header or an entry.</summary>
+public sealed record HistoryLineVM(string Text, bool IsHeader);
+public sealed record BreakLanguageVM(string Code, string Name);

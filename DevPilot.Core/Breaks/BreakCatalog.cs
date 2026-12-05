@@ -8,7 +8,7 @@ namespace DevPilot.Core.Breaks;
 /// </summary>
 public static class BreakCatalog
 {
-    public const int CurrentSeed = 1;
+    public const int CurrentSeed = 2;
 
     public const string ExWalk = "sx-walk";
     public const string ExStand = "sx-stand";
@@ -18,13 +18,20 @@ public static class BreakCatalog
     public const string ExCalves = "sx-calves";
     public const string ExWater = "sx-water";
     public const string ExEyes = "sx-eyes";
+    public const string ExHeelBall = "sx-heel-ball";
+    public const string ExWallWheel = "sx-wall-wheel";
+    public const string ExBridge = "sx-bridge";
+    public const string ExSqueeze = "sx-squeeze";
+    public const string ExKneeDrop = "sx-knee-drop";
 
     public const string RulePosture = "sr-posture";
     public const string RuleBreak = "sr-break";
+    public const string RuleSession = "sr-session";
 
     public const string PresetGentle = "builtin-gentle";
     public const string PresetNormal = "builtin-normal";
     public const string PresetLight = "builtin-light";
+    public const string PresetMine = "builtin-mine";
 
     /// <summary>Shown on the page and on the overlay.</summary>
     public const string Disclaimer =
@@ -32,14 +39,19 @@ public static class BreakCatalog
 
     public static List<BreakExercise> SuggestedExercises() =>
     [
-        Ex(ExWalk, "Walk", 180, "Stand up slowly, using the desk if needed.\nWalk at an easy pace (corridor, to the window, get water).\nKeep your back upright, look ahead, relax the shoulders."),
+        Ex(ExWalk, "Walk", 180, "Stand up slowly, using the desk if needed.\nWalk at an easy pace (corridor, to the window, get water).\nKeep your back upright, look ahead, relax the shoulders.", FigureAnimations.Walk),
         Ex(ExStand, "Stand and reset posture", 60, "Stand with feet hip-width apart, weight on both feet.\nLet the shoulders drop back and down; chin slightly in.\nBreathe calmly and shift your weight gently from one foot to the other."),
-        Ex(ExLegsUp, "Lie on your back, legs raised", 300, "Lie on your back on a mat or bed.\nRest the lower legs on a chair or cushions, knees and hips bent about 90°.\nArms by your side, breathe slowly. Get up by rolling onto your side first."),
-        Ex(ExBreathing, "Calm breathing", 60, "Sit or stand upright.\nBreathe in through the nose for 4 seconds, letting the belly expand.\nBreathe out slowly for 6 seconds. Repeat."),
+        Ex(ExLegsUp, "Lie on your back, legs raised", 300, "Lie on your back on a mat or bed.\nRest the lower legs on a chair or cushions, knees and hips bent about 90°.\nArms by your side, breathe slowly. Get up by rolling onto your side first.", FigureAnimations.LegsUp),
+        Ex(ExBreathing, "Calm breathing", 60, "Sit or stand upright.\nBreathe in through the nose for 4 seconds, letting the belly expand.\nBreathe out slowly for 6 seconds. Repeat.", FigureAnimations.CalmBreathing),
         Ex(ExShoulders, "Shoulder rolls and neck release", 60, "Roll both shoulders slowly backwards 10 times.\nTurn the head gently left and right, without forcing.\nKeep the lower back still."),
         Ex(ExCalves, "Calf raises at the desk", 60, "Stand and hold the desk lightly.\nRise slowly onto your toes, then lower. 10–15 times.\nKeep the back straight; do not lean forward."),
         Ex(ExWater, "Drink water", 30, "Drink a glass of water.\nRefill the bottle for the next hour."),
         Ex(ExEyes, "Rest your eyes", 30, "Look at something at least 6 m away for 20–30 seconds.\nBlink slowly a few times."),
+        Ex(ExHeelBall, "Seated heel raise with a ball", 120, "Sit tall on the chair, a small ball between your knees.\nRise onto your toes and hold for 3 seconds.\nLower slowly. Keep breathing.", FigureAnimations.SeatedHeelRaise, sets: 2),
+        Ex(ExWallWheel, "Wall wheel reach", 120, "Stand facing the wall, hands on the wheel at shoulder height.\nRoll the wheel slowly up the wall, only as far as it stays comfortable.\nRoll it back down. Do not arch the lower back.", FigureAnimations.WallWheel, sets: 2),
+        Ex(ExBridge, "Pelvic lift", 60, "Lie on your back, knees bent, feet flat on the floor.\nLift the pelvis slowly, hold, lower slowly.\nStop before any pain.", FigureAnimations.Bridge, sets: 2, rest: 20),
+        Ex(ExSqueeze, "Knee squeeze with a ball", 60, "Lie on your back, knees bent, a ball between the knees.\nSqueeze gently, hold for 5 seconds, release.\nBreathe normally.", FigureAnimations.KneeSqueeze, sets: 2, rest: 20),
+        Ex(ExKneeDrop, "Knees to one side", 120, "Lie on your back, knees bent, feet flat.\nLower both knees slowly to one side, only to where it stays comfortable; stop at the first discomfort.\nBring them back and do the other side.", FigureAnimations.KneeDrop, sets: 2),
     ];
 
     public static List<BreakRule> SuggestedRules() =>
@@ -68,6 +80,19 @@ public static class BreakCatalog
                 Rule("Change position", BreakKind.Posture, 20, 1, "Stand up or change position.", ExStand),
                 Rule("Movement break", BreakKind.Break, 45, 10, "Step away from the screen.", ExWalk, ExLegsUp),
                 Rule("Water", BreakKind.Micro, 60, 1, "Drink some water.", BreakDisplay.Card, ExWater),
+            ],
+        },
+        new BreakPreset
+        {
+            Id = PresetMine, Name = "My program (25 min / hourly session)",
+            Rules =
+            [
+                Rule("Change position", BreakKind.Posture, 25, 1, "Stand up or change position.", ExStand),
+                new BreakRule
+                {
+                    Name = "Exercise session", Kind = BreakKind.Exercise, EveryMinutes = 60, DurationMinutes = 12, AutoDuration = true,
+                    Message = "Time for your exercises.", ExerciseIds = [ExHeelBall, ExWallWheel, ExLegsUp],
+                },
             ],
         },
         new BreakPreset { Id = PresetNormal, Name = "Normal", Rules = SuggestedRules() },
@@ -101,7 +126,7 @@ public static class BreakCatalog
     public static BreakRule Copy(BreakRule r) => new()
     {
         Name = r.Name, Kind = r.Kind, Enabled = r.Enabled, EveryMinutes = r.EveryMinutes, DurationMinutes = r.DurationMinutes,
-        Display = r.Display, ExerciseIds = [.. r.ExerciseIds], Message = r.Message,
+        Display = r.Display, ExerciseIds = [.. r.ExerciseIds], Message = r.Message, AutoDuration = r.AutoDuration, CloseApps = r.CloseApps,
     };
 
     /// <summary>Repairs loaded settings and adds the suggestions once.</summary>
@@ -118,13 +143,37 @@ public static class BreakCatalog
         s.WorkFrom = string.IsNullOrWhiteSpace(s.WorkFrom) ? "09:00" : s.WorkFrom.Trim();
         s.WorkTo = string.IsNullOrWhiteSpace(s.WorkTo) ? "17:30" : s.WorkTo.Trim();
 
-        if (s.SeedVersion < CurrentSeed)
+        s.Calendar ??= new CalendarSettings();
+        s.QuietPeriods ??= [];
+        s.PauseApps ??= [];
+        if (s.SeedVersion < 1)
         {
             var have = s.Exercises.Select(e => e.Id).ToHashSet();
             s.Exercises.AddRange(SuggestedExercises().Where(e => !have.Contains(e.Id)));
             if (s.Rules.Count == 0) s.Rules.AddRange(SuggestedRules());
-            s.SeedVersion = CurrentSeed;
         }
+        if (s.SeedVersion < 2)
+        {
+            // Added in 2.27: animations, sets, more exercises, and Teams as the app to close.
+            var suggested = SuggestedExercises();
+            foreach (var sug in suggested)
+            {
+                var mine = s.Exercises.FirstOrDefault(e => e.Id == sug.Id);
+                if (mine is null)
+                {
+                    if (s.SeedVersion >= 1) s.Exercises.Add(sug);
+                }
+                else if (string.IsNullOrEmpty(mine.Animation) && mine.Sets <= 1)
+                {
+                    mine.Animation = sug.Animation;
+                    mine.Sets = sug.Sets;
+                    mine.RestSeconds = sug.RestSeconds;
+                }
+            }
+            if (s.PauseApps.Count == 0) s.PauseApps.Add(new PauseApp { ProcessName = "ms-teams", Restart = "ms-teams:" });
+        }
+        s.SeedVersion = CurrentSeed;
+        s.Language = BreakText.Normalize(s.Language);
 
         var seen = new HashSet<string>();
         foreach (var e in s.Exercises)
@@ -132,7 +181,10 @@ public static class BreakCatalog
             if (string.IsNullOrWhiteSpace(e.Id) || !seen.Add(e.Id)) { e.Id = NewId.Short(); seen.Add(e.Id); }
             e.Name ??= string.Empty;
             e.Steps ??= string.Empty;
-            e.DurationSeconds = Math.Clamp(e.DurationSeconds, 10, 3600);
+            e.Animation = FigureAnimations.Find(e.Animation)?.Id ?? string.Empty;
+            e.Sets = Math.Clamp(e.Sets, 1, 10);
+            e.RestSeconds = Math.Clamp(e.RestSeconds, 0, 300);
+            e.DurationSeconds = Math.Clamp(e.DurationSeconds, 10, Math.Clamp(s.MaxSetMinutes, 1, 60) * 60);
         }
         var exerciseIds = seen.ToHashSet();
         seen.Clear();
@@ -150,6 +202,25 @@ public static class BreakCatalog
         s.PostponeOptions = s.PostponeOptions.Where(m => m is >= 1 and <= 120).Distinct().Order().Take(4).ToList();
         if (s.PostponeOptions.Count == 0) s.PostponeOptions = [5, 10, 15];
         s.NoticeMinutes = Math.Clamp(s.NoticeMinutes, 0, 30);
+        s.MergeMinutes = Math.Clamp(s.MergeMinutes, 0, 30);
+        s.MaxSetMinutes = Math.Clamp(s.MaxSetMinutes, 1, 60);
+        s.Calendar.BufferBeforeMinutes = Math.Clamp(s.Calendar.BufferBeforeMinutes, 0, 60);
+        var qseen = new HashSet<string>();
+        foreach (var q in s.QuietPeriods)
+        {
+            if (string.IsNullOrWhiteSpace(q.Id) || !qseen.Add(q.Id)) { q.Id = NewId.Short(); qseen.Add(q.Id); }
+            q.Name ??= string.Empty;
+            q.From = string.IsNullOrWhiteSpace(q.From) ? "12:30" : q.From.Trim();
+            q.To = string.IsNullOrWhiteSpace(q.To) ? "13:30" : q.To.Trim();
+            q.Days = (q.Days ?? []).Where(d => d is >= 1 and <= 7).Distinct().Order().ToList();
+        }
+        s.PauseApps.RemoveAll(a => string.IsNullOrWhiteSpace(a.ProcessName));
+        foreach (var a in s.PauseApps)
+        {
+            if (string.IsNullOrWhiteSpace(a.Id)) a.Id = NewId.Short();
+            a.ProcessName = CleanNames([a.ProcessName]).FirstOrDefault() ?? string.Empty;
+            a.Restart = a.Restart?.Trim() ?? string.Empty;
+        }
         s.PostponeCapMinutes = Math.Clamp(s.PostponeCapMinutes, 0, BreakSettings.MaxPostponeCap);
         s.OverlayOpacity = Math.Clamp(double.IsFinite(s.OverlayOpacity) ? s.OverlayOpacity : 0.82, 0.5, 0.95);
         s.AfterCallMinutes = Math.Clamp(s.AfterCallMinutes, 0, 30);
@@ -159,6 +230,7 @@ public static class BreakCatalog
         s.CallApps = CleanNames(s.CallApps);
         s.IgnoredMicApps = CleanNames(s.IgnoredMicApps);
         s.ExcludedMonitors = s.ExcludedMonitors.Where(m => !string.IsNullOrWhiteSpace(m)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        BreakTranslations.Apply(s);
     }
 
     private static void NormalizeRule(BreakRule r, HashSet<string> seen, HashSet<string> exerciseIds)
@@ -189,8 +261,8 @@ public static class BreakCatalog
         _ => "Break",
     };
 
-    private static BreakExercise Ex(string id, string name, int seconds, string steps) =>
-        new() { Id = id, Name = name, DurationSeconds = seconds, Steps = steps, Suggested = true };
+    private static BreakExercise Ex(string id, string name, int seconds, string steps, string animation = "", int sets = 1, int rest = 30) =>
+        new() { Id = id, Name = name, DurationSeconds = seconds, Steps = steps, Suggested = true, Animation = animation, Sets = sets, RestSeconds = rest };
 
     private static BreakRule Rule(string name, BreakKind kind, int every, int duration, string message, params string[] exercises) =>
         Rule(name, kind, every, duration, message, BreakDisplay.Overlay, exercises);

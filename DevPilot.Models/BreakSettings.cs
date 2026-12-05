@@ -28,6 +28,10 @@ public class BreakRule
     public List<string> ExerciseIds { get; set; } = [];
     /// <summary>Optional text on the overlay (for example "Stand up").</summary>
     public string Message { get; set; } = string.Empty;
+    /// <summary>The break lasts as long as its exercises (sets, rests) take; <see cref="DurationMinutes"/> is then ignored.</summary>
+    public bool AutoDuration { get; set; }
+    /// <summary>Close the apps listed in <see cref="BreakSettings.PauseApps"/> while this break runs, and open them again afterwards.</summary>
+    public bool CloseApps { get; set; }
 }
 
 /// <summary>An exercise of the library: suggested ones and the user's own.</summary>
@@ -38,6 +42,12 @@ public class BreakExercise
     public int DurationSeconds { get; set; } = 60;
     /// <summary>Steps, one per line.</summary>
     public string Steps { get; set; } = string.Empty;
+    /// <summary>How many times it is done in a row.</summary>
+    public int Sets { get; set; } = 1;
+    /// <summary>Rest between two sets.</summary>
+    public int RestSeconds { get; set; } = 30;
+    /// <summary>Id of the animation shown with it (see <c>FigureAnimations</c>); empty = none.</summary>
+    public string Animation { get; set; } = string.Empty;
     /// <summary>True for the suggestions DevPilot ships (they can still be edited or removed).</summary>
     public bool Suggested { get; set; }
 }
@@ -48,6 +58,42 @@ public class BreakPreset
     public string Id { get; set; } = NewId.Short();
     public string Name { get; set; } = string.Empty;
     public List<BreakRule> Rules { get; set; } = [];
+}
+
+/// <summary>A daily window with no reminders (lunch, a fixed meeting block). The timers start again when it ends.</summary>
+public class QuietPeriod
+{
+    public string Id { get; set; } = NewId.Short();
+    public string Name { get; set; } = string.Empty;
+    public bool Enabled { get; set; } = true;
+    public string From { get; set; } = "12:30";
+    public string To { get; set; } = "13:30";
+    /// <summary>Monday = 1 … Sunday = 7.</summary>
+    public List<int> Days { get; set; } = [1, 2, 3, 4, 5];
+}
+
+/// <summary>An app closed while a break runs and opened again after it.</summary>
+public class PauseApp
+{
+    public string Id { get; set; } = NewId.Short();
+    /// <summary>Process name without .exe.</summary>
+    public string ProcessName { get; set; } = string.Empty;
+    /// <summary>What opens it again: a protocol (ms-teams:) or a path. Empty = the path it was started from.</summary>
+    public string Restart { get; set; } = string.Empty;
+    public bool Enabled { get; set; } = true;
+}
+
+/// <summary>Reading meetings from the local Outlook calendar (classic Outlook, start and end times only).</summary>
+public class CalendarSettings
+{
+    public bool Enabled { get; set; }
+    /// <summary>A break must end this many minutes before a meeting starts.</summary>
+    public int BufferBeforeMinutes { get; set; } = 5;
+    public bool IncludeTentative { get; set; } = true;
+    public bool IncludeAllDay { get; set; }
+    public bool IncludeDeclined { get; set; }
+    /// <summary>Count free / "working elsewhere" items too (normally they are not meetings).</summary>
+    public bool IncludeFree { get; set; }
 }
 
 /// <summary>Ergonomic breaks and posture reminders.</summary>
@@ -69,6 +115,13 @@ public class BreakSettings
     /// <summary>Set once the suggested rules and exercises were added, so deleting them sticks.</summary>
     public int SeedVersion { get; set; }
 
+    /// <summary>A shorter reminder due within this many minutes of a longer one becomes part of the longer one.</summary>
+    public int MergeMinutes { get; set; } = 10;
+    /// <summary>Longest time of one set of an exercise.</summary>
+    public int MaxSetMinutes { get; set; } = 5;
+    public List<QuietPeriod> QuietPeriods { get; set; } = [];
+    public List<PauseApp> PauseApps { get; set; } = [];
+    public CalendarSettings Calendar { get; set; } = new();
     /// <summary>Minutes before a reminder when the notice pops up. 0 = no notice, the break starts directly.</summary>
     public int NoticeMinutes { get; set; } = 2;
     /// <summary>Postpone choices offered on the notice, in minutes.</summary>
@@ -105,4 +158,6 @@ public class BreakSettings
 
     /// <summary>Reminders paused until this time (manual pause from the tray or the page).</summary>
     public DateTime? PausedUntil { get; set; }
+    /// <summary>Language of everything the break screens say ("en" or "ro"); independent of the rest of the app.</summary>
+    public string Language { get; set; } = "en";
 }

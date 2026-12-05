@@ -43,9 +43,9 @@
                 </Grid>
             </StackPanel>
             <StackPanel x:Name="ConfirmPanel" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0" Visibility="Collapsed">
-                <TextBlock Text="Type “skip” to end this break:" Foreground="#A2A6AD" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBlock x:Name="ConfirmPrompt" Text="Type “skip” to end this break:" Foreground="#A2A6AD" VerticalAlignment="Center" Margin="0,0,10,0"/>
                 <TextBox x:Name="ConfirmBox" Width="110" KeyDown="OnConfirmKey"/>
-                <Button Content="End break" Padding="12,4" Margin="8,0,0,0" Click="OnConfirm"/>
+                <Button x:Name="EndButton" Content="End break" Padding="12,4" Margin="8,0,0,0" Click="OnConfirm"/>
             </StackPanel>
             <TextBlock x:Name="FootText" Foreground="#6D727A" FontSize="12" Margin="0,22,0,0" HorizontalAlignment="Center"
                        TextAlignment="Center" TextWrapping="Wrap" MaxWidth="560"/>

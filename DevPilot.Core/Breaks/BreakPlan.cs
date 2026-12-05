@@ -2,37 +2,74 @@ using DevPilot.Models;
 
 namespace DevPilot.Core.Breaks;
 
-/// <summary>One exercise placed in the break's timeline.</summary>
-public sealed record BreakStep(BreakExercise? Exercise, TimeSpan Start, TimeSpan Length)
+/// <summary>One part of the break's timeline: a set of an exercise, or a rest.</summary>
+public sealed record BreakStep(BreakExercise? Exercise, TimeSpan Start, TimeSpan Length, int Set = 1, int Sets = 1, bool IsRest = false)
 {
     public TimeSpan End => Start + Length;
-    public string Title => Exercise?.Name ?? "Rest";
-    public IReadOnlyList<string> Steps => Exercise is null
-        ? ["Stay away from the screen. Walk, stand, or rest lying down."]
+    public string Title => IsRest || Exercise is null ? "Rest" : Exercise.Name;
+    /// <summary>"Set 1 of 2", or empty for a single set and for a rest.</summary>
+    public string SetLabel => !IsRest && Exercise is not null && Sets > 1 ? $"Set {Set} of {Sets}" : string.Empty;
+    /// <summary>Animation id (empty = none). A rest keeps the animation of the exercise it follows, paused by the view.</summary>
+    public string Animation => Exercise?.Animation ?? string.Empty;
+
+    public IReadOnlyList<string> Steps => IsRest || Exercise is null
+        ? [Exercise is not null && Set < Sets ? $"Rest. Next: set {Set + 1} of {Sets}." : "Stay away from the screen. Walk, stand, or rest lying down."]
         : Exercise.Steps.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
 }
 
-/// <summary>Spreads the chosen exercises over the break: in order, each for its own duration, rest in the time left.</summary>
+/// <summary>Spreads the chosen exercises over the break: each one in its sets, with rests between the sets.</summary>
 public static class BreakPlan
 {
+    /// <summary>Time the exercises of a rule take: the sets of every exercise plus the rests between the sets.</summary>
+    public static TimeSpan Raw(BreakRule rule, IReadOnlyList<BreakExercise> library)
+    {
+        var total = TimeSpan.Zero;
+        foreach (var id in rule.ExerciseIds)
+        {
+            if (library.FirstOrDefault(e => e.Id == id) is not { } ex) continue;
+            int sets = Math.Clamp(ex.Sets, 1, 10);
+            total += TimeSpan.FromSeconds(Math.Max(10, ex.DurationSeconds) * sets + Math.Clamp(ex.RestSeconds, 0, 300) * (sets - 1));
+        }
+        return total;
+    }
+
+    /// <summary>How long the break lasts: the exercises (when the rule says so and has some), else the minutes of the rule.</summary>
+    public static TimeSpan DurationOf(BreakRule rule, IReadOnlyList<BreakExercise> library)
+    {
+        if (rule.AutoDuration && Raw(rule, library) is { } raw && raw > TimeSpan.Zero)
+            return TimeSpan.FromSeconds(Math.Clamp(Math.Ceiling(raw.TotalSeconds), 60, 3600));
+        return BreakScheduler.Duration(rule);
+    }
+
     public static IReadOnlyList<BreakStep> Build(BreakRule rule, IReadOnlyList<BreakExercise> library)
     {
-        var total = BreakScheduler.Duration(rule);
+        var total = DurationOf(rule, library);
         var steps = new List<BreakStep>();
         var at = TimeSpan.Zero;
         foreach (var id in rule.ExerciseIds)
         {
             if (library.FirstOrDefault(e => e.Id == id) is not { } ex) continue;
-            if (at >= total) break;
+            int sets = Math.Clamp(ex.Sets, 1, 10);
             var len = TimeSpan.FromSeconds(Math.Max(10, ex.DurationSeconds));
-            if (at + len > total) len = total - at;
-            steps.Add(new BreakStep(ex, at, len));
-            at += len;
+            var rest = TimeSpan.FromSeconds(Math.Clamp(ex.RestSeconds, 0, 300));
+            for (int set = 1; set <= sets; set++)
+            {
+                if (at >= total) break;
+                var l = at + len > total ? total - at : len;
+                steps.Add(new BreakStep(ex, at, l, set, sets));
+                at += l;
+                if (set < sets && rest > TimeSpan.Zero && at < total)
+                {
+                    var r = at + rest > total ? total - at : rest;
+                    steps.Add(new BreakStep(ex, at, r, set, sets, IsRest: true));
+                    at += r;
+                }
+            }
         }
-        // The last exercise fills the rest when it is the only one; otherwise the rest is plain rest.
+        // Time left: the only single-set exercise fills it, otherwise it is plain rest.
         if (at < total)
         {
-            if (steps.Count == 1) steps[0] = steps[0] with { Length = total };
+            if (steps.Count == 1 && steps[0].Sets == 1) steps[0] = steps[0] with { Length = total };
             else steps.Add(new BreakStep(null, at, total - at));
         }
         return steps;

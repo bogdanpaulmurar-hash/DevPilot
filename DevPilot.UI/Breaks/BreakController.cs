@@ -37,6 +37,8 @@ public sealed class BreakController : ObservableObject
 
     public BreakScheduler Scheduler { get; }
     public BreakLog Log { get; }
+    /// <summary>Raised after an entry was added to the history.</summary>
+    public event EventHandler? HistoryChanged;
 
     public BreakController(IConfigStore config, IBreakProbes probes, ILogger<BreakController> log)
     {
@@ -45,6 +47,7 @@ public sealed class BreakController : ObservableObject
         _log = log;
         Scheduler = new BreakScheduler(config.Current.Breaks);
         Log = new BreakLog(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DevPilot", "breaks.jsonl"));
+        Log.Added += (_, _) => Application.Current?.Dispatcher.BeginInvoke(() => HistoryChanged?.Invoke(this, EventArgs.Empty));
         _timer.Tick += (_, _) => Tick();
         config.Changed += (_, area) =>
         {
@@ -54,6 +57,8 @@ public sealed class BreakController : ObservableObject
     }
 
     private BreakSettings Settings => _config.Current.Breaks;
+    private string Lang => Settings.Language;
+    private string T(string key, params object[] args) => BreakText.Get(Lang, key, args);
 
     public void Start()
     {
@@ -81,24 +86,24 @@ public sealed class BreakController : ObservableObject
         {
             var s = Settings;
             var now = DateTime.Now;
-            if (!s.Enabled) return "Off";
-            if (s.PausedUntil is { } p && now < p) return $"Paused until {p:HH:mm}" + (p.Date != now.Date ? $" ({p:ddd})" : string.Empty);
-            if (!BreakScheduler.IsWorkTime(s, now)) return $"Outside working hours ({s.WorkFrom}–{s.WorkTo})";
+            if (!s.Enabled) return T("off");
+            if (s.PausedUntil is { } p && now < p) return T("pausedUntil", p.ToString("HH:mm") + (p.Date != now.Date ? $" ({p:ddd})" : string.Empty));
+            if (!BreakScheduler.IsWorkTime(s, now)) return T("outsideHours", s.WorkFrom, s.WorkTo);
             if (Scheduler.Current is { } r)
                 return Scheduler.Phase switch
                 {
-                    BreakPhase.Running => $"{r.Name}: {BreakPlan.Clock(Scheduler.EndsAt - now)} left",
-                    BreakPhase.Deferred => $"{r.Name} waits until the call ends",
-                    _ => $"{r.Name} in {BreakPlan.Clock(Scheduler.CurrentDueAt - now)}",
+                    BreakPhase.Running => T("left", r.Name, BreakPlan.Clock(Scheduler.EndsAt - now)),
+                    BreakPhase.Deferred => T(Scheduler.CalendarBlockedUntil is not null ? "waitsForMeeting" : "waitsForCall", r.Name),
+                    _ => T("dueIn", r.Name, BreakPlan.Clock(Scheduler.CurrentDueAt - now)),
                 };
-            if (Scheduler.Next() is { } n) return $"Next: {n.Rule.Name} in {Minutes(n.DueAt - now)}";
-            return Settings.Rules.Any(r => r.Enabled) ? "Starting…" : "No reminder is turned on";
+            if (Scheduler.Next() is { } n) return T("next", n.Rule.Name, Minutes(n.DueAt - now));
+            return Settings.Rules.Any(r => r.Enabled) ? T("starting") : T("noRule");
         }
     }
 
-    public string CallStatus => !Settings.DetectCalls ? "Call detection is off."
-        : InCall ? "In a call now: " + string.Join(", ", _callApps)
-        : "No call right now.";
+    public string CallStatus => !Settings.DetectCalls ? T("callsOff")
+        : InCall ? T("inCall", string.Join(", ", _callApps))
+        : T("noCall");
 
     public BreakDaySummary Today => Log.Today(DateTime.Now);
 
@@ -110,7 +115,7 @@ public sealed class BreakController : ObservableObject
     public void TakeBreakNow(BreakRule? rule = null)
     {
         rule ??= MainRule;
-        if (rule is null) { Notifier.Info("Breaks", "Add a reminder on the Breaks page first."); return; }
+        if (rule is null) { Notifier.Info(T("breaks"), T("addRuleFirst")); return; }
         if (!Scheduler.StartNow(DateTime.Now, rule)) return;
         CloseCard();
         ShowBreak(rule);
@@ -157,7 +162,7 @@ public sealed class BreakController : ObservableObject
     {
         var rule = Scheduler.Complete(DateTime.Now);
         if (rule is null) return;
-        Log.Add(new BreakLogEntry(DateTime.Now, rule.Name, BreakOutcome.Completed, rule.DurationMinutes));
+        Log.Add(new BreakLogEntry(DateTime.Now, rule.Name, BreakOutcome.Completed, PlannedMinutes(rule)));
         CloseCard();
         CloseOverlays();
         Changed();
@@ -177,7 +182,7 @@ public sealed class BreakController : ObservableObject
         Log.Add(new BreakLogEntry(now, rule.Name, BreakOutcome.Skipped, 0));
         _log.LogInformation("Break {Rule} skipped ({Count} today)", rule.Name, used + 1);
         CloseOverlays();
-        Notifier.Info("Break skipped", $"{rule.Name} comes back in {Math.Min(Settings.SkipRetryMinutes, rule.EveryMinutes)} min.");
+        Notifier.Info(T("breakSkipped"), T("comesBack", rule.Name, Math.Min(Settings.SkipRetryMinutes, rule.EveryMinutes)));
         Changed();
     }
 
@@ -220,19 +225,22 @@ public sealed class BreakController : ObservableObject
                 if (e.Reason == BreakEndReason.Idle) Log.Add(new BreakLogEntry(e.At, e.Rule.Name, BreakOutcome.Idle, e.Rule.DurationMinutes));
                 break;
             case BreakEventKind.Started:
+                Log.Add(new BreakLogEntry(e.At, e.Rule.Name, BreakOutcome.Started, 0));
                 CloseCard();
                 ShowBreak(e.Rule);
                 break;
             case BreakEventKind.Ended:
                 CloseOverlays();
                 CloseCard();
-                var outcome = e.Reason switch
+                // Completed only when the program ran to its end; anything cut short is logged as interrupted, with the minutes done.
+                int done = (int)Math.Max(0, (e.At - Scheduler.StartedAt).TotalMinutes);
+                var entry = e.Reason switch
                 {
-                    BreakEndReason.Completed => BreakOutcome.Completed,
-                    BreakEndReason.Idle => BreakOutcome.Idle,
-                    _ => (BreakOutcome?)null,
+                    BreakEndReason.Completed => new BreakLogEntry(e.At, e.Rule.Name, BreakOutcome.Completed, PlannedMinutes(e.Rule)),
+                    BreakEndReason.Idle => new BreakLogEntry(e.At, e.Rule.Name, BreakOutcome.Idle, e.Rule.DurationMinutes),
+                    _ => new BreakLogEntry(e.At, e.Rule.Name, BreakOutcome.Interrupted, done),
                 };
-                if (outcome is { } o) Log.Add(new BreakLogEntry(e.At, e.Rule.Name, o, e.Rule.DurationMinutes));
+                Log.Add(entry);
                 break;
             case BreakEventKind.Deferred:
                 Log.Add(new BreakLogEntry(e.At, e.Rule.Name, BreakOutcome.Deferred, 0));
@@ -259,13 +267,13 @@ public sealed class BreakController : ObservableObject
         int index = Math.Max(auto, _manualStep);
         if (_plan.Count > 0) index = Math.Min(index, _plan.Count - 1);
         var step = _plan.Count > 0 ? _plan[index] : null;
-        var next = _plan.Count > index + 1 ? "Next: " + _plan[index + 1].Title : string.Empty;
+        var next = _plan.Count > index + 1 ? T("nextStep", _plan[index + 1].Title) : string.Empty;
         string steps = step is null ? string.Empty : string.Join(Environment.NewLine, step.Steps.Select(l => "·  " + l));
         string stepClock = step is null ? string.Empty : BreakPlan.Clock(step.End - elapsed);
         double progress = total.TotalSeconds <= 0 ? 1 : Math.Clamp(elapsed / total, 0, 1);
         int skips = Log.SkipsToday(now);
-        string skipLabel = SkipPolicy.NeedsTypedConfirmation(Settings, skips) ? "Hold to skip (then type “skip”)"
-            : $"Hold to skip · {Settings.SkipsPerDay - skips} left today";
+        string skipLabel = SkipPolicy.NeedsTypedConfirmation(Settings, skips) ? T("holdToSkipTyped")
+            : T("holdToSkipLeft", Settings.SkipsPerDay - skips);
 
         if (_overlays.Count > 0)
         {
@@ -282,7 +290,7 @@ public sealed class BreakController : ObservableObject
         {
             _card.SetCountdown(BreakPlan.Clock(left));
             _card.SetContent("running:" + rule.Id, Glyph(rule), rule.Name, step is null ? rule.Message : step.Title, steps, null,
-                [("Done", true, Done)]);
+                [(T("done"), true, Done)]);
         }
     }
 
@@ -301,16 +309,16 @@ public sealed class BreakController : ObservableObject
         bool deferred = Scheduler.Phase == BreakPhase.Deferred;
         var choices = Scheduler.PostponeChoices();
         var buttons = new List<(string, bool, Action)>();
-        if (!deferred || !InCall) buttons.Add(("Start now", true, StartNow));
-        foreach (var m in choices) buttons.Add(($"+{m} min", false, () => Postpone(m)));
+        if (!deferred || !InCall) buttons.Add((T("startNow"), true, StartNow));
+        foreach (var m in choices) buttons.Add((T("plusMin", m), false, () => Postpone(m)));
 
-        string kind = BreakCatalog.KindLabel(rule.Kind).ToLowerInvariant();
-        string title = deferred ? $"{rule.Name} is due" : $"{rule.Name} in {BreakPlan.Clock(Scheduler.CurrentDueAt - now)}";
-        string detail = $"{char.ToUpperInvariant(kind[0])}{kind[1..]} of {rule.DurationMinutes} min" + ExerciseSummary(rule);
-        string? hint = InCall ? "You are in a call: the break waits until it ends, postponing is not limited."
-            : deferred ? "Your call ended. The break starts soon."
-            : choices.Count == 0 ? "Postponed the maximum time; the break starts when the time is up."
-            : $"You can still postpone {Scheduler.PostponeLeft()} min.";
+                string title = deferred ? T("isDue", rule.Name) : T("dueIn", rule.Name, BreakPlan.Clock(Scheduler.CurrentDueAt - now));
+        string detail = T("kindLine", KindLabel(rule.Kind), BreakPlan.DurationOf(rule, Settings.Exercises).TotalMinutes is var dm ? Math.Max(1, (int)Math.Ceiling(dm)) : rule.DurationMinutes) + ExerciseSummary(rule);
+        string? hint = InCall ? T("hintCall")
+            : Scheduler.CalendarBlockedUntil is not null ? T("hintMeeting")
+            : deferred ? T("hintCallEnded")
+            : choices.Count == 0 ? T("hintMax")
+            : T("hintLeft", Scheduler.PostponeLeft());
         string key = $"notice:{rule.Id}:{deferred}:{InCall}:{string.Join(',', choices)}";
         _card.SetContent(key, Glyph(rule), title, detail, null, hint, buttons);
         _card.SetCountdown(deferred ? string.Empty : BreakPlan.Clock(Scheduler.CurrentDueAt - now));
@@ -359,10 +367,11 @@ public sealed class BreakController : ObservableObject
             Refresh(DateTime.Now);
             return;
         }
-        string foot = BreakCatalog.Disclaimer;
+        string foot = T("disclaimer");
         foreach (var screen in screens)
         {
             var o = new BreakOverlayWindow(screen, Settings.OverlayOpacity) { HoldTime = TimeSpan.FromSeconds(Settings.SkipHoldSeconds) };
+            o.SetTexts(T("nextExercise"), T("holdToSkip"), T("typeSkip"), T("endBreak"));
             o.SetBreak(rule.Name, rule.Message, foot, _plan.Count > 1);
             o.SkipRequested += (_, typed) => OnSkip(o, typed);
             o.NextRequested += (_, _) =>
@@ -377,6 +386,8 @@ public sealed class BreakController : ObservableObject
         Refresh(DateTime.Now);
         _overlays[0].Activate();
     }
+
+    private int PlannedMinutes(BreakRule rule) => Math.Max(1, (int)Math.Round(BreakPlan.DurationOf(rule, Settings.Exercises).TotalMinutes));
 
     private IReadOnlyList<ScreenInfo> ChooseScreens()
     {
@@ -452,6 +463,14 @@ public sealed class BreakController : ObservableObject
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────
+    private string KindLabel(BreakKind k) => T(k switch
+    {
+        BreakKind.Posture => "kindPosture",
+        BreakKind.Exercise => "kindExercise",
+        BreakKind.Micro => "kindMicro",
+        _ => "kindBreak",
+    });
+
     private static string Glyph(BreakRule r) => r.Kind switch
     {
         BreakKind.Posture => GlyphPosture,
@@ -478,18 +497,19 @@ public sealed class BreakController : ObservableObject
     internal (Window Card, Window Overlay) Preview(BreakRule rule)
     {
         var card = new BreakCardWindow();
-        card.SetContent("preview", Glyph(rule), $"{rule.Name} in 2:00", $"Break of {rule.DurationMinutes} min" + ExerciseSummary(rule),
-            null, "You can still postpone 30 min.",
-            [("Start now", true, () => { }), ("+5 min", false, () => { }), ("+10 min", false, () => { }), ("+15 min", false, () => { })]);
+        card.SetContent("preview", Glyph(rule), T("dueIn", rule.Name, "2:00"), T("kindLine", KindLabel(rule.Kind), rule.DurationMinutes) + ExerciseSummary(rule),
+            null, T("hintLeft", 30),
+            [(T("startNow"), true, () => { }), (T("plusMin", 5), false, () => { }), (T("plusMin", 10), false, () => { }), (T("plusMin", 15), false, () => { })]);
         card.SetCountdown("2:00");
         var plan = BreakPlan.Build(rule, Settings.Exercises);
         var overlay = new BreakOverlayWindow(new ScreenInfo("preview", 0, 0, 1280, 800, true), Settings.OverlayOpacity);
-        overlay.SetBreak(rule.Name, rule.Message, BreakCatalog.Disclaimer, plan.Count > 1);
+        overlay.SetTexts(T("nextExercise"), T("holdToSkip"), T("typeSkip"), T("endBreak"));
+        overlay.SetBreak(rule.Name, rule.Message, T("disclaimer"), plan.Count > 1);
         overlay.SetTime("7:42", 0.04);
         if (plan.Count > 0)
             overlay.SetStep(plan[0].Title, string.Join(Environment.NewLine, plan[0].Steps.Select(l => "·  " + l)), "2:42",
-                plan.Count > 1 ? "Next: " + plan[1].Title : string.Empty, plan.Count > 1);
-        overlay.SetSkipLabel($"Hold to skip · {Settings.SkipsPerDay} left today");
+                plan.Count > 1 ? T("nextStep", plan[1].Title) : string.Empty, plan.Count > 1);
+        overlay.SetSkipLabel(T("holdToSkipLeft", Settings.SkipsPerDay));
         return (card, overlay);
     }
 }

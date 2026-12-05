@@ -1,0 +1,202 @@
+namespace DevPilot.Core.Breaks;
+
+/// <summary>Joint angles of the stick figure at one moment (degrees; see <see cref="FigureMath"/> for the conventions).</summary>
+public sealed class FigurePose
+{
+    // Layout: 0 hipX, 1 hipY, 2 torso, 3-4 arm1 (shoulder, elbow), 5-6 arm2, 7-9 leg1 (thigh, knee, foot), 10-12 leg2, 13 pelvis half-width
+    public const int Length = 14;
+
+    public double[] V { get; }
+    /// <summary>Props as x, y, radius triples (a ball, a wheel, a breath ring).</summary>
+    public double[] Props { get; }
+
+    public FigurePose(double[] v, double[] props)
+    {
+        V = v;
+        Props = props;
+    }
+
+    public static FigurePose Make(double hx = 60, double hy = 50, double torso = 0,
+        (double S, double E)? a1 = null, (double S, double E)? a2 = null,
+        (double T, double K, double F)? l1 = null, (double T, double K, double F)? l2 = null,
+        double pw = 0, params double[] props)
+    {
+        var arm1 = a1 ?? (5, 10);
+        var arm2 = a2 ?? (5, 10);
+        var leg1 = l1 ?? (0, 0, 0);
+        var leg2 = l2 ?? (0, 0, 0);
+        return new FigurePose([hx, hy, torso, arm1.S, arm1.E, arm2.S, arm2.E, leg1.T, leg1.K, leg1.F, leg2.T, leg2.K, leg2.F, pw], props);
+    }
+
+    public static FigurePose Lerp(FigurePose a, FigurePose b, double k)
+    {
+        var v = new double[Length];
+        for (int i = 0; i < Length; i++) v[i] = a.V[i] + (b.V[i] - a.V[i]) * k;
+        int n = Math.Min(a.Props.Length, b.Props.Length);
+        var p = new double[n];
+        for (int i = 0; i < n; i++) p[i] = a.Props[i] + (b.Props[i] - a.Props[i]) * k;
+        return new FigurePose(v, p);
+    }
+}
+
+public sealed record FigureKey(double At, FigurePose Pose);
+
+/// <summary>Segment lengths (the animation seen from above uses shorter legs).</summary>
+public sealed record FigureLens(double Torso = 30, double HeadR = 6, double Neck = 9, double UpperArm = 14, double Forearm = 13,
+    double Thigh = 20, double Shin = 20, double Foot = 7);
+
+public sealed record FigureAnimation(string Id, string Name, FigureLens Lens, IReadOnlyList<double[]> Scene, IReadOnlyList<FigureKey> Keys)
+{
+    public double Duration => Keys[^1].At;
+}
+
+public readonly record struct FigurePoint(double X, double Y);
+
+/// <summary>One frame, ready to draw in a 160 × 115 view box that starts at y = -15.</summary>
+public sealed record FigureFrame(IReadOnlyList<FigurePoint[]> Lines, FigurePoint Head, double HeadRadius, IReadOnlyList<double[]> Props);
+
+public static class FigureMath
+{
+    public const double ViewX = 0, ViewY = -15, ViewWidth = 160, ViewHeight = 115;
+    private const double Rad = Math.PI / 180;
+
+    public static double Ease(double x) => x * x * (3 - 2 * x);
+
+    /// <summary>The pose at <paramref name="seconds"/>, looping.</summary>
+    public static FigurePose Sample(FigureAnimation anim, double seconds)
+    {
+        var keys = anim.Keys;
+        double total = anim.Duration;
+        double x = total > 0 ? seconds % total : 0;
+        if (x < 0) x += total;
+        for (int i = 1; i < keys.Count; i++)
+        {
+            if (x > keys[i].At) continue;
+            var a = keys[i - 1];
+            var b = keys[i];
+            double k = b.At == a.At ? 1 : Ease((x - a.At) / (b.At - a.At));
+            return FigurePose.Lerp(a.Pose, b.Pose, k);
+        }
+        return keys[^1].Pose;
+    }
+
+    /// <summary>
+    /// Forward kinematics. Torso: degrees from straight up, positive leans to the right. Arms and legs: degrees from straight
+    /// down, positive swings to the right; the elbow adds to the arm angle and the knee subtracts from the thigh angle;
+    /// the foot angle is from horizontal (positive points the toes down).
+    /// </summary>
+    public static FigureFrame Compute(FigureAnimation anim, FigurePose p)
+    {
+        var L = anim.Lens;
+        var v = p.V;
+        var hip = new FigurePoint(v[0], v[1]);
+        double to = v[2] * Rad;
+        var shoulder = new FigurePoint(hip.X + L.Torso * Math.Sin(to), hip.Y - L.Torso * Math.Cos(to));
+        var head = new FigurePoint(shoulder.X + L.Neck * Math.Sin(to), shoulder.Y - L.Neck * Math.Cos(to));
+        var lines = new List<FigurePoint[]> { new[] { hip, shoulder } };
+        foreach (int i in new[] { 3, 5 })
+        {
+            var elbow = Along(shoulder, v[i], L.UpperArm);
+            var hand = Along(elbow, v[i] + v[i + 1], L.Forearm);
+            lines.Add([shoulder, elbow, hand]);
+        }
+        foreach (int i in new[] { 7, 10 })
+        {
+            double side = i == 7 ? -1 : 1;
+            var joint = new FigurePoint(hip.X + side * v[13], hip.Y);
+            var knee = Along(joint, v[i], L.Thigh);
+            var ankle = Along(knee, v[i] - v[i + 1], L.Shin);
+            var toe = new FigurePoint(ankle.X + L.Foot * Math.Cos(v[i + 2] * Rad), ankle.Y + L.Foot * Math.Sin(v[i + 2] * Rad));
+            lines.Add([hip, joint, knee, ankle, toe]);
+        }
+        var props = new List<double[]>();
+        for (int i = 0; i + 2 < p.Props.Length; i += 3) props.Add([p.Props[i], p.Props[i + 1], p.Props[i + 2]]);
+        return new FigureFrame(lines, head, L.HeadR, props);
+    }
+
+    private static FigurePoint Along(FigurePoint from, double degFromDown, double length) =>
+        new(from.X + length * Math.Sin(degFromDown * Rad), from.Y + length * Math.Cos(degFromDown * Rad));
+}
+
+/// <summary>The animations of the exercise library. Ids are stored in the configuration; never rename one.</summary>
+public static class FigureAnimations
+{
+    public const string SeatedHeelRaise = "seated-heel-raise";
+    public const string WallWheel = "wall-wheel";
+    public const string Walk = "walk";
+    public const string LegsUp = "legs-up";
+    public const string Bridge = "bridge";
+    public const string KneeSqueeze = "knee-squeeze";
+    public const string KneeDrop = "knee-drop";
+    public const string CalmBreathing = "calm-breathing";
+
+    private static readonly double[][] Floor90 = [[10, 90, 150, 90]];
+
+    public static IReadOnlyList<FigureAnimation> All { get; } = Build();
+
+    public static FigureAnimation? Find(string? id) =>
+        string.IsNullOrWhiteSpace(id) ? null : All.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.OrdinalIgnoreCase));
+
+    private static FigurePose P(double hx = 60, double hy = 50, double to = 0, (double, double)? a1 = null, (double, double)? a2 = null,
+        (double, double, double)? l1 = null, (double, double, double)? l2 = null, double pw = 0, params double[] props) =>
+        FigurePose.Make(hx, hy, to, a1, a2, l1, l2, pw, props);
+
+    private static FigureKey K(double at, FigurePose p) => new(at, p);
+
+    private static List<FigureAnimation> Build()
+    {
+        // Seated heel raise: knees rise a little, heels lift, a ball between the knees.
+        var seatRest = P(60, 50, 0, (12, 70), (12, 70), (90, 90, 0), (90, 90, 0), 0, 80, 50, 4);
+        var seatUp = P(60, 50, -2, (12, 70), (12, 70), (105, 98.5, 40), (105, 98.5, 40), 0, 79.3, 44.8, 4);
+        var heel = new FigureAnimation(SeatedHeelRaise, "Seated heel raise with a ball between the knees", new FigureLens(),
+            [[10, 70, 150, 70], [46, 52, 68, 52], [46, 52, 46, 26], [48, 52, 48, 70], [66, 52, 66, 70]],
+            [K(0, seatRest), K(1, seatRest), K(1.8, seatUp), K(5, seatUp), K(5.8, seatRest), K(7, seatRest)]);
+
+        // Wall wheel reach: hands on a wheel against the wall, rolling it up and back down.
+        var wheelLow = P(72, 50, 4, (70, -5), (70, -5), null, null, 0, 95.5, 30, 3.5);
+        var wheelHigh = P(72, 50, 10, (125, 5), (125, 5), null, null, 0, 95.5, 4, 3.5);
+        var wall = new FigureAnimation(WallWheel, "Wall wheel reach", new FigureLens(), [[10, 90, 150, 90], [98, -15, 98, 90]],
+            [K(0, wheelLow), K(1, wheelLow), K(3.5, wheelHigh), K(4.5, wheelHigh), K(7, wheelLow), K(8, wheelLow)]);
+
+        // Walk: four key poses, mirrored.
+        var w0 = P(60, 54, 3, (-25, 25), (25, 25), (28, 5, 0), (-22, 30, 15));
+        var w1 = P(60, 50, 3, (0, 15), (0, 15), (0, 0, 0), (10, 60, 5));
+        var w2 = P(60, 54, 3, (25, 25), (-25, 25), (-22, 30, 15), (28, 5, 0));
+        var w3 = P(60, 50, 3, (0, 15), (0, 15), (10, 60, 5), (0, 0, 0));
+        var walk = new FigureAnimation(Walk, "Walk", new FigureLens(), Floor90, [K(0, w0), K(0.5, w1), K(1, w2), K(1.5, w3), K(2, w0)]);
+
+        // Lying on the back, lower legs on a chair or cushions; a ring shows the breathing.
+        var legsIn = P(70, 82, -90, (80, 0), (80, 0), (160, 70, -20), (160, 70, -20), 0, 52, 77, 3);
+        var legsOut = P(70, 82, -90, (80, 0), (80, 0), (160, 70, -20), (160, 70, -20), 0, 52, 77, 5);
+        var legs = new FigureAnimation(LegsUp, "Lying on the back, lower legs raised", new FigureLens(),
+            [[10, 86, 150, 86], [78, 66, 110, 66], [80, 66, 80, 86], [108, 66, 108, 86]], [K(0, legsIn), K(2.5, legsOut), K(5, legsIn)]);
+
+        // Pelvic lift.
+        var bridgeLow = P(70, 82, -90, (80, 0), (80, 0), (135, 110, 0), (135, 110, 0));
+        var bridgeHigh = P(70, 70, -110, (80, 0), (80, 0), (100, 90, 0), (100, 90, 0));
+        var bridge = new FigureAnimation(Bridge, "Pelvic lift (bridge)", new FigureLens(), [[10, 86, 150, 86]],
+            [K(0, bridgeLow), K(1, bridgeLow), K(3, bridgeHigh), K(6, bridgeHigh), K(8, bridgeLow), K(9, bridgeLow)]);
+
+        // Knee squeeze with a ball, lying.
+        var sqOpen = P(70, 82, -90, (80, 0), (80, 0), (135, 110, 0), (135, 110, 0), 0, 84.1, 67.9, 4);
+        var sqShut = P(70, 82, -90, (80, 0), (80, 0), (135, 110, 0), (135, 110, 0), 0, 84.1, 67.9, 3.2);
+        var squeeze = new FigureAnimation(KneeSqueeze, "Knee squeeze with a ball (lying)", new FigureLens(), [[10, 86, 150, 86]],
+            [K(0, sqOpen), K(1, sqOpen), K(2, sqShut), K(5, sqShut), K(6, sqOpen), K(7, sqOpen)]);
+
+        // Knees to one side, seen from above (schematic).
+        var top = new FigureLens(Thigh: 13, Shin: 13, Foot: 5);
+        var dropMid = P(80, 50, 0, (-80, 0), (80, 0), (-3, 0, 0), (3, 0, 0), 7);
+        var dropRight = P(80, 50, 0, (-80, 0), (80, 0), (38, 50, 0), (42, 50, 0), 7);
+        var dropLeft = P(80, 50, 0, (-80, 0), (80, 0), (-42, -50, 0), (-38, -50, 0), 7);
+        var drop = new FigureAnimation(KneeDrop, "Knees to one side, slowly (seen from above)", top, [[50, 8, 110, 8], [110, 8, 110, 92], [110, 92, 50, 92], [50, 92, 50, 8]],
+            [K(0, dropMid), K(1.2, dropMid), K(3, dropRight), K(5, dropRight), K(7, dropMid), K(8, dropMid), K(10, dropLeft), K(12, dropLeft), K(14, dropMid)]);
+
+        // Calm breathing, standing: a ring grows and shrinks at the chest.
+        var breathIn = P(60, 50, 0, null, null, null, null, 0, 60, 30, 3);
+        var breathOut = P(60, 50, 0, null, null, null, null, 0, 60, 30, 6);
+        var breathing = new FigureAnimation(CalmBreathing, "Calm breathing", new FigureLens(), Floor90,
+            [K(0, breathIn), K(4, breathOut), K(10, breathIn)]);
+
+        return [heel, wall, walk, legs, bridge, squeeze, drop, breathing];
+    }
+}

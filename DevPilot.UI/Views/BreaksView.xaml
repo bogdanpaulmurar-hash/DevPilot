@@ -31,6 +31,42 @@
                 </StackPanel>
             </Border>
 
+            <!-- Language of the break screens -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Language of the break screens" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="Used for the reminder card, the overlay, notifications and the built-in exercises. It does not depend on any other setting." Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <ComboBox ItemsSource="{Binding Languages}" DisplayMemberPath="Name" SelectedValuePath="Code"
+                              SelectedValue="{Binding LanguageCode}" Width="180" HorizontalAlignment="Left"/>
+                </StackPanel>
+            </Border>
+
+            <!-- History -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="History (last 7 days)" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="A break counts as completed only when it ran to its end; postponed, skipped and interrupted ones are listed as they happened." Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <ItemsControl ItemsSource="{Binding History}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:HistoryLineVM}">
+                                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Margin="0,2,0,2">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Hint}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsHeader}" Value="True">
+                                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                                    <Setter Property="Margin" Value="0,10,0,2"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
             <!-- Working hours -->
             <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                 <StackPanel>
