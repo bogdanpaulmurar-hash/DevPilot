@@ -135,6 +135,9 @@ public static class FigureAnimations
     public const string ProneElbows = "prone-elbows";
     public const string StandingExtension = "standing-extension";
     public const string KneeToChest = "knee-to-chest";
+    public const string StepRaise = "step-calf-raise";
+    public const string KneeDrive = "banister-knee-drive";
+    public const string BallPress = "seated-ball-press";
 
     private static readonly double[][] Floor90 = [[10, 90, 150, 90]];
 
@@ -240,6 +243,26 @@ public static class FigureAnimations
         var kneeChest = new FigureAnimation(KneeToChest, "One knee to the chest (lying)", new FigureLens(), [[10, 86, 150, 86]],
             [K(0, kUp), K(1, kUp), K(3, kChest), K(6, kChest), K(8, kUp), K(9, kUp)]);
 
-        return [heel, wall, walk, legs, bridge, squeeze, drop, breathing, bird, dead, hinge, prone, standExt, kneeChest];
+        // Calf raise on a step, hand on a rail: up on the toes, down onto the soles.
+        var rail = new double[][] { [10, 90, 150, 90], [70, 34, 95, 34], [95, 34, 95, 90] };
+        var stepDown = P(50, 50, 0, (56, 0), (56, 0), (0, 0, 0), (0, 0, 0));
+        var stepUp = P(52.5, 44.6, 0, (43, 0), (43, 0), (0, 0, 50), (0, 0, 50));
+        var stepRaise = new FigureAnimation(StepRaise, "Calf raise on a step", new FigureLens(), rail,
+            [K(0, stepDown), K(1, stepDown), K(2.5, stepUp), K(3.5, stepUp), K(5, stepDown), K(6, stepDown)]);
+
+        // Knee drive at a banister: arms take part of the weight, trunk leans slightly forward, one knee lifts like a punch bag strike.
+        var kdDown = P(60, 50, 15, (56, 0), (56, 0), (0, 0, 0), (0, 0, 0));
+        var kdUp = P(60, 50, 15, (56, 0), (56, 0), (0, 0, 0), (80, 90, 60));
+        var drive = new FigureAnimation(KneeDrive, "Knee drive at a banister", new FigureLens(), [[10, 90, 150, 90], [90, 36, 130, 36], [128, 36, 128, 90]],
+            [K(0, kdDown), K(0.8, kdDown), K(1.6, kdUp), K(2.4, kdUp), K(3.2, kdDown), K(4, kdDown), K(4.8, kdDown)]);
+
+        // Seated, a ball pressed forward with straight arms while the belly is braced and the spine grows tall.
+        var chair = new double[][] { [10, 70, 150, 70], [46, 52, 68, 52], [46, 52, 46, 26], [48, 52, 48, 70], [66, 52, 66, 70] };
+        var bpHold = P(60, 50, 0, (70, 20), (70, 20), (90, 90, 0), (90, 90, 0), 0, 90, 24, 7);
+        var bpPress = P(60, 50, 0, (90, 0), (90, 0), (90, 90, 0), (90, 90, 0), 0, 94, 20, 7);
+        var press = new FigureAnimation(BallPress, "Seated ball press", new FigureLens(), chair,
+            [K(0, bpHold), K(1, bpHold), K(2.5, bpPress), K(5.5, bpPress), K(7, bpHold), K(8, bpHold)]);
+
+        return [heel, wall, walk, legs, bridge, squeeze, drop, breathing, bird, dead, hinge, prone, standExt, kneeChest, stepRaise, drive, press];
     }
 }

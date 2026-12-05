@@ -2,6 +2,12 @@
 
 Manual test steps per version (what you do → what should happen). Automated tests run in GitHub Actions.
 
+## 2.29.0 — Desk exercises
+
+1. Exercises: *Calf raise on a step*, *Toe and heel, alternating*, *Knee drive at a banister*, *Seated ball press* are listed and on. Preview: calf raise rises onto the toes, the knee drive lifts one knee with the trunk leaning slightly forward and hands on the rail, the ball press pushes the ball forward with straight arms.
+2. Preset *My program* → *Use this preset* → *Exercise session* now ticks the knee drive, ball press and calf raise; *Start now* shows them in order with "Set 1 of 2".
+3. Language Română → names, steps and the muscles line are translated.
+
 ## 2.28.0 — More exercises
 
 1. Breaks > Exercises: *Bird dog*, *Dead bug*, *Hip hinge at the wall* are listed and on; *Lying face down, up on the elbows*, *Standing, leaning back* and *One knee to the chest* are off, with a note about the spine direction and a first line about the physiotherapist.

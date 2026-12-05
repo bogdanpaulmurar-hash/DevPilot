@@ -8,7 +8,7 @@ namespace DevPilot.Core.Breaks;
 /// </summary>
 public static class BreakCatalog
 {
-    public const int CurrentSeed = 3;
+    public const int CurrentSeed = 4;
 
     public const string ExWalk = "sx-walk";
     public const string ExStand = "sx-stand";
@@ -31,6 +31,10 @@ public static class BreakCatalog
     public const string ExProne = "sx-prone-elbows";
     public const string ExStandExt = "sx-standing-ext";
     public const string ExKneeChest = "sx-knee-chest";
+    public const string ExStepRaise = "sx-step-raise";
+    public const string ExToeHeel = "sx-toe-heel";
+    public const string ExKneeDrive = "sx-knee-drive";
+    public const string ExBallPress = "sx-ball-press";
 
     public const string DirNeutral = "neutral";
     public const string DirExtension = "extension";
@@ -74,6 +78,10 @@ public static class BreakCatalog
         Ex(ExProne, "Lying face down, up on the elbows", 120, DirectionalWarning + "\nLie face down, then slowly prop yourself on your forearms, elbows under the shoulders, hips staying on the floor and the back relaxed.\nStay 10–20 seconds, lower slowly. Repeat a few times.\nStop if pain spreads down the leg or gets worse. Works: back extensors; stretches the abdominal wall.", FigureAnimations.ProneElbows, direction: DirExtension, enabled: false),
         Ex(ExStandExt, "Standing, leaning back", 60, DirectionalWarning + "\nStand with the feet hip-width apart, hands on the small of the back, fingers pointing back.\nLean back gently from the waist as far as is comfortable, knees straight; hold 1–2 seconds and return. 5–10 times.\nStop if pain spreads down the leg or gets worse. Works: back extensors (gentle backward bend).", FigureAnimations.StandingExtension, direction: DirExtension, enabled: false),
         Ex(ExKneeChest, "One knee to the chest", 60, DirectionalWarning + "\nLie on your back with the knees bent. Bring one knee toward the chest with both hands, hold 15–20 seconds, lower slowly and change legs.\nNever pull hard; stop at the first discomfort. Works: stretches the lower back and glutes; hip flexors lift the leg.", FigureAnimations.KneeToChest, direction: DirFlexion, enabled: false),
+        Ex(ExStepRaise, "Calf raise on a step", 60, "Stand with the balls of the feet on the edge of a step (or flat on the floor), one hand lightly on a rail.\nRise slowly onto the toes, hold for 1 second, then lower slowly onto the soles.\nKnees straight but soft, trunk upright, belly gently braced; stop if anything hurts.\nWorks: calf muscles (gastrocnemius and soleus).", FigureAnimations.StepRaise, sets: 2, rest: 20),
+        Ex(ExToeHeel, "Toe and heel, alternating", 60, "Stand with the feet hip-width apart, one hand lightly on a rail or the desk.\nRise onto the toes of the left foot while the right foot rests on its heel with the toes lifted. Hold a few seconds.\nSwitch sides slowly. Keep the trunk upright and the belly gently braced; stop if anything hurts.\nWorks: calf muscles on one side and the muscles at the front of the shin on the other.", sets: 2, rest: 20),
+        Ex(ExKneeDrive, "Knee drive at a banister", 60, "Stand facing a banister or a sturdy desk edge, hands on it taking part of your weight, arms straight.\nLean the trunk slightly forward from the hips (do not lean back), brace the belly.\nLift one knee forward toward hip height, as if hitting a punch bag, lower slowly and switch. Keep the pelvis level and the back still.\nWorks: hip flexors, abdominal muscles (stabilising), glutes of the standing leg, shoulders and arms. Stop if anything hurts.", FigureAnimations.KneeDrive, sets: 2, rest: 20),
+        Ex(ExBallPress, "Seated ball press", 60, "Sit tall at the front of the chair, feet flat on the floor, a ball held at chest height.\nBrace the belly, breathe out and push the ball forward until the arms are straight, letting the spine grow tall; ribs down, no leaning back.\nHold 3 seconds, return slowly.\nWorks: deep abdominal muscles, spine stabilisers, chest, shoulders and triceps. Stop if anything hurts.", FigureAnimations.BallPress, sets: 2, rest: 20, direction: DirNeutral),
         Ex(ExKneeDrop, "Knees to one side", 120, "Lie on your back, knees bent, feet flat.\nLower both knees slowly to one side, only to where it stays comfortable; stop at the first discomfort.\nBring them back and do the other side.", FigureAnimations.KneeDrop, sets: 2),
     ];
 
@@ -114,7 +122,7 @@ public static class BreakCatalog
                 new BreakRule
                 {
                     Name = "Exercise session", Kind = BreakKind.Exercise, EveryMinutes = 60, DurationMinutes = 12, AutoDuration = true,
-                    Message = "Time for your exercises.", ExerciseIds = [ExHeelBall, ExWallWheel, ExLegsUp],
+                    Message = "Time for your exercises.", ExerciseIds = [ExHeelBall, ExWallWheel, ExKneeDrive, ExBallPress, ExStepRaise, ExLegsUp],
                 },
             ],
         },
@@ -195,9 +203,9 @@ public static class BreakCatalog
             }
             if (s.PauseApps.Count == 0) s.PauseApps.Add(new PauseApp { ProcessName = "ms-teams", Restart = "ms-teams:" });
         }
-        if (s.SeedVersion < 3)
+        if (s.SeedVersion < 4)
         {
-            // Added in 2.28: more exercises (the ones that bend the spine one way ship switched off).
+            // Added in 2.28/2.29: more exercises (the ones that bend the spine one way ship switched off).
             var have = s.Exercises.Select(e => e.Id).ToHashSet();
             s.Exercises.AddRange(SuggestedExercises().Where(e => !have.Contains(e.Id)));
         }
