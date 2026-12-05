@@ -138,6 +138,11 @@ public static class FigureAnimations
     public const string StepRaise = "step-calf-raise";
     public const string KneeDrive = "banister-knee-drive";
     public const string BallPress = "seated-ball-press";
+    public const string LyingBallPress = "lying-ball-press";
+    public const string PeanutKneePull = "peanut-knee-pull";
+    public const string LegCrossPull = "leg-cross-pull";
+    public const string StrapLegRaise = "strap-leg-raise";
+    public const string SitToStandBall = "sit-to-stand-ball";
 
     private static readonly double[][] Floor90 = [[10, 90, 150, 90]];
 
@@ -263,6 +268,40 @@ public static class FigureAnimations
         var press = new FigureAnimation(BallPress, "Seated ball press", new FigureLens(), chair,
             [K(0, bpHold), K(1, bpHold), K(2.5, bpPress), K(5.5, bpPress), K(7, bpHold), K(8, bpHold)]);
 
-        return [heel, wall, walk, legs, bridge, squeeze, drop, breathing, bird, dead, hinge, prone, standExt, kneeChest, stepRaise, drive, press];
+        // Lying, ball on the knees: the palms push the ball away, the belly stays braced and the spine lengthens.
+        var armsLong = new FigureLens(UpperArm: 16, Forearm: 16);
+        var lbHold = P(70, 82, -90, (184.2, -75.9), (184.2, -75.9), (205, 105, 0), (205, 105, 0), 0, 60, 56, 8);
+        var lbPress = P(70, 82, -90, (159.9, -31.4), (159.9, -31.4), (205, 105, 0), (205, 105, 0), 0, 64, 52, 8);
+        var lyingBall = new FigureAnimation(LyingBallPress, "Lying, pressing a ball on the knees", armsLong, [[10, 86, 150, 86]],
+            [K(0, lbHold), K(1, lbHold), K(2.5, lbPress), K(5.5, lbPress), K(7, lbHold), K(8, lbHold)]);
+
+        // Peanut ball under the knees: pull the knees toward you and stretch them back, the ball rolling with the legs.
+        var pbNear = P(70, 82, -90, (80, 0), (80, 0), (125, 30, 0), (125, 30, 0), 0, 88, 79, 8);
+        var pbPull = P(70, 82, -90, (80, 0), (80, 0), (190, 100, 0), (190, 100, 0), 0, 78, 70, 8);
+        var peanut = new FigureAnimation(PeanutKneePull, "Knees pulled in and stretched out on a peanut ball", new FigureLens(), [[10, 86, 150, 86]],
+            [K(0, pbNear), K(1, pbNear), K(3.5, pbPull), K(4.5, pbPull), K(7, pbNear), K(8, pbNear)]);
+
+        // One leg stays on the ball, the other ankle rests over the opposite knee; the leg on the ball draws it up (not toward the chest).
+        var lcStart = P(70, 82, -90, (80, 0), (80, 0), (140, 60, 0), (200, 120, 0), 0, 92, 77, 8);
+        var lcPull = P(70, 82, -90, (80, 0), (80, 0), (165, 60, 0), (225, 120, 0), 0, 85, 68, 8);
+        var legCross = new FigureAnimation(LegCrossPull, "Ankle over the knee, drawn up with the leg on the ball", new FigureLens(), [[10, 86, 150, 86]],
+            [K(0, lcStart), K(1, lcStart), K(3.5, lcPull), K(6, lcPull), K(8.5, lcStart), K(9.5, lcStart)]);
+
+        // Straight leg raised as far as it goes without pain (a strap helps), the other leg bent on the ball.
+        var srLow = P(70, 82, -90, (110, 0), (110, 0), (140, 60, 0), (95, 0, 0), 0, 92, 77, 8);
+        var srHigh = P(70, 82, -90, (140, 0), (140, 0), (140, 60, 0), (150, 0, 0), 0, 92, 77, 8);
+        var strapRaise = new FigureAnimation(StrapLegRaise, "Straight leg raised (strap), other leg on the ball", new FigureLens(), [[10, 86, 150, 86]],
+            [K(0, srLow), K(1, srLow), K(3.5, srHigh), K(5, srHigh), K(7.5, srLow), K(8.5, srLow)]);
+
+        // Sit to stand with a ball between the knees, up onto the toes, back onto the heels, sit down slowly.
+        var ssSit = P(60, 50, 0, (12, 70), (12, 70), (90, 90, 0), (90, 90, 0), 0, 80, 50, 4);
+        var ssMid = P(62, 38.3, 25, (60, 10), (60, 10), (50, 70, 0), (50, 70, 0), 0, 77.3, 50.9, 4);
+        var ssStand = P(60, 30, 0, (10, 20), (10, 20), (0, 0, 0), (0, 0, 0), 0, 60, 50, 4);
+        var ssToes = P(62, 24.6, 0, (10, 20), (10, 20), (0, 0, 50), (0, 0, 50), 0, 62, 44.6, 4);
+        var sitStand = new FigureAnimation(SitToStandBall, "Sit to stand with a ball between the knees, up on the toes", new FigureLens(),
+            [[10, 70, 150, 70], [46, 52, 68, 52], [46, 52, 46, 26], [48, 52, 48, 70], [66, 52, 66, 70]],
+            [K(0, ssSit), K(1, ssSit), K(2.4, ssMid), K(3.6, ssStand), K(4.2, ssStand), K(5.2, ssToes), K(6.4, ssToes), K(7.4, ssStand), K(8.6, ssMid), K(10, ssSit), K(11, ssSit)]);
+
+        return [heel, wall, walk, legs, bridge, squeeze, drop, breathing, bird, dead, hinge, prone, standExt, kneeChest, stepRaise, drive, press, lyingBall, peanut, legCross, strapRaise, sitStand];
     }
 }

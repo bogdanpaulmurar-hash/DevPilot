@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.30.0
+- **Breaks: home exercises lying down, with animations.** Lying with a ball on the knees, pressing it away; knees pulled in and stretched out on a peanut ball; ankle over the knee drawn up with the leg on the ball; straight leg raised with a strap while the other calf rests on the ball; sit to stand with a ball between the knees, up on the toes. The pelvic lift steps now say to keep the belly and back braced (if you had not edited them). New preset *At home (lying exercises)*. Muscles listed, Romanian included. Each says to stay within the range that does not hurt.
+
 ## 2.29.0
 - **Breaks: exercises like the ones learned in rehabilitation, doable at the desk.** Calf raise on a step (with a rail), toe and heel alternating, knee drive at a banister (arms take part of the weight, trunk leaning slightly forward), and a seated ball press (belly braced, spine growing tall). Animations for the calf raise, the knee drive and the ball press; muscles listed for each; translated. *My program*'s hourly session now includes the knee drive, ball press and calf raise. Stop at the first discomfort, as with all of them.
 

@@ -8,7 +8,7 @@ namespace DevPilot.Core.Breaks;
 /// </summary>
 public static class BreakCatalog
 {
-    public const int CurrentSeed = 4;
+    public const int CurrentSeed = 5;
 
     public const string ExWalk = "sx-walk";
     public const string ExStand = "sx-stand";
@@ -35,6 +35,11 @@ public static class BreakCatalog
     public const string ExToeHeel = "sx-toe-heel";
     public const string ExKneeDrive = "sx-knee-drive";
     public const string ExBallPress = "sx-ball-press";
+    public const string ExLyingBall = "sx-lying-ball";
+    public const string ExPeanutPull = "sx-peanut-pull";
+    public const string ExLegCross = "sx-leg-cross";
+    public const string ExStrapRaise = "sx-strap-raise";
+    public const string ExSitStand = "sx-sit-stand-ball";
 
     public const string DirNeutral = "neutral";
     public const string DirExtension = "extension";
@@ -51,10 +56,15 @@ public static class BreakCatalog
     public const string PresetNormal = "builtin-normal";
     public const string PresetLight = "builtin-light";
     public const string PresetMine = "builtin-mine";
+    public const string PresetHome = "builtin-home";
+
+    public const string BridgeStepsV1 = "Lie on your back, knees bent, feet flat on the floor.\nLift the pelvis slowly, hold, lower slowly.\nStop before any pain.";
 
     /// <summary>Shown on the page and on the overlay.</summary>
     public const string Disclaimer =
         "General suggestions, not medical advice. Check them with your physiotherapist or doctor, and stop any movement that causes pain.";
+
+    public const string BridgeSteps = "Lie on your back, knees bent, feet flat on the floor.\nKeep the belly and back braced, lift the pelvis up and hold as long as is comfortable.\nLower slowly and repeat for a few sets.\nWorks: glutes, hamstrings and back extensors, with the abdominals bracing. Stop before any pain.";
 
     public static List<BreakExercise> SuggestedExercises() =>
     [
@@ -68,7 +78,7 @@ public static class BreakCatalog
         Ex(ExEyes, "Rest your eyes", 30, "Look at something at least 6 m away for 20–30 seconds.\nBlink slowly a few times."),
         Ex(ExHeelBall, "Seated heel raise with a ball", 120, "Sit tall on the chair, a small ball between your knees.\nRise onto your toes and hold for 3 seconds.\nLower slowly. Keep breathing.", FigureAnimations.SeatedHeelRaise, sets: 2),
         Ex(ExWallWheel, "Wall wheel reach", 120, "Stand facing the wall, hands on the wheel at shoulder height.\nRoll the wheel slowly up the wall, only as far as it stays comfortable.\nRoll it back down. Do not arch the lower back.", FigureAnimations.WallWheel, sets: 2),
-        Ex(ExBridge, "Pelvic lift", 60, "Lie on your back, knees bent, feet flat on the floor.\nLift the pelvis slowly, hold, lower slowly.\nStop before any pain.", FigureAnimations.Bridge, sets: 2, rest: 20),
+        Ex(ExBridge, "Pelvic lift", 60, BridgeSteps, FigureAnimations.Bridge, sets: 2, rest: 20),
         Ex(ExSqueeze, "Knee squeeze with a ball", 60, "Lie on your back, knees bent, a ball between the knees.\nSqueeze gently, hold for 5 seconds, release.\nBreathe normally.", FigureAnimations.KneeSqueeze, sets: 2, rest: 20),
         Ex(ExBirdDog, "Bird dog", 60, "On hands and knees, hands under the shoulders, knees under the hips, back flat, neck long.\nTighten the belly gently, then slide one arm forward and the opposite leg back until both are level with your back; do not let the hips rotate or the lower back sag.\nHold 3 seconds, return slowly and change sides.\nWorks: deep abdominal muscles, glutes, back extensors, shoulder stabilisers. Stop at the first discomfort.", FigureAnimations.BirdDog, sets: 2, rest: 20, direction: DirNeutral),
         Ex(ExDeadBug, "Dead bug", 60, "Lie on your back, arms up over the shoulders, hips and knees bent 90°, belly gently tightened so the lower back stays still on the floor.\nSlowly lower one arm overhead and the opposite leg out, without arching the back.\nReturn and change sides.\nWorks: deep abdominal muscles (transversus abdominis), hip flexors under control. Stop at the first discomfort.", FigureAnimations.DeadBug, sets: 2, rest: 20, direction: DirNeutral),
@@ -82,6 +92,11 @@ public static class BreakCatalog
         Ex(ExToeHeel, "Toe and heel, alternating", 60, "Stand with the feet hip-width apart, one hand lightly on a rail or the desk.\nRise onto the toes of the left foot while the right foot rests on its heel with the toes lifted. Hold a few seconds.\nSwitch sides slowly. Keep the trunk upright and the belly gently braced; stop if anything hurts.\nWorks: calf muscles on one side and the muscles at the front of the shin on the other.", sets: 2, rest: 20),
         Ex(ExKneeDrive, "Knee drive at a banister", 60, "Stand facing a banister or a sturdy desk edge, hands on it taking part of your weight, arms straight.\nLean the trunk slightly forward from the hips (do not lean back), brace the belly.\nLift one knee forward toward hip height, as if hitting a punch bag, lower slowly and switch. Keep the pelvis level and the back still.\nWorks: hip flexors, abdominal muscles (stabilising), glutes of the standing leg, shoulders and arms. Stop if anything hurts.", FigureAnimations.KneeDrive, sets: 2, rest: 20),
         Ex(ExBallPress, "Seated ball press", 60, "Sit tall at the front of the chair, feet flat on the floor, a ball held at chest height.\nBrace the belly, breathe out and push the ball forward until the arms are straight, letting the spine grow tall; ribs down, no leaning back.\nHold 3 seconds, return slowly.\nWorks: deep abdominal muscles, spine stabilisers, chest, shoulders and triceps. Stop if anything hurts.", FigureAnimations.BallPress, sets: 2, rest: 20, direction: DirNeutral),
+        Ex(ExLyingBall, "Lying, pressing a ball on the knees", 45, "Lie on your back, knees bent over the hips, a ball resting on the knees.\nBrace the belly. Push the ball away with the middle of the palms, arms straight, and let the spine lengthen along the floor.\nHold a few seconds, breathing normally, then relax.\nWorks: deep abdominal muscles, chest, shoulders and triceps. Stop before any pain.", FigureAnimations.LyingBallPress, sets: 3, rest: 20, direction: DirNeutral),
+        Ex(ExPeanutPull, "Knees in and out on a peanut ball", 60, "Lie on your back with the lower legs resting on a peanut ball under the knees, feet off the floor.\nPull the knees toward you, letting the ball roll, then stretch the legs back out. Slow and smooth.\nStay within the range that does not hurt.\nWorks: abdominal muscles and hip flexors; gently mobilises the hips and lower back.", FigureAnimations.PeanutKneePull, sets: 3, rest: 20),
+        Ex(ExLegCross, "Ankle over the knee, drawn up on the ball", 45, "Lie on your back with one leg resting on the ball. Cross the other ankle over the knee of the leg on the ball.\nUse the leg on the ball to draw the crossed leg up (up, not toward the chest) until you feel a stretch in the buttock.\nStay within the range that does not hurt; several sets, then change legs.\nWorks: stretches the deep buttock muscles (piriformis) and hip rotators.", FigureAnimations.LegCrossPull, sets: 3, rest: 20),
+        Ex(ExStrapRaise, "Straight leg raised with a strap", 45, "Lie on your back with one leg bent, the calf on the ball. Put a strap around the foot of the other leg, which stays fully straight.\nPull the straight leg up with the hands as far as it goes without pain, then lower it slowly.\nSeveral sets, then change legs.\nWorks: stretches the back of the thigh and the calf (hamstrings, calf); the abdominals keep the back still.", FigureAnimations.StrapLegRaise, sets: 3, rest: 20),
+        Ex(ExSitStand, "Sit to stand with a ball between the knees", 60, "Sit on the edge of a bed or chair, a ball between the knees.\nStand up, rise onto the toes and stay a moment, lower onto the heels and sit down slowly. Repeat until tired, several sets.\nSqueeze the ball gently, keep the back straight and the belly braced.\nWorks: thighs and glutes, inner thighs (squeezing the ball), calves.", FigureAnimations.SitToStandBall, sets: 3, rest: 30),
         Ex(ExKneeDrop, "Knees to one side", 120, "Lie on your back, knees bent, feet flat.\nLower both knees slowly to one side, only to where it stays comfortable; stop at the first discomfort.\nBring them back and do the other side.", FigureAnimations.KneeDrop, sets: 2),
     ];
 
@@ -123,6 +138,18 @@ public static class BreakCatalog
                 {
                     Name = "Exercise session", Kind = BreakKind.Exercise, EveryMinutes = 60, DurationMinutes = 12, AutoDuration = true,
                     Message = "Time for your exercises.", ExerciseIds = [ExHeelBall, ExWallWheel, ExKneeDrive, ExBallPress, ExStepRaise, ExLegsUp],
+                },
+            ],
+        },
+        new BreakPreset
+        {
+            Id = PresetHome, Name = "At home (lying exercises)",
+            Rules =
+            [
+                new BreakRule
+                {
+                    Name = "Home exercises", Kind = BreakKind.Exercise, EveryMinutes = 120, DurationMinutes = 15, AutoDuration = true,
+                    Message = "Time for your exercises.", ExerciseIds = [ExBridge, ExLyingBall, ExPeanutPull, ExLegCross, ExStrapRaise, ExSqueeze, ExSitStand],
                 },
             ],
         },
@@ -203,7 +230,13 @@ public static class BreakCatalog
             }
             if (s.PauseApps.Count == 0) s.PauseApps.Add(new PauseApp { ProcessName = "ms-teams", Restart = "ms-teams:" });
         }
-        if (s.SeedVersion < 4)
+        if (s.SeedVersion < 5)
+        {
+            // 2.30: the pelvic lift steps now say to keep the belly and back braced (only when still unedited).
+            var bridge = s.Exercises.FirstOrDefault(e => e.Id == ExBridge);
+            if (bridge is not null && bridge.Steps == BridgeStepsV1) bridge.Steps = BridgeSteps;
+        }
+        if (s.SeedVersion < 5)
         {
             // Added in 2.28/2.29: more exercises (the ones that bend the spine one way ship switched off).
             var have = s.Exercises.Select(e => e.Id).ToHashSet();
