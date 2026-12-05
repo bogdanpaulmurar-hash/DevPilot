@@ -199,4 +199,19 @@ public class BreakProgramTests
         Assert.Equal("own", s.Exercises.First(e => e.Id == BreakCatalog.ExHeelBall).Steps);
         Assert.Contains(BreakCatalog.BuiltInPresets(), p => p.Id == BreakCatalog.PresetHome);
     }
+
+    [Fact]
+    public void Old_home_exercise_texts_are_updated_only_when_unedited()
+    {
+        var s = new BreakSettings();
+        BreakCatalog.Normalize(s);
+        s.SeedVersion = 5;
+        s.Exercises.First(e => e.Id == BreakCatalog.ExStrapRaise).Steps = BreakCatalog.StrapRaiseStepsV1;
+        s.Exercises.First(e => e.Id == BreakCatalog.ExLegCross).Steps = "my own steps";
+        s.Exercises.RemoveAll(e => e.Id == BreakCatalog.ExClamshell);
+        BreakCatalog.Normalize(s);
+        Assert.Equal(BreakCatalog.StrapRaiseSteps, s.Exercises.First(e => e.Id == BreakCatalog.ExStrapRaise).Steps);
+        Assert.Equal("my own steps", s.Exercises.First(e => e.Id == BreakCatalog.ExLegCross).Steps);
+        Assert.Contains(s.Exercises, e => e.Id == BreakCatalog.ExClamshell);
+    }
 }

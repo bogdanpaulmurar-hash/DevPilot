@@ -8,7 +8,7 @@ namespace DevPilot.Core.Breaks;
 /// </summary>
 public static class BreakCatalog
 {
-    public const int CurrentSeed = 5;
+    public const int CurrentSeed = 6;
 
     public const string ExWalk = "sx-walk";
     public const string ExStand = "sx-stand";
@@ -40,6 +40,14 @@ public static class BreakCatalog
     public const string ExLegCross = "sx-leg-cross";
     public const string ExStrapRaise = "sx-strap-raise";
     public const string ExSitStand = "sx-sit-stand-ball";
+    public const string ExHeelSlide = "sx-heel-slide";
+    public const string ExClamshell = "sx-clamshell";
+    public const string ExSidePlankKnees = "sx-side-plank-knees";
+
+    public const string StrapRaiseStepsV1 = "Lie on your back with one leg bent, the calf on the ball. Put a strap around the foot of the other leg, which stays fully straight.\nPull the straight leg up with the hands as far as it goes without pain, then lower it slowly.\nSeveral sets, then change legs.\nWorks: stretches the back of the thigh and the calf (hamstrings, calf); the abdominals keep the back still.";
+    public const string StrapRaiseSteps = "Lie on your back, both calves resting on the ball, legs straight. Put a strap around the foot of one leg.\nPull that straight leg up with the strap, using the arms so the leg muscles can stay relaxed; the knee stays straight. Go only as far as it does not hurt, hold briefly, lower slowly.\n2 sets per leg; the other leg rests on the ball.\nWorks: stretches the back of the thigh and the calf (hamstrings, calf); the abdominals keep the back still.";
+    public const string LegCrossStepsV1 = "Lie on your back with one leg resting on the ball. Cross the other ankle over the knee of the leg on the ball.\nUse the leg on the ball to draw the crossed leg up (up, not toward the chest) until you feel a stretch in the buttock.\nStay within the range that does not hurt; several sets, then change legs.\nWorks: stretches the deep buttock muscles (piriformis) and hip rotators.";
+    public const string LegCrossSteps = "Lie on your back with one leg resting on the ball. Cross the other ankle over the knee of the leg on the ball (a strap around the crossed foot helps).\nRoll the ball slowly with the leg that rests on it, drawing the crossed leg up (up, not toward the chest) until you feel a stretch in the buttock. Slow and controlled.\nStay within the range that does not hurt; several sets, then change legs.\nWorks: stretches the deep buttock muscles (piriformis) and hip rotators.";
 
     public const string DirNeutral = "neutral";
     public const string DirExtension = "extension";
@@ -94,9 +102,12 @@ public static class BreakCatalog
         Ex(ExBallPress, "Seated ball press", 60, "Sit tall at the front of the chair, feet flat on the floor, a ball held at chest height.\nBrace the belly, breathe out and push the ball forward until the arms are straight, letting the spine grow tall; ribs down, no leaning back.\nHold 3 seconds, return slowly.\nWorks: deep abdominal muscles, spine stabilisers, chest, shoulders and triceps. Stop if anything hurts.", FigureAnimations.BallPress, sets: 2, rest: 20, direction: DirNeutral),
         Ex(ExLyingBall, "Lying, pressing a ball on the knees", 45, "Lie on your back, knees bent over the hips, a ball resting on the knees.\nBrace the belly. Push the ball away with the middle of the palms, arms straight, and let the spine lengthen along the floor.\nHold a few seconds, breathing normally, then relax.\nWorks: deep abdominal muscles, chest, shoulders and triceps. Stop before any pain.", FigureAnimations.LyingBallPress, sets: 3, rest: 20, direction: DirNeutral),
         Ex(ExPeanutPull, "Knees in and out on a peanut ball", 60, "Lie on your back with the lower legs resting on a peanut ball under the knees, feet off the floor.\nPull the knees toward you, letting the ball roll, then stretch the legs back out. Slow and smooth.\nStay within the range that does not hurt.\nWorks: abdominal muscles and hip flexors; gently mobilises the hips and lower back.", FigureAnimations.PeanutKneePull, sets: 3, rest: 20),
-        Ex(ExLegCross, "Ankle over the knee, drawn up on the ball", 45, "Lie on your back with one leg resting on the ball. Cross the other ankle over the knee of the leg on the ball.\nUse the leg on the ball to draw the crossed leg up (up, not toward the chest) until you feel a stretch in the buttock.\nStay within the range that does not hurt; several sets, then change legs.\nWorks: stretches the deep buttock muscles (piriformis) and hip rotators.", FigureAnimations.LegCrossPull, sets: 3, rest: 20),
-        Ex(ExStrapRaise, "Straight leg raised with a strap", 45, "Lie on your back with one leg bent, the calf on the ball. Put a strap around the foot of the other leg, which stays fully straight.\nPull the straight leg up with the hands as far as it goes without pain, then lower it slowly.\nSeveral sets, then change legs.\nWorks: stretches the back of the thigh and the calf (hamstrings, calf); the abdominals keep the back still.", FigureAnimations.StrapLegRaise, sets: 3, rest: 20),
+        Ex(ExLegCross, "Ankle over the knee, drawn up on the ball", 45, LegCrossSteps, FigureAnimations.LegCrossPull, sets: 3, rest: 20),
+        Ex(ExStrapRaise, "Straight leg raised with a strap", 45, StrapRaiseSteps, FigureAnimations.StrapLegRaise, sets: 3, rest: 20),
         Ex(ExSitStand, "Sit to stand with a ball between the knees", 60, "Sit on the edge of a bed or chair, a ball between the knees.\nStand up, rise onto the toes and stay a moment, lower onto the heels and sit down slowly. Repeat until tired, several sets.\nSqueeze the ball gently, keep the back straight and the belly braced.\nWorks: thighs and glutes, inner thighs (squeezing the ball), calves.", FigureAnimations.SitToStandBall, sets: 3, rest: 30),
+        Ex(ExHeelSlide, "Heel slides", 60, "Lie on your back, knees bent, feet flat.\nSlide one heel away along the floor until the leg is straight, keeping the back still and the belly lightly braced, then slide it back. Slow and smooth.\nAlternate legs. Stop before any pain.\nWorks: deep abdominal muscles (keeping the back still), hip and thigh muscles.", sets: 2, rest: 20, direction: DirNeutral),
+        Ex(ExClamshell, "Side-lying clamshell", 60, "Lie on your side, knees bent, heels together, a pillow under the head.\nKeeping the feet together and the pelvis still (do not roll backward), lift the top knee and lower it slowly.\nSeveral repetitions, then change side. Stop before any pain.\nWorks: outer hip and glute muscles (gluteus medius).", sets: 2, rest: 20, direction: DirNeutral),
+        Ex(ExSidePlankKnees, "Side bridge from the knees", 30, "Lie on your side, knees bent, resting on the forearm with the elbow under the shoulder.\nLift the hips until shoulders, hips and knees form one line; hold 5-10 seconds breathing normally, lower slowly.\nChange side. Stop before any pain; skip if the shoulder complains.\nWorks: side abdominal muscles and the deep back stabilisers (quadratus lumborum), outer hip.", sets: 2, rest: 20, direction: DirNeutral),
         Ex(ExKneeDrop, "Knees to one side", 120, "Lie on your back, knees bent, feet flat.\nLower both knees slowly to one side, only to where it stays comfortable; stop at the first discomfort.\nBring them back and do the other side.", FigureAnimations.KneeDrop, sets: 2),
     ];
 
@@ -236,9 +247,17 @@ public static class BreakCatalog
             var bridge = s.Exercises.FirstOrDefault(e => e.Id == ExBridge);
             if (bridge is not null && bridge.Steps == BridgeStepsV1) bridge.Steps = BridgeSteps;
         }
-        if (s.SeedVersion < 5)
+        if (s.SeedVersion < 6)
         {
-            // Added in 2.28/2.29: more exercises (the ones that bend the spine one way ship switched off).
+            // 2.32: steps of two home exercises now match how they are really done (only when still unedited).
+            var strap = s.Exercises.FirstOrDefault(e => e.Id == ExStrapRaise);
+            if (strap is not null && BreakTranslations.Localize(strap.Steps, "en") == StrapRaiseStepsV1) strap.Steps = StrapRaiseSteps;
+            var cross = s.Exercises.FirstOrDefault(e => e.Id == ExLegCross);
+            if (cross is not null && BreakTranslations.Localize(cross.Steps, "en") == LegCrossStepsV1) cross.Steps = LegCrossSteps;
+        }
+        if (s.SeedVersion < 6)
+        {
+            // Added in 2.28-2.32: more exercises (the ones that bend the spine one way ship switched off).
             var have = s.Exercises.Select(e => e.Id).ToHashSet();
             s.Exercises.AddRange(SuggestedExercises().Where(e => !have.Contains(e.Id)));
         }
