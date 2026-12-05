@@ -19,6 +19,12 @@ public sealed class FigureView : FrameworkElement
     private Pen _line = Freeze(new Pen(Brushes.White, 2.6) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round });
     private Brush _accent = Brushes.White;
 
+    public static readonly DependencyProperty AnimationIdProperty = DependencyProperty.Register(nameof(AnimationId), typeof(string), typeof(FigureView),
+        new PropertyMetadata(string.Empty, (d, e) => ((FigureView)d).Play(e.NewValue as string)));
+
+    /// <summary>Binding-friendly way to pick the animation (the exercise editor preview).</summary>
+    public string AnimationId { get => (string)GetValue(AnimationIdProperty); set => SetValue(AnimationIdProperty, value); }
+
     public FigureView()
     {
         IsHitTestVisible = false;

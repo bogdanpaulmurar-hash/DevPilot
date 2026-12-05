@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.27.0
+- **Breaks, round 2**: an exercise program that plans itself, animations, calendar, history and its own language.
+  - **Sets and exercise sessions**: each exercise has sets, a rest between sets and a time per set (at most 5 min by default, *Longest set*). A reminder can last "as long as its exercises take". New preset *My program*: change position every 25 min, and an hourly session (seated heel raise with a ball, wall wheel reach, legs raised) of two sets each. New suggested exercises: seated heel raise, wall wheel reach, pelvic lift, knee squeeze with a ball, knees to one side.
+  - **Animations**: a looping stick-figure animation of how to do an exercise correctly is shown on the overlay (and in the exercise editor as a preview). Chosen per exercise; none for your own exercises unless you pick one.
+  - **Re-planning**: change an interval and the next reminders are planned again from the time already worked; *Start program from now* begins every timer again. *Quiet periods* (lunch, a fixed block) hold reminders back and restart the timers when they end.
+  - **Outlook calendar (classic Outlook)**: a break that would run into a meeting waits until it ends (a buffer before the meeting is configurable; tentative, all-day, declined and free items are choices). Only start, end and busy status are read, and only while Outlook is running.
+  - **Close apps during a break** (off by default): per reminder, the apps listed (Teams to start with) are closed and opened again when the break ends or is skipped; never during a call or a meeting. What was closed is remembered, so a crash of DevPilot still reopens them at the next start.
+  - **History**: the page lists the last 7 days: every start, postponement (with minutes), skip, wait for a call or meeting, and interruption. A break is *completed* only when it ran to its end; one cut short is logged as interrupted with the minutes done.
+  - **Language of the break screens**: English or Romanian, set on the Breaks page and independent of everything else. It covers the card, the overlay, notifications, the status and the built-in exercise, rule and preset texts (texts you edited stay as written).
+  - The break message no longer says "until it hurts" anywhere; movements stop at the first discomfort.
+- Core: `FigureAnimations`, `BreakText`, `BreakTranslations`, `CalendarGate`, `ICalendarSource`, `IAppPauser`; scheduler, plan and catalog extended. Infrastructure: `OutlookCalendar`, `AppPauser`. UI: `FigureView`. Tests: `BreakProgramTests`, `BreakLanguageTests` (19 new).
+
 ## 2.26.0
 - **Breaks** (new page): ergonomic breaks and posture reminders, built into DevPilot (one tray, one configuration, part of the backups).
   - Reminders with their own interval, length, type (change of position, break, exercises, short reminder) and display: a semi-dark overlay with a countdown, or only a card in the corner. Suggested: change position every 25 min (1 min), movement break every 50 min (8 min). Presets (*Return to work (frequent)*, *Normal*, *Light*) and your own presets. Working hours and days; *Pause 1 hour* / *Pause for today*; *Take a break now*.

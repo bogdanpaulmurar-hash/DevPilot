@@ -47,6 +47,39 @@ public sealed class ExerciseChoiceVM(BreakRule rule, BreakExercise exercise, ICo
     }
 }
 
+public sealed class QuietDayVM(List<int> days, IConfigStore config, int day, string label) : ObservableObject
+{
+    public string Label { get; } = label;
+
+    public bool IsOn
+    {
+        get => days.Contains(day);
+        set
+        {
+            if (value == IsOn) return;
+            if (value) { days.Add(day); days.Sort(); }
+            else days.Remove(day);
+            config.Touch(ConfigArea.Breaks);
+            OnPropertyChanged();
+        }
+    }
+}
+
+public sealed class QuietPeriodVM
+{
+    public required QuietPeriod Period { get; init; }
+    public required IReadOnlyList<QuietDayVM> Days { get; init; }
+    public required ICommand RemoveCommand { get; init; }
+}
+
+public sealed class PauseAppVM
+{
+    public required PauseApp App { get; init; }
+    public required ICommand RemoveCommand { get; init; }
+}
+
+public sealed record AnimationChoiceVM(string Id, string Name);
+
 public sealed class BreakRuleVM
 {
     public required BreakRule Rule { get; init; }
@@ -100,6 +133,14 @@ public sealed class BreaksViewModel : ObservableObject, IPage
     public ObservableCollection<BreakScreenVM> Screens { get; } = [];
     public ObservableCollection<BreakPresetVM> Presets { get; } = [];
     public ObservableCollection<HistoryLineVM> History { get; } = [];
+    public ObservableCollection<QuietPeriodVM> Quiet { get; } = [];
+    public ObservableCollection<PauseAppVM> PauseApps { get; } = [];
+    public IReadOnlyList<AnimationChoiceVM> Animations { get; } =
+        new[] { new AnimationChoiceVM(string.Empty, "(none)") }.Concat(FigureAnimations.All.Select(a => new AnimationChoiceVM(a.Id, a.Name))).ToList();
+    public ICommand AddQuietCommand { get; }
+    public ICommand AddPauseAppCommand { get; }
+    public ICommand ShiftProgramCommand { get; }
+    public string CalendarStatus => Settings.Calendar.Enabled ? Controller.CalendarStatus : "Off";
     public IReadOnlyList<BreakLanguageVM> Languages { get; } = BreakText.Languages.Select(l => new BreakLanguageVM(l.Code, l.Name)).ToList();
 
     public IReadOnlyList<BreakKind> Kinds { get; } = Enum.GetValues<BreakKind>();
@@ -159,6 +200,19 @@ public sealed class BreaksViewModel : ObservableObject, IPage
             Touch();
             BuildPresets();
         }, () => SelectedPreset is { BuiltIn: false });
+        AddQuietCommand = new RelayCommand(() =>
+        {
+            Settings.QuietPeriods.Add(new QuietPeriod { Name = "Lunch", From = "12:30", To = "13:30", Days = [1, 2, 3, 4, 5] });
+            Touch();
+            BuildQuiet();
+        });
+        AddPauseAppCommand = new RelayCommand(() =>
+        {
+            Settings.PauseApps.Add(new PauseApp { ProcessName = "app", Restart = string.Empty });
+            Touch();
+            BuildPauseApps();
+        });
+        ShiftProgramCommand = new RelayCommand(Controller.ShiftProgram);
         TakeBreakCommand = new RelayCommand(() => Controller.TakeBreakNow());
         PauseHourCommand = new RelayCommand(() => Controller.PauseFor(TimeSpan.FromHours(1)));
         PauseTodayCommand = new RelayCommand(() => Controller.PauseFor(null));
@@ -265,11 +319,39 @@ public sealed class BreaksViewModel : ObservableObject, IPage
         BuildRules();
         BuildScreens();
         BuildPresets();
+        BuildQuiet();
+        BuildPauseApps();
         BuildHistory();
         RefreshAll();
     }
 
     private void Touch() => _config.Touch(ConfigArea.Breaks);
+
+    private void BuildQuiet()
+    {
+        Quiet.Clear();
+        string[] names = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+        foreach (var q in Settings.QuietPeriods)
+        {
+            var quiet = q;
+            Quiet.Add(new QuietPeriodVM
+            {
+                Period = quiet,
+                Days = Enumerable.Range(1, 7).Select(d => new QuietDayVM(quiet.Days, _config, d, names[d - 1])).ToList(),
+                RemoveCommand = new RelayCommand(() => { Settings.QuietPeriods.Remove(quiet); Touch(); BuildQuiet(); }),
+            });
+        }
+    }
+
+    private void BuildPauseApps()
+    {
+        PauseApps.Clear();
+        foreach (var a in Settings.PauseApps)
+        {
+            var app = a;
+            PauseApps.Add(new PauseAppVM { App = app, RemoveCommand = new RelayCommand(() => { Settings.PauseApps.Remove(app); Touch(); BuildPauseApps(); }) });
+        }
+    }
 
     private void BuildRules()
     {

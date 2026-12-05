@@ -25,6 +25,8 @@ public sealed class BreakController : ObservableObject
 
     private readonly IConfigStore _config;
     private readonly IBreakProbes _probes;
+    private readonly ICalendarSource _calendar;
+    private readonly IAppPauser _pauser;
     private readonly ILogger<BreakController> _log;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly List<BreakOverlayWindow> _overlays = [];
@@ -34,18 +36,24 @@ public sealed class BreakController : ObservableObject
     private DateTime _lastCallProbe = DateTime.MinValue;
     private IReadOnlyList<string> _callApps = [];
     private bool _running;
+    private Task _appTask = Task.CompletedTask; // closing and reopening apps run one after the other
 
     public BreakScheduler Scheduler { get; }
     public BreakLog Log { get; }
     /// <summary>Raised after an entry was added to the history.</summary>
     public event EventHandler? HistoryChanged;
 
-    public BreakController(IConfigStore config, IBreakProbes probes, ILogger<BreakController> log)
+    public BreakController(IConfigStore config, IBreakProbes probes, ICalendarSource calendar, IAppPauser pauser, ILogger<BreakController> log)
     {
         _config = config;
         _probes = probes;
+        _calendar = calendar;
+        _pauser = pauser;
         _log = log;
-        Scheduler = new BreakScheduler(config.Current.Breaks);
+        Scheduler = new BreakScheduler(config.Current.Breaks)
+        {
+            CalendarBlock = (start, length) => CalendarGate.BlockedUntil(_calendar.Events(start.AddHours(-1), start.AddHours(24)), Settings.Calendar, start, length),
+        };
         Log = new BreakLog(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DevPilot", "breaks.jsonl"));
         Log.Added += (_, _) => Application.Current?.Dispatcher.BeginInvoke(() => HistoryChanged?.Invoke(this, EventArgs.Empty));
         _timer.Tick += (_, _) => Tick();
@@ -64,6 +72,7 @@ public sealed class BreakController : ObservableObject
     {
         if (_running) return;
         _running = true;
+        _pauser.Recover();
         _timer.Start();
         Tick();
     }
@@ -74,6 +83,8 @@ public sealed class BreakController : ObservableObject
         _timer.Stop();
         CloseCard();
         CloseOverlays();
+        _calendar.SetEnabled(false);
+        _pauser.Reopen();
     }
 
     // ── Status for the page and the tray ─────────────────────────────────
@@ -137,6 +148,18 @@ public sealed class BreakController : ObservableObject
         Changed();
     }
 
+    /// <summary>"Start the program from now": every timer begins again (for a changed day, a late start, a different interval).</summary>
+    public void ShiftProgram()
+    {
+        Scheduler.ResetAll(DateTime.Now);
+        CloseCard();
+        CloseOverlays();
+        ReopenApps();
+        Changed();
+    }
+
+    public string CalendarStatus => _calendar.Status;
+
     public bool IsPaused => Settings.PausedUntil is { } p && DateTime.Now < p;
 
     private void Postpone(int minutes)
@@ -165,6 +188,7 @@ public sealed class BreakController : ObservableObject
         Log.Add(new BreakLogEntry(DateTime.Now, rule.Name, BreakOutcome.Completed, PlannedMinutes(rule)));
         CloseCard();
         CloseOverlays();
+        ReopenApps();
         Changed();
     }
 
@@ -182,6 +206,7 @@ public sealed class BreakController : ObservableObject
         Log.Add(new BreakLogEntry(now, rule.Name, BreakOutcome.Skipped, 0));
         _log.LogInformation("Break {Rule} skipped ({Count} today)", rule.Name, used + 1);
         CloseOverlays();
+        ReopenApps();
         Notifier.Info(T("breakSkipped"), T("comesBack", rule.Name, Math.Min(Settings.SkipRetryMinutes, rule.EveryMinutes)));
         Changed();
     }
@@ -193,6 +218,7 @@ public sealed class BreakController : ObservableObject
         {
             var s = Settings;
             Scheduler.UpdateSettings(s);
+            _calendar.SetEnabled(s.Enabled && s.Calendar.Enabled);
             var now = DateTime.Now;
             if (s.Enabled && s.DetectCalls && now - _lastCallProbe >= TimeSpan.FromSeconds(2))
             {
@@ -231,6 +257,7 @@ public sealed class BreakController : ObservableObject
                 break;
             case BreakEventKind.Ended:
                 CloseOverlays();
+                ReopenApps();
                 CloseCard();
                 // Completed only when the program ran to its end; anything cut short is logged as interrupted, with the minutes done.
                 int done = (int)Math.Max(0, (e.At - Scheduler.StartedAt).TotalMinutes);
@@ -348,6 +375,7 @@ public sealed class BreakController : ObservableObject
     private void ShowBreak(BreakRule rule)
     {
         CloseOverlays();
+        CloseAppsFor(rule);
         _plan = BreakPlan.Build(rule, Settings.Exercises, Lang);
         _manualStep = -1;
         _log.LogInformation("Break {Rule} started ({Minutes} min)", rule.Name, rule.DurationMinutes);
@@ -386,6 +414,17 @@ public sealed class BreakController : ObservableObject
         Refresh(DateTime.Now);
         _overlays[0].Activate();
     }
+
+    /// <summary>Teams and the like: only when the rule asks for it, never in a call or a meeting, off the UI thread.</summary>
+    private void CloseAppsFor(BreakRule rule)
+    {
+        if (!rule.CloseApps || InCall || Scheduler.CalendarBlockedUntil is not null) return;
+        var apps = Settings.PauseApps.Where(a => a.Enabled).ToList();
+        if (apps.Count == 0) return;
+        _appTask = _appTask.ContinueWith(_ => _pauser.Close(apps), TaskScheduler.Default);
+    }
+
+    private void ReopenApps() => _appTask = _appTask.ContinueWith(_ => _pauser.Reopen(), TaskScheduler.Default);
 
     private int PlannedMinutes(BreakRule rule) => Math.Max(1, (int)Math.Round(BreakPlan.DurationOf(rule, Settings.Exercises).TotalMinutes));
 

@@ -246,6 +246,8 @@ public partial class App : Application
         s.AddSingleton<KeepAwakeViewModel>();
         s.AddSingleton<StartupViewModel>();
         s.AddSingleton<IBreakProbes, BreakProbes>();
+        s.AddSingleton<ICalendarSource, OutlookCalendar>();
+        s.AddSingleton<IAppPauser, AppPauser>();
         s.AddSingleton<DevPilot.UI.Breaks.BreakController>();
         s.AddSingleton<BreaksViewModel>();
         s.AddSingleton<MonitorViewModel>();
