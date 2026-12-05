@@ -2,6 +2,18 @@
 
 Manual test steps per version (what you do → what should happen). Automated tests run in GitHub Actions.
 
+## 2.27.0 — Breaks, round 2
+
+1. Breaks page > *Language of the break screens* → Română. The status line, the buttons of the notice card and the exercise names switch to Romanian; switch back → English. A text you edited yourself stays as you wrote it. The rest of DevPilot does not change.
+2. Preset *My program* → *Use this preset*. *Start now* on *Exercise session* → the overlay shows "Seated heel raise with a ball", "Set 1 of 2", a moving figure (heels rise, a ball between the knees), then a rest, then set 2, then the wall wheel, then legs raised. The countdown matches the sum of sets and rests.
+3. Exercise editor: pick another animation → the preview changes. Set *Sets* 3, *Rest* 10 → the session gets longer by itself.
+4. Change *Change position* from 25 to 5 min after 10 min of work → the next notice comes within about 2 min, not after 25. *Start program from now* → no notice for a full interval.
+5. Add a *Quiet period* covering the next 10 minutes → no notice meanwhile; a full interval after it ends the timers start again.
+6. Outlook (classic) running with a meeting in 10 min: turn *Do not start a break during a meeting* on → the status says how many entries it read; a break due now waits until the meeting ends. Outlook closed → "Outlook is not running" and breaks run normally.
+7. *Apps to close*: Teams listed, tick *Close the apps…* on *Exercise session* → at its start Teams closes, at its end (or after *Hold to skip*) Teams opens again. While in a call it is not closed. Close DevPilot during a break from Task Manager, start it again → Teams comes back.
+8. History: postpone a notice with *+10 min* → a line "Postponed 10 min"; let a break run fully → "Completed"; start one and skip it or pause the reminders → "Skipped" / "Interrupted after N min", not "Completed".
+9. Language Română + overlay: "Ține apăsat pentru a sări", "Exercițiul următor", "Seria 1 din 2" appear even though the rest of DevPilot is English.
+
 ## 2.26.0 — Breaks
 
 1. DevPilot > *Breaks* → two suggested reminders (Change position 25/1, Movement break 50/8), the exercise library, your monitors. Turn *Break reminders* on → the status shows "Next: Change position in 25 min".

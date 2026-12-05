@@ -73,10 +73,22 @@ public partial class BreakOverlayWindow : Window
         NextButton.Visibility = showNext ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    /// <summary>The fixed texts of the overlay in the break language.</summary>
+    public void SetTexts(string next, string hold, string prompt, string end)
+    {
+        NextButton.Content = next;
+        SkipLabel.Text = hold;
+        ConfirmPrompt.Text = prompt;
+        EndButton.Content = end;
+    }
+
     public void SetTime(string countdown, double progress) { CountdownText.Text = countdown; Progress.Value = progress; }
 
-    public void SetStep(string title, string steps, string clock, string next, bool canGoNext)
+    public void SetStep(string title, string steps, string clock, string next, bool canGoNext, string setLabel = "", string animation = "", bool resting = false)
     {
+        SetText.Text = setLabel;
+        SetText.Visibility = string.IsNullOrEmpty(setLabel) ? Visibility.Collapsed : Visibility.Visible;
+        Figure.Play(animation, resting);
         StepTitle.Text = title;
         StepText.Text = steps;
         StepClock.Text = clock;

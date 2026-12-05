@@ -81,6 +81,28 @@ public static class SmokeRunner
                 overlay.Close();
             }
 
+            // The hourly exercise session with its animation, in English and in Romanian (the break language is its own setting)
+            var cfg = App.GetService<IConfigStore>();
+            var session = DevPilot.Core.Breaks.BreakCatalog.BuiltInPresets().First(p => p.Id == DevPilot.Core.Breaks.BreakCatalog.PresetMine).Rules.First(r => r.AutoDuration);
+            foreach (var lang in new[] { "en", "ro" })
+            {
+                cfg.Current.Breaks.Language = lang;
+                DevPilot.Core.Breaks.BreakTranslations.Apply(cfg.Current.Breaks);
+                var localized = DevPilot.Core.Breaks.BreakCatalog.Copy(session);
+                localized.Name = DevPilot.Core.Breaks.BreakTranslations.Localize(localized.Name, lang);
+                localized.Message = DevPilot.Core.Breaks.BreakTranslations.Localize(localized.Message, lang);
+                var (c2, o2) = breaks.Preview(localized);
+                c2.Show();
+                o2.Show();
+                await Settle(1300);
+                Capture(c2, Path.Combine(outDir, $"break-notice-{lang}.png"));
+                Capture(o2, Path.Combine(outDir, $"break-overlay-{lang}.png"));
+                c2.Close();
+                o2.Close();
+            }
+            cfg.Current.Breaks.Language = "en";
+            DevPilot.Core.Breaks.BreakTranslations.Apply(cfg.Current.Breaks);
+
             // Repositories page with one command being edited, and the hub's repositories panel
             var repos = App.GetService<ReposViewModel>();
             main.Navigate("repos");

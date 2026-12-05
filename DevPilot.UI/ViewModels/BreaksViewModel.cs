@@ -47,6 +47,39 @@ public sealed class ExerciseChoiceVM(BreakRule rule, BreakExercise exercise, ICo
     }
 }
 
+public sealed class QuietDayVM(List<int> days, IConfigStore config, int day, string label) : ObservableObject
+{
+    public string Label { get; } = label;
+
+    public bool IsOn
+    {
+        get => days.Contains(day);
+        set
+        {
+            if (value == IsOn) return;
+            if (value) { days.Add(day); days.Sort(); }
+            else days.Remove(day);
+            config.Touch(ConfigArea.Breaks);
+            OnPropertyChanged();
+        }
+    }
+}
+
+public sealed class QuietPeriodVM
+{
+    public required QuietPeriod Period { get; init; }
+    public required IReadOnlyList<QuietDayVM> Days { get; init; }
+    public required ICommand RemoveCommand { get; init; }
+}
+
+public sealed class PauseAppVM
+{
+    public required PauseApp App { get; init; }
+    public required ICommand RemoveCommand { get; init; }
+}
+
+public sealed record AnimationChoiceVM(string Id, string Name);
+
 public sealed class BreakRuleVM
 {
     public required BreakRule Rule { get; init; }
@@ -99,10 +132,20 @@ public sealed class BreaksViewModel : ObservableObject, IPage
     public ObservableCollection<BreakExerciseVM> Exercises { get; } = [];
     public ObservableCollection<BreakScreenVM> Screens { get; } = [];
     public ObservableCollection<BreakPresetVM> Presets { get; } = [];
+    public ObservableCollection<HistoryLineVM> History { get; } = [];
+    public ObservableCollection<QuietPeriodVM> Quiet { get; } = [];
+    public ObservableCollection<PauseAppVM> PauseApps { get; } = [];
+    public IReadOnlyList<AnimationChoiceVM> Animations { get; } =
+        new[] { new AnimationChoiceVM(string.Empty, "(none)") }.Concat(FigureAnimations.All.Select(a => new AnimationChoiceVM(a.Id, a.Name))).ToList();
+    public ICommand AddQuietCommand { get; }
+    public ICommand AddPauseAppCommand { get; }
+    public ICommand ShiftProgramCommand { get; }
+    public string CalendarStatus => Settings.Calendar.Enabled ? Controller.CalendarStatus : "Off";
+    public IReadOnlyList<BreakLanguageVM> Languages { get; } = BreakText.Languages.Select(l => new BreakLanguageVM(l.Code, l.Name)).ToList();
 
     public IReadOnlyList<BreakKind> Kinds { get; } = Enum.GetValues<BreakKind>();
     public IReadOnlyList<BreakDisplay> Displays { get; } = Enum.GetValues<BreakDisplay>();
-    public string Disclaimer => BreakCatalog.Disclaimer;
+    public string Disclaimer => BreakText.Get(Settings.Language, "disclaimer");
 
     public ICommand AddRuleCommand { get; }
     public ICommand AddExerciseCommand { get; }
@@ -138,6 +181,7 @@ public sealed class BreaksViewModel : ObservableObject, IPage
         {
             if (SelectedPreset is null) return;
             BreakCatalog.ApplyPreset(Settings, SelectedPreset.Preset);
+            BreakTranslations.Apply(Settings);
             Touch();
             BuildRules();
         }, () => SelectedPreset is not null);
@@ -156,6 +200,19 @@ public sealed class BreaksViewModel : ObservableObject, IPage
             Touch();
             BuildPresets();
         }, () => SelectedPreset is { BuiltIn: false });
+        AddQuietCommand = new RelayCommand(() =>
+        {
+            Settings.QuietPeriods.Add(new QuietPeriod { Name = "Lunch", From = "12:30", To = "13:30", Days = [1, 2, 3, 4, 5] });
+            Touch();
+            BuildQuiet();
+        });
+        AddPauseAppCommand = new RelayCommand(() =>
+        {
+            Settings.PauseApps.Add(new PauseApp { ProcessName = "app", Restart = string.Empty });
+            Touch();
+            BuildPauseApps();
+        });
+        ShiftProgramCommand = new RelayCommand(Controller.ShiftProgram);
         TakeBreakCommand = new RelayCommand(() => Controller.TakeBreakNow());
         PauseHourCommand = new RelayCommand(() => Controller.PauseFor(TimeSpan.FromHours(1)));
         PauseTodayCommand = new RelayCommand(() => Controller.PauseFor(null));
@@ -170,6 +227,7 @@ public sealed class BreaksViewModel : ObservableObject, IPage
             BuildExercises();
             BuildRules();
         });
+        Controller.HistoryChanged += (_, _) => BuildHistory();
         _config.Changed += (_, a) => { if (a == ConfigArea.All) Application.Current.Dispatcher.BeginInvoke(OnShown); };
         OnShown();
     }
@@ -180,6 +238,41 @@ public sealed class BreaksViewModel : ObservableObject, IPage
     {
         get => _selectedPreset;
         set { if (Set(ref _selectedPreset, value)) CommandManager.InvalidateRequerySuggested(); }
+    }
+
+    /// <summary>Language of the break screens; changing it also switches the built-in exercise, rule and preset texts.</summary>
+    public string LanguageCode
+    {
+        get => BreakText.Normalize(Settings.Language);
+        set
+        {
+            var code = BreakText.Normalize(value);
+            if (code == Settings.Language) return;
+            Settings.Language = code;
+            BreakTranslations.Apply(Settings);
+            Touch();
+            BuildRules();
+            BuildExercises();
+            BuildPresets();
+            BuildHistory();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(Disclaimer));
+        }
+    }
+
+    public void BuildHistory()
+    {
+        History.Clear();
+        var now = DateTime.Now;
+        var lang = Settings.Language;
+        foreach (var day in Controller.Log.Recent(now, 7).GroupBy(e => DateOnly.FromDateTime(e.At)).OrderByDescending(g => g.Key))
+        {
+            var sum = BreakLog.Summarize(day);
+            History.Add(new HistoryLineVM($"{day.Key.ToString("ddd d MMM", lang == BreakText.Romanian ? new System.Globalization.CultureInfo("ro-RO") : System.Globalization.CultureInfo.InvariantCulture)}  ·  "
+                + $"{sum.Completed} ✓  {sum.Interrupted} ⏹  {sum.Skipped} ⤼  {sum.Postponed} ⏱ ({sum.PostponedMinutes} min)  ·  {sum.BreakMinutes} min", true));
+            foreach (var e in day.OrderByDescending(x => x.At))
+                History.Add(new HistoryLineVM(BreakLog.Describe(e, lang), false));
+        }
     }
 
     public string NewPresetName { get => _newPresetName; set => Set(ref _newPresetName, value ?? string.Empty); }
@@ -226,10 +319,39 @@ public sealed class BreaksViewModel : ObservableObject, IPage
         BuildRules();
         BuildScreens();
         BuildPresets();
+        BuildQuiet();
+        BuildPauseApps();
+        BuildHistory();
         RefreshAll();
     }
 
     private void Touch() => _config.Touch(ConfigArea.Breaks);
+
+    private void BuildQuiet()
+    {
+        Quiet.Clear();
+        string[] names = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+        foreach (var q in Settings.QuietPeriods)
+        {
+            var quiet = q;
+            Quiet.Add(new QuietPeriodVM
+            {
+                Period = quiet,
+                Days = Enumerable.Range(1, 7).Select(d => new QuietDayVM(quiet.Days, _config, d, names[d - 1])).ToList(),
+                RemoveCommand = new RelayCommand(() => { Settings.QuietPeriods.Remove(quiet); Touch(); BuildQuiet(); }),
+            });
+        }
+    }
+
+    private void BuildPauseApps()
+    {
+        PauseApps.Clear();
+        foreach (var a in Settings.PauseApps)
+        {
+            var app = a;
+            PauseApps.Add(new PauseAppVM { App = app, RemoveCommand = new RelayCommand(() => { Settings.PauseApps.Remove(app); Touch(); BuildPauseApps(); }) });
+        }
+    }
 
     private void BuildRules()
     {
@@ -289,3 +411,7 @@ public sealed class BreaksViewModel : ObservableObject, IPage
         SelectedPreset = Presets.FirstOrDefault(p => p.Preset.Id == keep) ?? Presets.FirstOrDefault();
     }
 }
+
+/// <summary>One line of the history list: a day header or an entry.</summary>
+public sealed record HistoryLineVM(string Text, bool IsHeader);
+public sealed record BreakLanguageVM(string Code, string Name);

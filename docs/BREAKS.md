@@ -22,6 +22,16 @@ Waiting ──(notice time)──▶ Notice ──(due)──▶ Running ──(
 - **Working hours / pause**: outside the hours, on other days or while paused nothing is counted; timers start fresh
   when work time begins. A break already running is allowed to finish.
 
+## Program, quiet periods, sets
+
+- Changing an interval re-plans the next reminder from the time already worked (a short debounce lets typing settle);
+  *Start program from now* starts every timer again. A *quiet period* (days and hours) holds reminders back; the timers
+  start fresh when it ends, as after a pause.
+- An exercise has sets, a rest between sets and a time per set (`MaxSetMinutes`, default 5). A reminder with *Lasts as
+  long as its exercises take* gets its length from them (`BreakPlan`). The shipped *My program* preset is a position
+  change every 25 min plus an hourly session; with the default *Merge* window (10 min) a position change that falls
+  inside a session is absorbed by it.
+
 ## Notice and postpone
 
 The notice card appears *Notice before* minutes ahead (0 = the break starts without a notice; a notice always gives at
@@ -39,8 +49,16 @@ for its privacy settings (`HKCU\Software\Microsoft\Windows\CurrentVersion\Capabi
   *After a call, wait* minutes;
 - a call that starts during a break lifts the overlay (the break is deferred).
 
-Apps whose microphone use is not a call (dictation, recorders) can be listed and are ignored. Calendar integration
-(scheduled meetings) is planned separately.
+Apps whose microphone use is not a call (dictation, recorders) can be listed and are ignored.
+
+## Calendar
+
+With *Do not start a break during a meeting*, DevPilot reads the busy times of **classic Outlook** through COM
+(`OutlookCalendar`, late bound, on its own thread every 3 minutes, next 24 hours): start, end, busy status, all-day and
+declined flags only, never subjects, places or people. Outlook must already be running; DevPilot never starts it. A break
+that would overlap a meeting (its length plus the buffer before the meeting) is deferred until the meeting ends, like a
+call, and postponing is not limited meanwhile (`CalendarGate`). Tentative items count by default; all-day, declined and
+free items do not. New Outlook has no COM interface and is not supported.
 
 ## Screens
 
@@ -61,8 +79,25 @@ The library ships general, low-risk suggestions (walking, standing, lying with l
 calf raises, water, eyes) and takes your own. The overlay shows them in the order ticked, each for its own duration;
 the time left is rest. They are suggestions only; the page and overlay say to check them with a physiotherapist.
 
+An exercise can have an **animation** (`FigureAnimations`): a looping stick figure drawn by `FigureView` from keyframed
+joint angles, shown on the overlay and as a preview in the editor. Animation ids are stored in the configuration and
+never renamed; your own exercises have none unless you pick one.
+
+## Closing apps
+
+A reminder can close the apps listed under *Apps to close* (Teams by default in the list) while it runs. Apps are asked
+to close, and stopped after 4 s if they stay in the tray; they are opened again when the break ends, is skipped or
+DevPilot stops. `%LOCALAPPDATA%\DevPilot\breaks-closed.json` remembers what was closed so a crash is repaired at the next
+start. Never during a call or a meeting; off unless ticked per reminder.
+
+## Language
+
+Everything the break screens say follows *Language of the break screens* (English or Romanian, `Breaks.Language`), not
+any other setting. Built-in exercise, rule and preset texts are translated (`BreakTranslations`); a text you changed is
+left alone. Add a language by extending `BreakText`.
+
 ## Log
 
 `%LOCALAPPDATA%\DevPilot\breaks.jsonl`, one JSON line per event (time, reminder name, outcome, minutes): completed,
-idle (time away), postponed, deferred (call), skipped. Used for the daily summary and the skip allowance; nothing else
+started, completed, interrupted (cut short, with the minutes done), idle (time away), postponed, deferred (call or meeting), skipped. A break is completed only when it ran to its end. The page shows the last 7 days. Used for the daily summary and the skip allowance; nothing else
 is stored.

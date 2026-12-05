@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:DevPilot.UI.ViewModels"
              xmlns:svc="clr-namespace:DevPilot.UI.Services"
+             xmlns:br="clr-namespace:DevPilot.UI.Breaks"
              xmlns:core="clr-namespace:DevPilot.Core.Interfaces;assembly=DevPilot.Core">
     <ScrollViewer VerticalScrollBarVisibility="Auto" svc:EditTracker.Area="{x:Static core:ConfigArea.Breaks}">
         <StackPanel Margin="32,4,32,32" MaxWidth="860" HorizontalAlignment="Left">
@@ -28,6 +29,42 @@
                     </WrapPanel>
                     <TextBlock Text="{Binding TodayText}" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
                     <TextBlock Text="{Binding Controller.CallStatus}" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Language of the break screens -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Language of the break screens" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="Used for the reminder card, the overlay, notifications and the built-in exercises. It does not depend on any other setting." Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <ComboBox ItemsSource="{Binding Languages}" DisplayMemberPath="Name" SelectedValuePath="Code"
+                              SelectedValue="{Binding LanguageCode}" Width="180" HorizontalAlignment="Left"/>
+                </StackPanel>
+            </Border>
+
+            <!-- History -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="History (last 7 days)" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="A break counts as completed only when it ran to its end; postponed, skipped and interrupted ones are listed as they happened." Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <ItemsControl ItemsSource="{Binding History}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:HistoryLineVM}">
+                                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Margin="0,2,0,2">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Hint}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsHeader}" Value="True">
+                                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                                    <Setter Property="Margin" Value="0,10,0,2"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </StackPanel>
             </Border>
 
@@ -118,7 +155,9 @@
                                                   SelectedItem="{Binding Rule.Display}" Width="120"/>
                                     </StackPanel>
                                 </WrapPanel>
-                                <TextBlock Text="Message" Style="{StaticResource FieldLabel}" Margin="0,4,0,0"/>
+                                <CheckBox Content="Lasts as long as its exercises take (sets and rests)" IsChecked="{Binding Rule.AutoDuration}" Margin="0,4,0,0"/>
+                                <CheckBox Content="Close the apps listed under “Apps to close” during this break, and open them afterwards" IsChecked="{Binding Rule.CloseApps}" Margin="0,6,0,0"/>
+                                <TextBlock Text="Message" Style="{StaticResource FieldLabel}" Margin="0,8,0,0"/>
                                 <TextBox Text="{Binding Rule.Message, UpdateSourceTrigger=PropertyChanged}"/>
                                 <TextBlock Text="Exercises (in the order you tick them, each for its own time; the time left is rest)" Style="{StaticResource FieldLabel}" Margin="0,10,0,4"/>
                                 <ItemsControl ItemsSource="{Binding Choices}">
@@ -138,6 +177,105 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+
+            <!-- Program -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Program" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="Change an interval and the next reminders are planned again from the time already worked. “Start program from now” begins every timer again, for example after a late start or a day that moved." Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                    <WrapPanel Margin="0,10,0,0">
+                        <Button Content="Start program from now" Command="{Binding ShiftProgramCommand}" Margin="0,0,18,6"/>
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="Merge reminders due within (min)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Settings.MergeMinutes, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="Longest set of one exercise (min)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Settings.MaxSetMinutes, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Quiet periods -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <Grid>
+                        <TextBlock Text="Quiet periods" Style="{StaticResource SectionTitle}"/>
+                        <Button Content="Add" Command="{Binding AddQuietCommand}" HorizontalAlignment="Right"/>
+                    </Grid>
+                    <TextBlock Text="No reminders in these windows (lunch, a fixed meeting block). The timers start again when one ends." Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                    <ItemsControl ItemsSource="{Binding Quiet}" Margin="0,8,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:QuietPeriodVM}">
+                                <StackPanel Margin="0,0,0,10">
+                                    <StackPanel Orientation="Horizontal">
+                                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Period.Enabled}" VerticalAlignment="Center"/>
+                                        <TextBox Text="{Binding Period.Name, UpdateSourceTrigger=PropertyChanged}" Width="140" Margin="10,0,10,0"/>
+                                        <TextBox Text="{Binding Period.From, UpdateSourceTrigger=PropertyChanged}" Width="64"/>
+                                        <TextBlock Text="to" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="8,0,8,0"/>
+                                        <TextBox Text="{Binding Period.To, UpdateSourceTrigger=PropertyChanged}" Width="64"/>
+                                        <Button Style="{StaticResource IconButton}" Content="&#xE74D;" ToolTip="Remove" Command="{Binding RemoveCommand}" Margin="8,0,0,0"/>
+                                    </StackPanel>
+                                    <ItemsControl ItemsSource="{Binding Days}" Margin="0,6,0,0">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type vm:QuietDayVM}">
+                                                <ToggleButton Style="{StaticResource DayToggle}" Content="{Binding Label}" IsChecked="{Binding IsOn}"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Calendar -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Outlook calendar" Style="{StaticResource SectionTitle}"/>
+                    <CheckBox Style="{StaticResource Switch}" Content="Do not start a break during a meeting" IsChecked="{Binding Settings.Calendar.Enabled}"/>
+                    <TextBlock Text="Reads only start, end and busy status from classic Outlook while it is running. A break that would run into a meeting waits until the meeting ends; postponing is not limited then." Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding CalendarStatus}" Style="{StaticResource Hint}" Margin="0,4,0,0"/>
+                    <WrapPanel Margin="0,10,0,0">
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="End the break before a meeting (min)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Settings.Calendar.BufferBeforeMinutes, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </WrapPanel>
+                    <CheckBox Content="Count tentative meetings" IsChecked="{Binding Settings.Calendar.IncludeTentative}" Margin="0,4,0,0"/>
+                    <CheckBox Content="Count all-day items" IsChecked="{Binding Settings.Calendar.IncludeAllDay}" Margin="0,4,0,0"/>
+                    <CheckBox Content="Count declined meetings" IsChecked="{Binding Settings.Calendar.IncludeDeclined}" Margin="0,4,0,0"/>
+                    <CheckBox Content="Count items marked as free" IsChecked="{Binding Settings.Calendar.IncludeFree}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Apps to close -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <Grid>
+                        <TextBlock Text="Apps to close during a break" Style="{StaticResource SectionTitle}"/>
+                        <Button Content="Add" Command="{Binding AddPauseAppCommand}" HorizontalAlignment="Right"/>
+                    </Grid>
+                    <TextBlock Text="Only for reminders that have “Close the apps” ticked, and never during a call or a meeting. The app is asked to close, and opened again when the break ends or is skipped; it is also reopened at the next start if DevPilot was closed meanwhile. Save your work in apps that are not listed here: they stay open." Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                    <ItemsControl ItemsSource="{Binding PauseApps}" Margin="0,8,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:PauseAppVM}">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding App.Enabled}" VerticalAlignment="Center"/>
+                                    <TextBox Text="{Binding App.ProcessName, UpdateSourceTrigger=PropertyChanged}" Width="150" Margin="10,0,8,0" ToolTip="Process name, for example ms-teams"/>
+                                    <TextBox Text="{Binding App.Restart, UpdateSourceTrigger=PropertyChanged}" Width="220" ToolTip="What opens it again (a link such as ms-teams: or a path); empty = the same file"/>
+                                    <Button Style="{StaticResource IconButton}" Content="&#xE74D;" ToolTip="Remove" Command="{Binding RemoveCommand}" Margin="8,0,0,0"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
 
             <!-- Notice and postpone -->
             <Border Style="{StaticResource Card}" Margin="0,4,0,12">
@@ -259,6 +397,22 @@
                                     </StackPanel>
                                     <Button Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE74D;" ToolTip="Remove" Command="{Binding RemoveCommand}" Margin="6,0,0,0"/>
                                 </Grid>
+                                <WrapPanel Margin="0,8,0,0">
+                                    <StackPanel Margin="0,0,18,6">
+                                        <TextBlock Text="Sets" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Text="{Binding Exercise.Sets, UpdateSourceTrigger=PropertyChanged}" Width="64" HorizontalAlignment="Left"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,18,6">
+                                        <TextBlock Text="Rest between sets (s)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Text="{Binding Exercise.RestSeconds, UpdateSourceTrigger=PropertyChanged}" Width="64" HorizontalAlignment="Left"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,18,6">
+                                        <TextBlock Text="Animation" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox ItemsSource="{Binding DataContext.Animations, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                  DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding Exercise.Animation}" Width="200"/>
+                                    </StackPanel>
+                                </WrapPanel>
+                                <br:FigureView AnimationId="{Binding Exercise.Animation}" Width="240" Height="168" HorizontalAlignment="Left" Margin="0,0,0,6"/>
                                 <TextBlock Text="Steps (one per line)" Style="{StaticResource FieldLabel}" Margin="0,8,0,4"/>
                                 <TextBox Style="{StaticResource MultiLineBox}" Text="{Binding Exercise.Steps, UpdateSourceTrigger=PropertyChanged}" MinHeight="60"/>
                             </StackPanel>
