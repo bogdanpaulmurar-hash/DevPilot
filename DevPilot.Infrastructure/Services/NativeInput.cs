@@ -44,6 +44,13 @@ internal static class NativeInput
         return TimeSpan.FromMilliseconds(idleMs);
     }
 
+    /// <summary>Tick (Environment.TickCount, low 32 bits) of the last keyboard or mouse input; 0 when unknown.</summary>
+    public static uint LastInputTick()
+    {
+        var info = new LASTINPUTINFO { cbSize = (uint)Marshal.SizeOf<LASTINPUTINFO>() };
+        return GetLastInputInfo(ref info) ? info.dwTime : 0;
+    }
+
     /// <summary>Relative move +1 / -1 px: resets the idle timer, the cursor ends where it was.</summary>
     public static void NudgeMouse()
     {

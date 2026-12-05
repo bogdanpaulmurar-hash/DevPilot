@@ -19,17 +19,19 @@ public sealed class TrayManager : IDisposable
     private readonly IKeepAwakeService _keepAwake;
     private readonly FlyoutBuilder _flyouts;
     private readonly KillSwitchService _killSwitch;
+    private readonly DevPilot.UI.Breaks.BreakController _breaks;
     private readonly RepoSyncService _repos;
     private readonly Dictionary<string, (TaskbarIcon Icon, IconFactory.OwnedIcon Image, string Signature)> _toolIcons = [];
     private TaskbarIcon? _main;
     private IAppShell? _shell;
 
-    public TrayManager(IConfigStore config, IKeepAwakeService keepAwake, FlyoutBuilder flyouts, KillSwitchService killSwitch, RepoSyncService repos)
+    public TrayManager(IConfigStore config, IKeepAwakeService keepAwake, FlyoutBuilder flyouts, KillSwitchService killSwitch, RepoSyncService repos, DevPilot.UI.Breaks.BreakController breaks)
     {
         _repos = repos;
         _killSwitch = killSwitch;
         _config = config;
         _keepAwake = keepAwake;
+        _breaks = breaks;
         _flyouts = flyouts;
     }
 
@@ -131,6 +133,7 @@ public sealed class TrayManager : IDisposable
     [
         FlyoutItem.Action("Open hub", Glyphs.Grid, () => shell.ShowHub(), bold: true),
         FlyoutItem.Action("Open DevPilot", Glyphs.App, () => shell.ShowMainWindow()),
+        .. BreakItems(shell),
         FlyoutItem.Action(_config.Current.KeepAwake.Enabled ? "Turn keep-awake off" : "Turn keep-awake on", Glyphs.Sun, () =>
         {
             _config.Current.KeepAwake.Enabled = !_config.Current.KeepAwake.Enabled;
@@ -161,6 +164,17 @@ public sealed class TrayManager : IDisposable
         FlyoutItem.Separator(),
         new FlyoutItem { Label = "Exit DevPilot", Glyph = Glyphs.Power, IsDanger = true, Invoke = () => { shell.Exit(); return Task.FromResult(true); } },
     ];
+
+    private IEnumerable<FlyoutItem> BreakItems(IAppShell shell)
+    {
+        if (!_config.Current.Breaks.Enabled) yield break;
+        yield return FlyoutItem.Action("Take a break now", Glyphs.Walk,
+            () => { Application.Current.Dispatcher.BeginInvoke(() => _breaks.TakeBreakNow(), System.Windows.Threading.DispatcherPriority.ContextIdle); },
+            detail: _breaks.Status);
+        yield return _breaks.IsPaused
+            ? FlyoutItem.Action("Resume break reminders", Glyphs.Play, () => _breaks.Resume())
+            : FlyoutItem.Action("Pause break reminders for 1 hour", Glyphs.Clock, () => _breaks.PauseFor(TimeSpan.FromHours(1)));
+    }
 
     public void Dispose()
     {

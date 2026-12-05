@@ -111,6 +111,7 @@ public partial class App : Application
         egress.Start();
 
         SetupHotkeys();
+        GetService<DevPilot.UI.Breaks.BreakController>().Start();
         GetService<DevPilot.UI.Typer.ClipboardWatcher>().SetEnabled(config.Current.Typer.KeepClipboardHistory);
         GetService<DevPilot.Core.Typer.ClipboardImageStore>().Cleanup();
         SetupStartupGuard();
@@ -244,6 +245,9 @@ public partial class App : Application
         s.AddSingleton<ToolsViewModel>();
         s.AddSingleton<KeepAwakeViewModel>();
         s.AddSingleton<StartupViewModel>();
+        s.AddSingleton<IBreakProbes, BreakProbes>();
+        s.AddSingleton<DevPilot.UI.Breaks.BreakController>();
+        s.AddSingleton<BreaksViewModel>();
         s.AddSingleton<MonitorViewModel>();
         s.AddSingleton<GuardViewModel>();
         s.AddSingleton<ReposViewModel>();
@@ -322,6 +326,7 @@ public partial class App : Application
                 config.Touch(ConfigArea.KeepAwake);
                 Notifier.Info("Keep-awake", config.Current.KeepAwake.Enabled ? "On" : "Off");
                 break;
+            case "break": GetService<DevPilot.UI.Breaks.BreakController>().TakeBreakNow(); break;
             case "typer": GetService<DevPilot.UI.Typer.TyperHudController>().Toggle(); break;
             case "backup": await BackupNowAsync(); break;
             case "tool" when parts.Length >= 2:
@@ -426,6 +431,7 @@ public partial class App : Application
         try
         {
             _guardTimer?.Stop();
+            _services?.GetService<DevPilot.UI.Breaks.BreakController>()?.Stop();
             _services?.GetService<IHotkeyManager>()?.Dispose();
             _hotkeyWindow?.Dispose();
             _services?.GetService<DevPilot.UI.Typer.ClipboardWatcher>()?.Dispose();

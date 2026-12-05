@@ -1,0 +1,54 @@
+<Window x:Class="DevPilot.UI.Breaks.BreakOverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DevPilot break"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" Topmost="True" ResizeMode="NoResize" ShowActivated="False"
+        WindowStartupLocation="Manual" Width="400" Height="300"
+        FontFamily="{StaticResource UiFont}" FontSize="15" Foreground="#E8E9EB"
+        UseLayoutRounding="True">
+    <Grid>
+        <Border x:Name="Shade" Background="#000000" Opacity="0.82"/>
+        <StackPanel x:Name="Body" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="640">
+            <TextBlock x:Name="TitleText" FontFamily="{StaticResource UiDisplayFont}" FontSize="26" FontWeight="SemiBold"
+                       HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+            <TextBlock x:Name="MessageText" Foreground="#A2A6AD" FontSize="15" Margin="0,6,0,0"
+                       HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+            <TextBlock x:Name="CountdownText" FontFamily="{StaticResource UiDisplayFont}" FontSize="96" FontWeight="Light"
+                       HorizontalAlignment="Center" Margin="0,18,0,0"/>
+            <ProgressBar x:Name="Progress" Height="3" Width="420" Minimum="0" Maximum="1" BorderThickness="0"
+                         Background="#33FFFFFF" Foreground="{DynamicResource AccentBrush}"/>
+
+            <Border x:Name="StepCard" Margin="0,28,0,0" Padding="22,16" CornerRadius="10" Background="#26FFFFFF" MinWidth="460">
+                <StackPanel>
+                    <Grid>
+                        <TextBlock x:Name="StepTitle" FontSize="18" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="StepClock" HorizontalAlignment="Right" Foreground="#A2A6AD" VerticalAlignment="Center"/>
+                    </Grid>
+                    <TextBlock x:Name="StepText" Margin="0,10,0,0" TextWrapping="Wrap" LineHeight="24"/>
+                    <TextBlock x:Name="NextText" Margin="0,12,0,0" Foreground="#A2A6AD" FontSize="13"/>
+                </StackPanel>
+            </Border>
+
+            <StackPanel x:Name="Controls" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,24,0,0">
+                <Button x:Name="NextButton" Content="Next exercise" Padding="14,6" Margin="0,0,10,0" Click="OnNext"/>
+                <Grid>
+                    <Button x:Name="SkipButton" Padding="14,6" Style="{StaticResource GhostButton}" Foreground="#A2A6AD"
+                            PreviewMouseLeftButtonDown="OnSkipDown" PreviewMouseLeftButtonUp="OnSkipUp" MouseLeave="OnSkipLeave"
+                            PreviewTouchDown="OnSkipTouchDown" PreviewTouchUp="OnSkipTouchUp">
+                        <TextBlock x:Name="SkipLabel" Text="Hold to skip"/>
+                    </Button>
+                    <ProgressBar x:Name="SkipProgress" Height="2" VerticalAlignment="Bottom" Minimum="0" Maximum="1" BorderThickness="0"
+                                 Background="Transparent" Foreground="#E8E9EB" IsHitTestVisible="False"/>
+                </Grid>
+            </StackPanel>
+            <StackPanel x:Name="ConfirmPanel" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0" Visibility="Collapsed">
+                <TextBlock Text="Type “skip” to end this break:" Foreground="#A2A6AD" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBox x:Name="ConfirmBox" Width="110" KeyDown="OnConfirmKey"/>
+                <Button Content="End break" Padding="12,4" Margin="8,0,0,0" Click="OnConfirm"/>
+            </StackPanel>
+            <TextBlock x:Name="FootText" Foreground="#6D727A" FontSize="12" Margin="0,22,0,0" HorizontalAlignment="Center"
+                       TextAlignment="Center" TextWrapping="Wrap" MaxWidth="560"/>
+        </StackPanel>
+    </Grid>
+</Window>

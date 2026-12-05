@@ -30,6 +30,8 @@ public static class Normalizer
         s.Repos.IntervalMinutes = Math.Clamp(s.Repos.IntervalMinutes, RepoSettings.MinInterval, RepoSettings.MaxInterval);
         if (!Enum.IsDefined(s.Repos.Auto)) s.Repos.Auto = RepoAutoPull.Off;
         DevPilot.Core.Repos.RepoConfigs.Normalize(s.Repos);
+        s.Breaks ??= new BreakSettings();
+        DevPilot.Core.Breaks.BreakCatalog.Normalize(s.Breaks);
         s.Accent = ConfigMigrator.NormalizeColor(s.Accent) is { Length: > 0 } accent ? accent : "#4F8EF7";
 
         // Unique ids

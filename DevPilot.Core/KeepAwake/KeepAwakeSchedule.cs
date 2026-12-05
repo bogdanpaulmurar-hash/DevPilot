@@ -9,15 +9,22 @@ public static class KeepAwakeSchedule
     {
         if (!s.Enabled) return false;
         if (!s.ScheduleEnabled) return true;
+        return IsInside(s.ScheduleFrom, s.ScheduleTo, s.ScheduleDays, now);
+    }
+
+    /// <summary>True when <paramref name="now"/> is inside the daily window on one of the days (1 = Monday … 7 = Sunday).
+    /// An unreadable time counts as "always".</summary>
+    public static bool IsInside(string? fromText, string? toText, IReadOnlyCollection<int> days, DateTime now)
+    {
         int day = now.DayOfWeek == DayOfWeek.Sunday ? 7 : (int)now.DayOfWeek;
-        if (!TryParse(s.ScheduleFrom, out var from) || !TryParse(s.ScheduleTo, out var to)) return true;
+        if (!TryParse(fromText, out var from) || !TryParse(toText, out var to)) return true;
         var t = now.TimeOfDay;
         if (from <= to)
-            return s.ScheduleDays.Contains(day) && t >= from && t < to;
+            return days.Contains(day) && t >= from && t < to;
         // Overnight window (e.g. 22:00 – 06:00): the part after midnight belongs to the previous day.
-        if (t >= from) return s.ScheduleDays.Contains(day);
+        if (t >= from) return days.Contains(day);
         int prev = day == 1 ? 7 : day - 1;
-        return t < to && s.ScheduleDays.Contains(prev);
+        return t < to && days.Contains(prev);
     }
 
     public static bool TryParse(string? text, out TimeSpan value)

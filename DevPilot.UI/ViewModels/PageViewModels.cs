@@ -669,6 +669,7 @@ public sealed class SettingsViewModel : ObservableObject, IPage
             new("main", "Open DevPilot"),
             new("keepawake", "Turn keep-awake on / off"),
             new("typer", "Virtual Typer (type the clipboard)"),
+            new("break", "Take a break now"),
             new("backup", "Back up the configuration now"),
         };
         foreach (var t in _config.Current.Tools.Where(t => !t.IsSeparator).OrderBy(t => t.Name))

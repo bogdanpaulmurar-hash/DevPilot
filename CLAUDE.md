@@ -18,10 +18,10 @@ Windows hub (C# WPF, .NET 8) that starts, groups and controls the user's other t
 
 ## Map
 - `DevPilot.Models` — config and tool models
-- `DevPilot.Core` — logic without Windows UI: Config, Backup, Hub, Folders, Launch, Presets, Detection (project folder scan), Repos (git clone scan + fast-forward pull), Guard (egress policy, scanner, approval gate, monitor logic), Help (editor texts), Integrations (ZonePilot settings.json + CLI for its Configure page), KeepAwake, Startup, Typer
+- `DevPilot.Core` — logic without Windows UI: Config, Backup, Hub, Folders, Launch, Presets, Detection (project folder scan), Repos (git clone scan + fast-forward pull), Guard (egress policy, scanner, approval gate, monitor logic), Help (editor texts), Integrations (ZonePilot settings.json + CLI for its Configure page), Breaks (ergonomic reminders: scheduler, postpone cap, call detection, exercise plan, log), KeepAwake, Startup, Typer
 - `DevPilot.Infrastructure` — Windows services: config store, launcher, process monitor, keep-awake, startup manager, hotkeys
 - `DevPilot.UI` — WPF: tray hub, flyouts, main window pages (Views / ViewModels / Themes)
-- `docs/INSTALL.md`, `docs/TYPER.md`, `docs/INTEGRATION.md` (how a tool becomes DevPilot-aware, incl. the `network` block), `docs/GUARD.md` (Egress Guard), `docs/REPOS.md` (Pull repositories)
+- `docs/INSTALL.md`, `docs/TYPER.md`, `docs/INTEGRATION.md` (how a tool becomes DevPilot-aware, incl. the `network` block), `docs/GUARD.md` (Egress Guard), `docs/REPOS.md` (Pull repositories), `docs/BREAKS.md` (Breaks)
 - Config: `%APPDATA%\DevPilot\config.json` (restored logos in `logos\`, backups default to `Documents\DevPilot Backups`, logic in `Core/Backup`); log: `%LOCALAPPDATA%\DevPilot\logs\devpilot.log`; hub logo cache: `%LOCALAPPDATA%\DevPilot\logo-cache` (disposable)
 
 ## Rules
@@ -32,6 +32,7 @@ Windows hub (C# WPF, .NET 8) that starts, groups and controls the user's other t
 - Keep logic in Core so it stays testable without WPF.
 - Update on DevPilot's own repo hands over to `scripts\install.cmd` in its own window, then exits. Pull repositories: never merge, rebase or reset; never stash on its own, skip dirty repos (only *Fix…*, after the user chose, stashes and restores). git runs hidden with `LC_ALL=C` so its output can be classified. Repository commands run through `cmd.exe` in the clone; a command and a pull never run on one repository at once.
 - A dialog is never opened from inside a menu or flyout that closes on losing focus (it becomes the dialog's owner and its close kills the process): defer it until the menu is gone and give it the main window as owner. git never asks in a hidden run; a sign-in happens only in the visible window of *Fix…* (`RepoSignIn`).
+- Breaks: never force a break during a call (mic/camera in use), never lock the user out (skip is always possible, only harder), keep-awake nudges must not count as user input; exercise texts stay generic, no personal health details anywhere in the repo.
 - Test steps per version live in `TESTING.md`.
 - `v1-legacy` is the old version; `ci-shots` holds CI UI screenshots. Work on `main` or a feature branch + PR.
 - Code, comments, commits and docs in English; replies to the user in Romanian, short.

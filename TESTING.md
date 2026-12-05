@@ -2,6 +2,21 @@
 
 Manual test steps per version (what you do → what should happen). Automated tests run in GitHub Actions.
 
+## 2.26.0 — Breaks
+
+1. DevPilot > *Breaks* → two suggested reminders (Change position 25/1, Movement break 50/8), the exercise library, your monitors. Turn *Break reminders* on → the status shows "Next: Change position in 25 min".
+2. Set *Change position* to every 5 min → 3 min later a card appears bottom-right: "Change position in 2:00", *Start now*, *+5 min*, *+10 min*, *+15 min*, "You can still postpone 30 min". Typing in another window keeps working (the card never takes the focus).
+3. Click *+15 min* twice → the third notice offers no postpone ("Postponed the maximum time"). When the time is up the overlay comes on the ticked screens with the countdown, the exercise and its steps.
+4. Overlay: clicks do not reach the apps below; Alt+Tab to an app on a covered screen → the overlay takes the focus back within a second. A screen with Teams open stays free (untick *Leave free every screen where a call app has a window* → it is covered too).
+5. *Hold to skip* → releasing early does nothing; holding 3 s ends the break and a balloon says it comes back in 20 min. The 4th skip of the day asks to type "skip".
+6. Start a Teams/Zoom test call (microphone on) before a break → the notice says the break waits for the call, postponing has no limit; at the due time nothing covers the screens. End the call → 2 min later a new notice, then the break. During a running break, start a call on a free screen → the overlay goes away.
+7. Step away from the PC for longer than a break (keep-awake on with Mouse nudge) → no break comes on your return; *Next* is a full interval away.
+8. *Screens*: untick screen 2 → only the others are darkened; *Identify* shows 1, 2, 3 on the monitors.
+9. Presets: pick *Return to work (frequent)* → *Use this preset* → three reminders (20/1, 45/10, water 60/1 as a card). Type a name → *Save current reminders as preset* → it appears with "(mine)".
+10. Exercises: *Add exercise*, name it, set 90 s and two lines of steps → tick it on *Movement break* → *Start now* on that reminder → it shows in the overlay; *Next exercise* moves on.
+11. Tray right-click → *Take a break now*, *Pause break reminders for 1 hour* → status "Paused until …"; *Resume* brings it back.
+12. Set working hours to end in 2 minutes → after the end no notice comes; the status says "Outside working hours".
+
 ## 2.25.0 — Tool buttons in the top bar
 
 1. Add ZonePilot from the preset → the hub's top bar shows its symbol before the keep-awake button, then a thin divider. Hover → its name and description.
