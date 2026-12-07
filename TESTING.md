@@ -243,3 +243,8 @@ Needs ZonePilot 0.2.0 or newer (install it with `scripts\install.cmd` from its r
 1. Run a break with *Start now* on each reminder: every exercise shows a moving figure (except the side-lying clamshell).
 2. With the break language set to Romanian, no English text appears on the break screen or in the exercise list.
 3. Look at the new animations: toe and heel, drink water, shoulder rolls, desk calf raise; report any that look wrong.
+
+## 2.36.0
+1. Breaks > *Animation preview*: pick several exercises; the figure moves and the steps show under it.
+2. Pick *Side-lying clamshell*: the note says it has no animation.
+3. Add a custom exercise and give it an animation; it appears in the preview list.

@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.36.0
+- **Breaks: animation preview box.** On the Breaks page, pick any exercise and watch its animation (and read its steps) without starting a break. Nothing is changed or saved there.
+
 ## 2.35.0
 - **Breaks: an animation for every built-in exercise** (new: stand and reset posture, shoulder rolls, calf raises at the desk, drink water, rest your eyes, abdominal bracing, glute squeeze, toe and heel). Existing settings get them on update where none was chosen. Only the side-lying clamshell has none (it moves in depth, which a side view cannot show).
 - A test now checks that every built-in exercise, reminder and preset text has a Romanian version.

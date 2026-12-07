@@ -152,6 +152,24 @@ public sealed class BreaksViewModel : ObservableObject, IPage
     public ObservableCollection<BreakDayVM> Days { get; } = [];
     public ObservableCollection<BreakRuleVM> Rules { get; } = [];
     public ObservableCollection<BreakExerciseVM> Exercises { get; } = [];
+
+    private BreakExerciseVM? _previewExercise;
+    /// <summary>The exercise shown in the animation preview box (not saved).</summary>
+    public BreakExerciseVM? PreviewExercise
+    {
+        get => _previewExercise;
+        set
+        {
+            _previewExercise = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(PreviewSteps));
+            OnPropertyChanged(nameof(PreviewAnimation));
+            OnPropertyChanged(nameof(PreviewHasNoAnimation));
+        }
+    }
+    public string PreviewAnimation => PreviewExercise?.Exercise.Animation ?? string.Empty;
+    public string PreviewSteps => PreviewExercise?.Exercise.Steps ?? string.Empty;
+    public bool PreviewHasNoAnimation => PreviewExercise is not null && string.IsNullOrEmpty(PreviewExercise.Exercise.Animation);
     public ObservableCollection<BreakScreenVM> Screens { get; } = [];
     public ObservableCollection<BreakPresetVM> Presets { get; } = [];
     public ObservableCollection<HistoryLineVM> History { get; } = [];
@@ -443,6 +461,7 @@ public sealed class BreaksViewModel : ObservableObject, IPage
                 }),
             });
         }
+        PreviewExercise = Exercises.FirstOrDefault(v => v.Exercise.Id == _previewExercise?.Exercise.Id) ?? Exercises.FirstOrDefault();
     }
 
     private void BuildScreens()
