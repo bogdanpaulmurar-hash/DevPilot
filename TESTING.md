@@ -252,3 +252,9 @@ Needs ZonePilot 0.2.0 or newer (install it with `scripts\install.cmd` from its r
 ## 2.36.1
 1. Breaks > *Animation preview*: the figure is visible in both the light and the dark theme.
 2. The break screen (*Start now*) still shows a white figure on the dark overlay.
+
+## 2.37.0
+1. Breaks > a reminder > *Test reminder*: the notice card appears with a countdown; *Start now* (or waiting) opens the overlay with the first exercise.
+2. Press *Test reminder* again after it ended: the next exercise of the list is shown.
+3. The history does not show the test runs.
+4. Outside work time or with reminders off, the button says it only works inside work time.

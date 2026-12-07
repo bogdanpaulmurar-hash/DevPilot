@@ -182,6 +182,7 @@
                                     <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Rule.Enabled}" VerticalAlignment="Center"/>
                                     <TextBox Grid.Column="1" Text="{Binding Rule.Name, UpdateSourceTrigger=PropertyChanged}" FontWeight="SemiBold" Margin="10,0,10,0"/>
                                     <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                        <Button Style="{StaticResource GhostButton}" Content="Test reminder" ToolTip="Shows the reminder card as it will appear; nothing is logged or rescheduled" Command="{Binding TestCommand}"/>
                                         <Button Style="{StaticResource GhostButton}" Content="Start now" Command="{Binding TakeNowCommand}"/>
                                         <Button Style="{StaticResource IconButton}" Content="&#xE74D;" ToolTip="Remove" Command="{Binding RemoveCommand}"/>
                                     </StackPanel>

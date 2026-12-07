@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.37.0
+- **Breaks: *Test reminder* button on every reminder** (both *Change position* and *Movement break*). It plays the reminder as it would really appear: the notice card with its countdown and sound, then the full-screen break (dimmed screens, texts, animation). Each press takes the next exercise of that reminder's list, so you can walk through them one by one. Test runs are not written to the history; it works inside work time when no other reminder is on screen.
+
 ## 2.36.1
 - **Fix: the animation preview (and the animation in the exercise editor) was invisible on the light theme.** The figure was always drawn in white, meant for the dark break screen; it now follows the theme's text colour on the settings page. The break screen is unchanged.
 

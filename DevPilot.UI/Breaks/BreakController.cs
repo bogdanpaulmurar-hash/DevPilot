@@ -168,10 +168,50 @@ public sealed class BreakController : ObservableObject
     {
         var rule = Scheduler.Current;
         if (rule is null || !Scheduler.Postpone(minutes, DateTime.Now)) return;
-        Log.Add(new BreakLogEntry(DateTime.Now, rule.Name, BreakOutcome.Postponed, minutes));
+        AddLog(new BreakLogEntry(DateTime.Now, rule.Name, BreakOutcome.Postponed, minutes));
         _log.LogInformation("Break {Rule} postponed {Minutes} min (in call: {Call})", rule.Name, minutes, InCall);
         CloseCard();
         Changed();
+    }
+
+    /// <summary>
+    /// Runs a reminder as it would really appear: the notice with its countdown (and sound), then the break itself, with
+    /// one exercise of the reminder; the next press takes the next exercise of its list. Test runs are not written to the
+    /// history. Only inside work time, when no other reminder is on screen.
+    /// </summary>
+    public void TestReminder(BreakRule rule)
+    {
+        if (!Scheduler.IsCounting) { Notifier.Info(T("breaks"), T("testOutside")); return; }
+        var exercises = rule.ExerciseIds.Select(id => Settings.Exercises.FirstOrDefault(e => e.Id == id && e.Enabled)).Where(e => e is not null).Select(e => e!).ToList();
+        BreakRule? single = null;
+        if (exercises.Count > 0)
+        {
+            _testNext.TryGetValue(rule.Id, out int n);
+            var ex = exercises[n % exercises.Count];
+            _testNext[rule.Id] = (n + 1) % exercises.Count;
+            single = BreakCatalog.Copy(rule);
+            single.Id = rule.Id;
+            single.ExerciseIds = [ex.Id];
+            single.AutoDuration = true;
+        }
+        var notice = BreakScheduler.Notice(Settings);
+        if (!Scheduler.ForceNotice(rule, DateTime.Now, notice == TimeSpan.Zero ? TimeSpan.FromSeconds(3) : notice)) { Notifier.Info(T("breaks"), T("testBusy")); return; }
+        _test = true;
+        _testRule = single;
+        Scheduler.TestDuration = single is null ? null : BreakPlan.DurationOf(single, Settings.Exercises);
+        if (Settings.PlaySound) System.Media.SystemSounds.Asterisk.Play();
+        ShowNotice();
+        Changed();
+    }
+
+    private readonly Dictionary<string, int> _testNext = [];
+    private BreakRule? _testRule;
+
+    private bool _test;
+
+    private void AddLog(BreakLogEntry entry)
+    {
+        if (!_test) Log.Add(entry);
     }
 
     private void StartNow()
@@ -187,7 +227,7 @@ public sealed class BreakController : ObservableObject
     {
         var rule = Scheduler.Complete(DateTime.Now);
         if (rule is null) return;
-        Log.Add(new BreakLogEntry(DateTime.Now, rule.Name, BreakOutcome.Completed, PlannedMinutes(rule)));
+        AddLog(new BreakLogEntry(DateTime.Now, rule.Name, BreakOutcome.Completed, PlannedMinutes(rule)));
         CloseCard();
         CloseOverlays();
         ReopenApps();
@@ -205,7 +245,7 @@ public sealed class BreakController : ObservableObject
         }
         var rule = Scheduler.Skip(now);
         if (rule is null) return;
-        Log.Add(new BreakLogEntry(now, rule.Name, BreakOutcome.Skipped, 0));
+        AddLog(new BreakLogEntry(now, rule.Name, BreakOutcome.Skipped, 0));
         _log.LogInformation("Break {Rule} skipped ({Count} today)", rule.Name, used + 1);
         CloseOverlays();
         ReopenApps();
@@ -231,6 +271,7 @@ public sealed class BreakController : ObservableObject
 
             var events = Scheduler.Tick(new BreakInputs(now, s.Enabled ? _probes.RealIdle() : TimeSpan.Zero, InCall, s.Enabled && _probes.IsLocked));
             foreach (var e in events) Handle(e);
+            if (_test && Scheduler.Current is null) { _test = false; _testRule = null; Scheduler.TestDuration = null; }
             Refresh(now);
             Changed();
         }
@@ -250,10 +291,10 @@ public sealed class BreakController : ObservableObject
                 break;
             case BreakEventKind.NoticeClosed:
                 CloseCard();
-                if (e.Reason == BreakEndReason.Idle) Log.Add(new BreakLogEntry(e.At, e.Rule.Name, BreakOutcome.Idle, e.Rule.DurationMinutes));
+                if (e.Reason == BreakEndReason.Idle) AddLog(new BreakLogEntry(e.At, e.Rule.Name, BreakOutcome.Idle, e.Rule.DurationMinutes));
                 break;
             case BreakEventKind.Started:
-                Log.Add(new BreakLogEntry(e.At, e.Rule.Name, BreakOutcome.Started, 0));
+                AddLog(new BreakLogEntry(e.At, e.Rule.Name, BreakOutcome.Started, 0));
                 CloseCard();
                 ShowBreak(e.Rule);
                 break;
@@ -269,10 +310,10 @@ public sealed class BreakController : ObservableObject
                     BreakEndReason.Idle => new BreakLogEntry(e.At, e.Rule.Name, BreakOutcome.Idle, e.Rule.DurationMinutes),
                     _ => new BreakLogEntry(e.At, e.Rule.Name, BreakOutcome.Interrupted, done),
                 };
-                Log.Add(entry);
+                AddLog(entry);
                 break;
             case BreakEventKind.Deferred:
-                Log.Add(new BreakLogEntry(e.At, e.Rule.Name, BreakOutcome.Deferred, 0));
+                AddLog(new BreakLogEntry(e.At, e.Rule.Name, BreakOutcome.Deferred, 0));
                 ShowNotice();
                 break;
         }
@@ -355,6 +396,7 @@ public sealed class BreakController : ObservableObject
 
     private string ExerciseSummary(BreakRule rule)
     {
+        if (_test && _testRule is not null && _testRule.Id == rule.Id) rule = _testRule;
         var names = rule.ExerciseIds.Select(id => Settings.Exercises.FirstOrDefault(e => e.Id == id && e.Enabled)?.Name).Where(n => n is not null).ToList();
         return names.Count == 0 ? string.Empty : " · " + string.Join(", ", names);
     }
@@ -378,7 +420,7 @@ public sealed class BreakController : ObservableObject
     {
         CloseOverlays();
         CloseAppsFor(rule);
-        _plan = BreakPlan.Build(rule, Settings.Exercises, Lang);
+        _plan = BreakPlan.Build(_test && _testRule is not null ? _testRule : rule, Settings.Exercises, Lang);
         _manualStep = -1;
         _log.LogInformation("Break {Rule} started ({Minutes} min)", rule.Name, rule.DurationMinutes);
         if (rule.Display == BreakDisplay.Card)
