@@ -223,3 +223,10 @@ Update before testing: exit DevPilot from the tray → `git checkout main` + `gi
 1. Breaks > Exercises: *Heel slides* and *Side bridge from the knees* show an animation; the clamshell does not.
 2. Heel slides: one heel slides out until straight, back, then the other; the figure's back stays still.
 3. Side bridge: hips rise until shoulders, hips and knees line up; check it looks like the real exercise.
+
+## 2.34.0
+1. Breaks > Exercises: every built-in exercise shows an animation in the break screen (Start now on a reminder).
+2. *Change position* has only *Stand and reset posture* ticked; *Movement break* has walk, hip hinge, toe and heel, wall wheel.
+3. Lock the PC (Win+L) with a notice showing → it disappears; unlock after a minute → no break starts at once, timers continue.
+4. Lock for longer than a break (e.g. 10 min), unlock → the next break is a full interval away.
+5. Win+L while a break overlay runs → it closes; nothing pops up on the lock screen.

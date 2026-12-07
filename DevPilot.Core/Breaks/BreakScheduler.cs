@@ -22,7 +22,7 @@ public enum BreakEndReason { Completed, Skipped, Call, Stopped, Idle }
 public sealed record BreakEvent(BreakEventKind Kind, BreakRule Rule, DateTime At, BreakEndReason? Reason = null);
 
 /// <summary>What the scheduler needs to know about the PC at each tick.</summary>
-public readonly record struct BreakInputs(DateTime Now, TimeSpan Idle, bool InCall);
+public readonly record struct BreakInputs(DateTime Now, TimeSpan Idle, bool InCall, bool Locked = false);
 
 /// <summary>
 /// Timing of the reminders, without any UI: one reminder at a time goes Waiting → Notice → Running → Waiting.
@@ -52,6 +52,7 @@ public sealed class BreakScheduler
     private bool _inside;
     private bool _wasBlocked;
     private DateTime? _blockEndedAt;
+    private DateTime? _lockedSince;
 
     public BreakScheduler(BreakSettings settings) => _settings = settings;
 
@@ -141,6 +142,26 @@ public sealed class BreakScheduler
             _inside = true;
         }
         Sync(now);
+
+        // Screen locked: every reminder waits. A lock as long as a break counts as that break; a shorter one only delays the timers.
+        if (input.Locked)
+        {
+            _lockedSince ??= now;
+            if (Current is not null) Close(events, now, BreakEndReason.Stopped);
+            return events;
+        }
+        if (_lockedSince is { } lockedAt)
+        {
+            _lockedSince = null;
+            var away = now - lockedAt;
+            foreach (var r in ActiveRules())
+            {
+                if (s.IdleCountsAsBreak && away >= Dur(r)) { Reset(r, now); continue; }
+                if (!_state.TryGetValue(r.Id, out var st)) continue;
+                st.DueAt += away;
+                st.Anchor += away;
+            }
+        }
 
         // Calendar: is a meeting in the way of the break that is current (or would start now)?
         TimeSpan span = Current is null ? TimeSpan.Zero : Phase == BreakPhase.Running ? EndsAt - now : Dur(Current);

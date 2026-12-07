@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.34.0
+- **Breaks: reminders wait while the screen is locked.** A notice or a running break is closed when Windows locks (or the session disconnects); no break starts while locked. After unlocking, a lock as long as the reminder's break counts as that break (when *idle counts as a break* is on); a shorter one only delays the timers by the time locked.
+- **Animations for every built-in exercise.** Settings created before the animations existed had none; each built-in exercise now gets its animation (where none was chosen).
+- **Basic reminders get a default selection**: *Change position* = stand and reset posture; *Movement break* (5-12 min) = walk, hip hinge, toe and heel, wall wheel. Applied once on update; change it any time.
+
 ## 2.33.0
 - **Breaks: animations for heel slides and the side bridge from the knees** (lying on the back, one heel then the other; seen from the front, hips lifting). The side-lying clamshell stays without animation (it moves in depth, which the side view cannot show).
 
