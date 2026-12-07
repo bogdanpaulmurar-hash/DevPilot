@@ -28,6 +28,8 @@ if errorlevel 1 (
 
 rem Build from a local copy: the repository may live in a synced folder ^(Google Drive, OneDrive^).
 echo Copying sources to %BUILD% ...
+rem Start from an empty build folder: stale obj files from an earlier build could be reused when file times differ ^(synced folders^).
+rmdir /s /q "%BUILD%" >nul 2>&1
 robocopy "%REPO%" "%BUILD%" /MIR /XD .git bin obj .vs publish TestResults /NFL /NDL /NJH /NJS /NP >nul
 if errorlevel 8 (
     echo Copy failed.

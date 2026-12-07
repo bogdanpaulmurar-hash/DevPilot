@@ -410,4 +410,16 @@ public class BreakTests
         var end = ev.First(e => e.Kind == BreakEventKind.Ended);
         Assert.Equal(TimeSpan.FromMinutes(1), end.At - start.At);
     }
+
+    [Fact]
+    public void Settings_saved_by_2_34_get_the_new_animations()
+    {
+        var s = new BreakSettings();
+        BreakCatalog.Normalize(s);
+        s.SeedVersion = 8;
+        foreach (var e in s.Exercises.Where(e => e.Id is BreakCatalog.ExStand or BreakCatalog.ExToeHeel)) e.Animation = string.Empty;
+        BreakCatalog.Normalize(s);
+        Assert.Equal(FigureAnimations.StandTall, s.Exercises.First(e => e.Id == BreakCatalog.ExStand).Animation);
+        Assert.Equal(FigureAnimations.ToeHeel, s.Exercises.First(e => e.Id == BreakCatalog.ExToeHeel).Animation);
+    }
 }

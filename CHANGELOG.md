@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.37.1
+- **install.cmd always builds from a clean folder.** The temporary build folder kept `obj` files between installs; with a synced repository (file times differ) an old build could be reused, so the app showed the new version number but lacked recent changes. Also a test that settings saved by 2.34 get the newer animations.
+
 ## 2.37.0
 - **Breaks: *Test reminder* button on every reminder** (both *Change position* and *Movement break*). It plays the reminder as it would really appear: the notice card with its countdown and sound, then the full-screen break (dimmed screens, texts, animation). Each press takes the next exercise of that reminder's list, so you can walk through them one by one. Test runs are not written to the history; it works inside work time when no other reminder is on screen.
 
