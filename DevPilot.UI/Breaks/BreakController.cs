@@ -229,7 +229,7 @@ public sealed class BreakController : ObservableObject
             }
             else if (!s.DetectCalls) _callApps = [];
 
-            var events = Scheduler.Tick(new BreakInputs(now, s.Enabled ? _probes.RealIdle() : TimeSpan.Zero, InCall));
+            var events = Scheduler.Tick(new BreakInputs(now, s.Enabled ? _probes.RealIdle() : TimeSpan.Zero, InCall, s.Enabled && _probes.IsLocked));
             foreach (var e in events) Handle(e);
             Refresh(now);
             Changed();

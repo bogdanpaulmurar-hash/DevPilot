@@ -8,7 +8,7 @@ namespace DevPilot.Core.Breaks;
 /// </summary>
 public static class BreakCatalog
 {
-    public const int CurrentSeed = 7;
+    public const int CurrentSeed = 8;
 
     public const string ExWalk = "sx-walk";
     public const string ExStand = "sx-stand";
@@ -268,6 +268,21 @@ public static class BreakCatalog
             {
                 var ex = s.Exercises.FirstOrDefault(e => e.Id == id);
                 if (ex is not null && string.IsNullOrEmpty(ex.Animation)) ex.Animation = anim;
+            }
+        }
+        if (s.SeedVersion < 8)
+        {
+            // 2.34: every built-in exercise gets its animation (older settings were created before the animations existed).
+            foreach (var sug in SuggestedExercises().Where(e => !string.IsNullOrEmpty(e.Animation)))
+            {
+                var ex = s.Exercises.FirstOrDefault(e => e.Id == sug.Id);
+                if (ex is not null && string.IsNullOrEmpty(ex.Animation)) ex.Animation = sug.Animation;
+            }
+            // And a sensible default selection for the two basic reminders (their 1 and 8 minutes hold only a few exercises).
+            foreach (var r in s.Rules.Where(r => r.Kind is BreakKind.Posture or BreakKind.Break))
+            {
+                if (r.Kind == BreakKind.Posture && r.DurationMinutes <= 2) r.ExerciseIds = [ExStand];
+                else if (r.Kind == BreakKind.Break && r.DurationMinutes is >= 5 and <= 12) r.ExerciseIds = [ExWalk, ExHinge, ExToeHeel, ExWallWheel];
             }
         }
         s.SeedVersion = CurrentSeed;

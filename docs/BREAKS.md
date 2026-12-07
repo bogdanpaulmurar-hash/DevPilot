@@ -114,3 +114,6 @@ is stored.
 
 ## Back-feel log
 One tap on 0-10 saves a note to `%LOCALAPPDATA%\DevPilot\breaks-pain.jsonl` (time and score only, never sent anywhere). The page shows the last days. A fixed card lists signs that call for a doctor; it is informational, not medical advice.
+
+## Screen lock
+While Windows is locked (or the session is disconnected) no reminder starts and any notice or running break is closed. After unlocking, a lock at least as long as a reminder's break counts as that break (if *idle counts as a break* is on); a shorter lock only delays the timers by the time locked. Detection: the input desktop cannot be opened while the lock screen is shown.

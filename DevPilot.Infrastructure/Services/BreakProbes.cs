@@ -28,6 +28,38 @@ public sealed class BreakProbes : IBreakProbes
         _log = log;
     }
 
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern IntPtr OpenInputDesktop(uint flags, bool inherit, uint access);
+
+    [DllImport("user32.dll")]
+    private static extern bool CloseDesktop(IntPtr desktop);
+
+    private const uint DesktopSwitch = 0x0100;
+
+    /// <summary>
+    /// While the lock screen (or the sign-in screen) is shown, the input desktop cannot be opened by a normal process.
+    /// </summary>
+    public bool IsLocked
+    {
+        get
+        {
+            try
+            {
+                var h = OpenInputDesktop(0, false, DesktopSwitch);
+                if (h == IntPtr.Zero) return true;
+                CloseDesktop(h);
+                return false;
+            }
+            catch (Exception ex)
+            {
+                if (!_lockWarned) { _lockWarned = true; _log.LogWarning(ex, "Lock detection unavailable"); }
+                return false;
+            }
+        }
+    }
+
+    private bool _lockWarned;
+
     public IReadOnlyList<string> ActiveCallApps(IReadOnlyCollection<string> ignored)
     {
         var uses = new List<DeviceUse>();

@@ -11,6 +11,9 @@ public interface IBreakProbes
     /// <summary>Time since the last input of the user (input injected by keep-awake does not count).</summary>
     TimeSpan RealIdle();
 
+    /// <summary>True while the Windows session is locked (or disconnected).</summary>
+    bool IsLocked { get; }
+
     /// <summary>Monitors in pixels.</summary>
     IReadOnlyList<ScreenInfo> Screens();
 

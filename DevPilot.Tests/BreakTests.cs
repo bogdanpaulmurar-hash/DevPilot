@@ -348,4 +348,49 @@ public class BreakTests
         Assert.NotEmpty(s.Breaks.Rules);
         Assert.Contains(s.Breaks.Exercises, e => e.Id == BreakCatalog.ExLegsUp);
     }
+
+    [Fact]
+    public void Locked_screen_freezes_the_timers_and_closes_a_notice()
+    {
+        var s = new BreakScheduler(Settings(Long()));
+        // Notice is shown at 09:48; the screen locks at 09:49 for 5 minutes (shorter than the 8-minute break).
+        Run(s, T0, T0.AddMinutes(49));
+        Assert.Equal(BreakPhase.Notice, s.Phase);
+        var events = new List<BreakEvent>();
+        for (var t = T0.AddMinutes(49).AddSeconds(15); t <= T0.AddMinutes(54); t = t.AddSeconds(15))
+            events.AddRange(s.Tick(new BreakInputs(t, TimeSpan.Zero, false, Locked: true)));
+        Assert.Contains(events, e => e.Kind == BreakEventKind.NoticeClosed);
+        Assert.DoesNotContain(events, e => e.Kind == BreakEventKind.Started);
+        Assert.Equal(BreakPhase.Waiting, s.Phase);
+        // Unlocked: the timer was only delayed by the time locked, so the break is still due about 5 minutes later than planned.
+        var after = Run(s, T0.AddMinutes(54).AddSeconds(15), T0.AddMinutes(70));
+        var start = after.First(e => e.Kind == BreakEventKind.Started);
+        Assert.InRange(start.At, T0.AddMinutes(54), T0.AddMinutes(58));
+    }
+
+    [Fact]
+    public void Locked_as_long_as_a_break_counts_as_that_break()
+    {
+        var settings = Settings(Long());
+        settings.IdleCountsAsBreak = true;
+        var s = new BreakScheduler(settings);
+        Run(s, T0, T0.AddMinutes(30));
+        for (var t = T0.AddMinutes(30).AddSeconds(15); t <= T0.AddMinutes(40); t = t.AddSeconds(15))
+            s.Tick(new BreakInputs(t, TimeSpan.Zero, false, Locked: true));
+        var ev = Run(s, T0.AddMinutes(40).AddSeconds(15), T0.AddMinutes(85));
+        Assert.DoesNotContain(ev.Where(e => e.At < T0.AddMinutes(85)), e => e.Kind == BreakEventKind.Started && e.At < T0.AddMinutes(88));
+    }
+
+    [Fact]
+    public void Old_settings_get_animations_and_a_basic_selection()
+    {
+        var s = new BreakSettings();
+        BreakCatalog.Normalize(s);
+        s.SeedVersion = 7;
+        foreach (var e in s.Exercises) e.Animation = string.Empty;
+        s.Rules.Add(new BreakRule { Name = "x", Kind = BreakKind.Break, DurationMinutes = 8, ExerciseIds = [BreakCatalog.ExLegsUp] });
+        BreakCatalog.Normalize(s);
+        Assert.NotEmpty(s.Exercises.First(e => e.Id == BreakCatalog.ExWalk).Animation);
+        Assert.Equal(BreakCatalog.ExWalk, s.Rules.Last().ExerciseIds[0]);
+    }
 }
