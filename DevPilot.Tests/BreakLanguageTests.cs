@@ -108,4 +108,25 @@ public class BreakLanguageTests
         }
         finally { File.Delete(path); }
     }
+
+    [Fact]
+    public void Every_built_in_exercise_has_romanian_text_and_an_animation_except_the_clamshell()
+    {
+        foreach (var e in BreakCatalog.SuggestedExercises())
+        {
+            Assert.NotEqual(e.Name, BreakTranslations.Localize(e.Name, "ro"));
+            Assert.NotEqual(e.Steps, BreakTranslations.Localize(e.Steps, "ro"));
+            if (e.Id != BreakCatalog.ExClamshell) Assert.False(string.IsNullOrEmpty(e.Animation), e.Id);
+        }
+    }
+
+    [Fact]
+    public void Every_built_in_rule_and_preset_text_has_romanian()
+    {
+        foreach (var r in BreakCatalog.SuggestedRules().Concat(BreakCatalog.BuiltInPresets().SelectMany(p => p.Rules)))
+        {
+            Assert.NotEqual(r.Name, BreakTranslations.Localize(r.Name, "ro"));
+            Assert.NotEqual(r.Message, BreakTranslations.Localize(r.Message, "ro"));
+        }
+    }
 }

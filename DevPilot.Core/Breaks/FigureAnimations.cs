@@ -145,6 +145,14 @@ public static class FigureAnimations
     public const string SitToStandBall = "sit-to-stand-ball";
     public const string HeelSlide = "heel-slide";
     public const string SideBridgeKnees = "side-bridge-knees";
+    public const string StandTall = "stand-tall";
+    public const string ShoulderRolls = "shoulder-rolls";
+    public const string DeskCalfRaise = "desk-calf-raise";
+    public const string DrinkWater = "drink-water";
+    public const string RestEyes = "rest-eyes";
+    public const string AbBrace = "ab-brace";
+    public const string GluteSqueeze = "glute-squeeze";
+    public const string ToeHeel = "toe-heel";
 
     private static readonly double[][] Floor90 = [[10, 90, 150, 90]];
 
@@ -318,6 +326,58 @@ public static class FigureAnimations
         var sideBridge = new FigureAnimation(SideBridgeKnees, "Side bridge from the knees", sbLens, [[10, 86, 150, 86]],
             [K(0, sbDown), K(1, sbDown), K(3, sbUp), K(7, sbUp), K(9, sbDown), K(10, sbDown)]);
 
-        return [heel, wall, walk, legs, bridge, squeeze, drop, breathing, bird, dead, hinge, prone, standExt, kneeChest, stepRaise, drive, press, lyingBall, peanut, legCross, strapRaise, sitStand, heelSlide, sideBridge];
+        // Standing: slouched, then tall with the shoulders back and the head level.
+        var stSlouch = P(60, 50, 13, (22, 18), (22, 18), (0, 0, 0), (0, 0, 0));
+        var stTall = P(60, 50, 0, (-6, 6), (-6, 6), (0, 0, 0), (0, 0, 0));
+        var standTall = new FigureAnimation(StandTall, "Stand and reset posture", new FigureLens(), Floor90,
+            [K(0, stSlouch), K(1, stSlouch), K(3, stTall), K(7, stTall), K(9, stSlouch), K(10, stSlouch)]);
+
+        // Shoulder rolls: the arms hang and swing in a small circle, as the shoulders roll.
+        var sr0 = P(60, 50, 0, (0, 0), (0, 0), (0, 0, 0), (0, 0, 0));
+        var sr1 = P(60, 50, 0, (-35, 15), (-35, 15), (0, 0, 0), (0, 0, 0));
+        var sr2 = P(60, 50, 0, (-10, -10), (-10, -10), (0, 0, 0), (0, 0, 0));
+        var sr3 = P(60, 50, 0, (30, 20), (30, 20), (0, 0, 0), (0, 0, 0));
+        var shoulderRolls = new FigureAnimation(ShoulderRolls, "Shoulder rolls", new FigureLens(), Floor90,
+            [K(0, sr0), K(1.5, sr1), K(3, sr2), K(4.5, sr3), K(6, sr0)]);
+
+        // Calf raises at the desk: hands on the desk, up on the toes and down.
+        var desk = new double[][] { [10, 90, 150, 90], [76, 40, 112, 40], [112, 40, 112, 90] };
+        var deskDown = P(50, 50, 0, (56, 0), (56, 0), (0, 0, 0), (0, 0, 0));
+        var deskUp = P(52.5, 44.6, 0, (43, 0), (43, 0), (0, 0, 50), (0, 0, 50));
+        var deskCalf = new FigureAnimation(DeskCalfRaise, "Calf raises at the desk", new FigureLens(), desk,
+            [K(0, deskDown), K(1, deskDown), K(2.5, deskUp), K(3.5, deskUp), K(5, deskDown), K(6, deskDown)]);
+
+        // Drink water: one hand brings a glass to the mouth and back.
+        var dwDown = P(60, 50, 0, (0, 0), (0, 0), (0, 0, 0), (0, 0, 0));
+        var dwUp = P(60, 50, -5, (70, 100), (0, 0), (0, 0, 0), (0, 0, 0));
+        var drink = new FigureAnimation(DrinkWater, "Drink water", new FigureLens(), Floor90,
+            [K(0, dwDown), K(1, dwDown), K(2.5, dwUp), K(4, dwUp), K(5.5, dwDown), K(7, dwDown)]);
+
+        // Rest the eyes: a distant object (a ring) grows as the eyes focus on it.
+        var eNear = P(60, 50, 0, (0, 0), (0, 0), (0, 0, 0), (0, 0, 0), 0, 135, 18, 2);
+        var eFar = P(60, 50, 0, (0, 0), (0, 0), (0, 0, 0), (0, 0, 0), 0, 135, 18, 6);
+        var eyes = new FigureAnimation(RestEyes, "Rest your eyes (look far away)", new FigureLens(), Floor90,
+            [K(0, eNear), K(2, eFar), K(8, eFar), K(10, eNear)]);
+
+        // Abdominal bracing: hands on the belly, a ring tightens around it.
+        var abLoose = P(60, 50, 0, (-35, 85), (-35, 85), (0, 0, 0), (0, 0, 0), 0, 62, 38, 9);
+        var abTight = P(60, 50, 0, (-35, 85), (-35, 85), (0, 0, 0), (0, 0, 0), 0, 62, 38, 4);
+        var brace = new FigureAnimation(AbBrace, "Abdominal bracing", new FigureLens(), Floor90,
+            [K(0, abLoose), K(1, abLoose), K(2.5, abTight), K(6, abTight), K(7.5, abLoose), K(9, abLoose)]);
+
+        // Glute squeeze: standing, a ring shows the squeeze at the buttocks.
+        var glLoose = P(60, 50, 0, (0, 0), (0, 0), (0, 0, 0), (0, 0, 0), 0, 51, 52, 9);
+        var glTight = P(60, 50, 0, (0, 0), (0, 0), (0, 0, 0), (0, 0, 0), 0, 51, 52, 4);
+        var glutes = new FigureAnimation(GluteSqueeze, "Glute squeeze", new FigureLens(), Floor90,
+            [K(0, glLoose), K(1, glLoose), K(2, glTight), K(5, glTight), K(6, glLoose), K(7, glLoose)]);
+
+        // Toe and heel, alternating: toes up with the heels down, then up on the toes.
+        var thFlat = P(60, 50, 0, (0, 0), (0, 0), (0, 0, 0), (0, 0, 0));
+        var thToes = P(60, 50, 0, (0, 0), (0, 0), (0, 0, -35), (0, 0, -35));
+        var thHeels = P(60, 44.6, 0, (0, 0), (0, 0), (0, 0, 50), (0, 0, 50));
+        var toeHeel = new FigureAnimation(ToeHeel, "Toe and heel, alternating", new FigureLens(), Floor90,
+            [K(0, thFlat), K(1, thFlat), K(2, thToes), K(4, thToes), K(5, thFlat), K(6, thFlat), K(7, thHeels), K(9, thHeels), K(10, thFlat), K(11, thFlat)]);
+
+        return [heel, wall, walk, legs, bridge, squeeze, drop, breathing, bird, dead, hinge, prone, standExt, kneeChest, stepRaise, drive, press, lyingBall, peanut, legCross, strapRaise, sitStand, heelSlide, sideBridge, standTall, shoulderRolls, deskCalf, drink, eyes, brace, glutes, toeHeel];
     }
 }

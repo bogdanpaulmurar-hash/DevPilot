@@ -8,7 +8,7 @@ namespace DevPilot.Core.Breaks;
 /// </summary>
 public static class BreakCatalog
 {
-    public const int CurrentSeed = 8;
+    public const int CurrentSeed = 9;
 
     public const string ExWalk = "sx-walk";
     public const string ExStand = "sx-stand";
@@ -77,13 +77,13 @@ public static class BreakCatalog
     public static List<BreakExercise> SuggestedExercises() =>
     [
         Ex(ExWalk, "Walk", 180, "Stand up slowly, using the desk if needed.\nWalk at an easy pace (corridor, to the window, get water).\nKeep your back upright, look ahead, relax the shoulders.", FigureAnimations.Walk),
-        Ex(ExStand, "Stand and reset posture", 60, "Stand with feet hip-width apart, weight on both feet.\nLet the shoulders drop back and down; chin slightly in.\nBreathe calmly and shift your weight gently from one foot to the other."),
+        Ex(ExStand, "Stand and reset posture", 60, "Stand with feet hip-width apart, weight on both feet.\nLet the shoulders drop back and down; chin slightly in.\nBreathe calmly and shift your weight gently from one foot to the other.", FigureAnimations.StandTall),
         Ex(ExLegsUp, "Lie on your back, legs raised", 300, "Lie on your back on a mat or bed.\nRest the lower legs on a chair or cushions, knees and hips bent about 90°.\nArms by your side, breathe slowly. Get up by rolling onto your side first.", FigureAnimations.LegsUp),
         Ex(ExBreathing, "Calm breathing", 60, "Sit or stand upright.\nBreathe in through the nose for 4 seconds, letting the belly expand.\nBreathe out slowly for 6 seconds. Repeat.", FigureAnimations.CalmBreathing),
-        Ex(ExShoulders, "Shoulder rolls and neck release", 60, "Roll both shoulders slowly backwards 10 times.\nTurn the head gently left and right, without forcing.\nKeep the lower back still."),
-        Ex(ExCalves, "Calf raises at the desk", 60, "Stand and hold the desk lightly.\nRise slowly onto your toes, then lower. 10–15 times.\nKeep the back straight; do not lean forward."),
-        Ex(ExWater, "Drink water", 30, "Drink a glass of water.\nRefill the bottle for the next hour."),
-        Ex(ExEyes, "Rest your eyes", 30, "Look at something at least 6 m away for 20–30 seconds.\nBlink slowly a few times."),
+        Ex(ExShoulders, "Shoulder rolls and neck release", 60, "Roll both shoulders slowly backwards 10 times.\nTurn the head gently left and right, without forcing.\nKeep the lower back still.", FigureAnimations.ShoulderRolls),
+        Ex(ExCalves, "Calf raises at the desk", 60, "Stand and hold the desk lightly.\nRise slowly onto your toes, then lower. 10–15 times.\nKeep the back straight; do not lean forward.", FigureAnimations.DeskCalfRaise),
+        Ex(ExWater, "Drink water", 30, "Drink a glass of water.\nRefill the bottle for the next hour.", FigureAnimations.DrinkWater),
+        Ex(ExEyes, "Rest your eyes", 30, "Look at something at least 6 m away for 20–30 seconds.\nBlink slowly a few times.", FigureAnimations.RestEyes),
         Ex(ExHeelBall, "Seated heel raise with a ball", 120, "Sit tall on the chair, a small ball between your knees.\nRise onto your toes and hold for 3 seconds.\nLower slowly. Keep breathing.", FigureAnimations.SeatedHeelRaise, sets: 2),
         Ex(ExWallWheel, "Wall wheel reach", 120, "Stand facing the wall, hands on the wheel at shoulder height.\nRoll the wheel slowly up the wall, only as far as it stays comfortable.\nRoll it back down. Do not arch the lower back.", FigureAnimations.WallWheel, sets: 2),
         Ex(ExBridge, "Pelvic lift", 60, BridgeSteps, FigureAnimations.Bridge, sets: 2, rest: 20),
@@ -91,13 +91,13 @@ public static class BreakCatalog
         Ex(ExBirdDog, "Bird dog", 60, "On hands and knees, hands under the shoulders, knees under the hips, back flat, neck long.\nTighten the belly gently, then slide one arm forward and the opposite leg back until both are level with your back; do not let the hips rotate or the lower back sag.\nHold 3 seconds, return slowly and change sides.\nWorks: deep abdominal muscles, glutes, back extensors, shoulder stabilisers. Stop at the first discomfort.", FigureAnimations.BirdDog, sets: 2, rest: 20, direction: DirNeutral),
         Ex(ExDeadBug, "Dead bug", 60, "Lie on your back, arms up over the shoulders, hips and knees bent 90°, belly gently tightened so the lower back stays still on the floor.\nSlowly lower one arm overhead and the opposite leg out, without arching the back.\nReturn and change sides.\nWorks: deep abdominal muscles (transversus abdominis), hip flexors under control. Stop at the first discomfort.", FigureAnimations.DeadBug, sets: 2, rest: 20, direction: DirNeutral),
         Ex(ExHinge, "Hip hinge at the wall", 60, "Stand with your back to a wall, a hand-length away, feet hip-width apart, knees slightly bent.\nSend the hips straight back until they touch the wall; the back stays straight and the chest leans forward from the hips.\nPush through the feet to stand up, squeezing the glutes.\nWorks: glutes and hamstrings; practises bending without rounding the lower back.", FigureAnimations.HipHinge, sets: 2, rest: 20, direction: DirNeutral),
-        Ex(ExBrace, "Abdominal bracing", 60, "Sit tall, or lie on your back with the knees bent.\nBreathe out and gently draw the belly in, as if closing a belt by one notch; do not hold your breath.\nHold 5–10 seconds while breathing normally, then relax. Repeat.\nWorks: deep abdominal muscles (transversus abdominis) and pelvic floor.", direction: DirNeutral),
-        Ex(ExGlutes, "Glute squeeze", 60, "Stand upright, or lie on your back.\nSqueeze the buttocks together for 5 seconds; keep the back still, no arching.\nRelease slowly. Repeat.\nWorks: gluteus maximus.", sets: 2, rest: 20, direction: DirNeutral),
+        Ex(ExBrace, "Abdominal bracing", 60, "Sit tall, or lie on your back with the knees bent.\nBreathe out and gently draw the belly in, as if closing a belt by one notch; do not hold your breath.\nHold 5–10 seconds while breathing normally, then relax. Repeat.\nWorks: deep abdominal muscles (transversus abdominis) and pelvic floor.", FigureAnimations.AbBrace, direction: DirNeutral),
+        Ex(ExGlutes, "Glute squeeze", 60, "Stand upright, or lie on your back.\nSqueeze the buttocks together for 5 seconds; keep the back still, no arching.\nRelease slowly. Repeat.\nWorks: gluteus maximus.", FigureAnimations.GluteSqueeze, sets: 2, rest: 20, direction: DirNeutral),
         Ex(ExProne, "Lying face down, up on the elbows", 120, DirectionalWarning + "\nLie face down, then slowly prop yourself on your forearms, elbows under the shoulders, hips staying on the floor and the back relaxed.\nStay 10–20 seconds, lower slowly. Repeat a few times.\nStop if pain spreads down the leg or gets worse. Works: back extensors; stretches the abdominal wall.", FigureAnimations.ProneElbows, direction: DirExtension, enabled: false),
         Ex(ExStandExt, "Standing, leaning back", 60, DirectionalWarning + "\nStand with the feet hip-width apart, hands on the small of the back, fingers pointing back.\nLean back gently from the waist as far as is comfortable, knees straight; hold 1–2 seconds and return. 5–10 times.\nStop if pain spreads down the leg or gets worse. Works: back extensors (gentle backward bend).", FigureAnimations.StandingExtension, direction: DirExtension, enabled: false),
         Ex(ExKneeChest, "One knee to the chest", 60, DirectionalWarning + "\nLie on your back with the knees bent. Bring one knee toward the chest with both hands, hold 15–20 seconds, lower slowly and change legs.\nNever pull hard; stop at the first discomfort. Works: stretches the lower back and glutes; hip flexors lift the leg.", FigureAnimations.KneeToChest, direction: DirFlexion, enabled: false),
         Ex(ExStepRaise, "Calf raise on a step", 60, "Stand with the balls of the feet on the edge of a step (or flat on the floor), one hand lightly on a rail.\nRise slowly onto the toes, hold for 1 second, then lower slowly onto the soles.\nKnees straight but soft, trunk upright, belly gently braced; stop if anything hurts.\nWorks: calf muscles (gastrocnemius and soleus).", FigureAnimations.StepRaise, sets: 2, rest: 20),
-        Ex(ExToeHeel, "Toe and heel, alternating", 60, "Stand with the feet hip-width apart, one hand lightly on a rail or the desk.\nRise onto the toes of the left foot while the right foot rests on its heel with the toes lifted. Hold a few seconds.\nSwitch sides slowly. Keep the trunk upright and the belly gently braced; stop if anything hurts.\nWorks: calf muscles on one side and the muscles at the front of the shin on the other.", sets: 2, rest: 20),
+        Ex(ExToeHeel, "Toe and heel, alternating", 60, "Stand with the feet hip-width apart, one hand lightly on a rail or the desk.\nRise onto the toes of the left foot while the right foot rests on its heel with the toes lifted. Hold a few seconds.\nSwitch sides slowly. Keep the trunk upright and the belly gently braced; stop if anything hurts.\nWorks: calf muscles on one side and the muscles at the front of the shin on the other.", FigureAnimations.ToeHeel, sets: 2, rest: 20),
         Ex(ExKneeDrive, "Knee drive at a banister", 60, "Stand facing a banister or a sturdy desk edge, hands on it taking part of your weight, arms straight.\nLean the trunk slightly forward from the hips (do not lean back), brace the belly.\nLift one knee forward toward hip height, as if hitting a punch bag, lower slowly and switch. Keep the pelvis level and the back still.\nWorks: hip flexors, abdominal muscles (stabilising), glutes of the standing leg, shoulders and arms. Stop if anything hurts.", FigureAnimations.KneeDrive, sets: 2, rest: 20),
         Ex(ExBallPress, "Seated ball press", 60, "Sit tall at the front of the chair, feet flat on the floor, a ball held at chest height.\nBrace the belly, breathe out and push the ball forward until the arms are straight, letting the spine grow tall; ribs down, no leaning back.\nHold 3 seconds, return slowly.\nWorks: deep abdominal muscles, spine stabilisers, chest, shoulders and triceps. Stop if anything hurts.", FigureAnimations.BallPress, sets: 2, rest: 20, direction: DirNeutral),
         Ex(ExLyingBall, "Lying, pressing a ball on the knees", 45, "Lie on your back, knees bent over the hips, a ball resting on the knees.\nBrace the belly. Push the ball away with the middle of the palms, arms straight, and let the spine lengthen along the floor.\nHold a few seconds, breathing normally, then relax.\nWorks: deep abdominal muscles, chest, shoulders and triceps. Stop before any pain.", FigureAnimations.LyingBallPress, sets: 3, rest: 20, direction: DirNeutral),
@@ -283,6 +283,15 @@ public static class BreakCatalog
             {
                 if (r.Kind == BreakKind.Posture && r.DurationMinutes <= 2) r.ExerciseIds = [ExStand];
                 else if (r.Kind == BreakKind.Break && r.DurationMinutes is >= 5 and <= 12) r.ExerciseIds = [ExWalk, ExHinge, ExToeHeel, ExWallWheel];
+            }
+        }
+        if (s.SeedVersion < 9)
+        {
+            // 2.35: the last built-in exercises got animations too.
+            foreach (var sug in SuggestedExercises().Where(e => !string.IsNullOrEmpty(e.Animation)))
+            {
+                var ex = s.Exercises.FirstOrDefault(e => e.Id == sug.Id);
+                if (ex is not null && string.IsNullOrEmpty(ex.Animation)) ex.Animation = sug.Animation;
             }
         }
         s.SeedVersion = CurrentSeed;
