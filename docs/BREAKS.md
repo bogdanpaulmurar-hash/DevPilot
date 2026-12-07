@@ -120,3 +120,6 @@ While Windows is locked (or the session is disconnected) no reminder starts and 
 
 ## Animation preview
 The *Animation preview* box on the Breaks page plays the animation of any exercise in the list, with its steps; it changes nothing.
+
+## Test reminder
+Each reminder has a *Test reminder* button: the notice card and the break appear exactly as for real, with one exercise of the list (the next one on each press). Not written to the history; inside work time only.

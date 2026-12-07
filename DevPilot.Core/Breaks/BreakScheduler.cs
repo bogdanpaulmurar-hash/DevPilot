@@ -296,6 +296,19 @@ public sealed class BreakScheduler
     }
 
     /// <summary>"Start now" on the notice, or "Take a break now" for a rule (from the page or the tray).</summary>
+    /// <summary>Puts a reminder into its notice phase as if it were due in <paramref name="dueIn"/> (for the test button).</summary>
+    public bool ForceNotice(BreakRule rule, DateTime now, TimeSpan dueIn)
+    {
+        if (Current is not null || !_inside) return false;
+        if (!_state.TryGetValue(rule.Id, out var st)) _state[rule.Id] = st = NewState(rule, now);
+        st.DueAt = now + dueIn;
+        Current = rule;
+        CurrentDueAt = st.DueAt;
+        Phase = BreakPhase.Notice;
+        StartedByUser = false;
+        return true;
+    }
+
     public bool StartNow(DateTime now, BreakRule? rule = null)
     {
         if (Phase == BreakPhase.Running) return false;
@@ -344,7 +357,10 @@ public sealed class BreakScheduler
 
     private IEnumerable<BreakRule> ActiveRules() => _settings.Rules.Where(r => r.Enabled);
 
-    private TimeSpan Dur(BreakRule r) => BreakPlan.DurationOf(r, _settings.Exercises);
+    /// <summary>While a test run is on (test button), the break lasts this long instead of the reminder's duration.</summary>
+    public TimeSpan? TestDuration { get; set; }
+
+    private TimeSpan Dur(BreakRule r) => TestDuration is { } d && Current?.Id == r.Id ? d : BreakPlan.DurationOf(r, _settings.Exercises);
 
     private static int EveryMinutes(BreakRule r) => Math.Clamp(r.EveryMinutes, 5, 480);
 

@@ -86,6 +86,7 @@ public sealed class BreakRuleVM
     public required ObservableCollection<ExerciseChoiceVM> Choices { get; init; }
     public required ICommand RemoveCommand { get; init; }
     public required ICommand TakeNowCommand { get; init; }
+    public required ICommand TestCommand { get; init; }
 }
 
 public sealed class BreakExerciseVM : ObservableObject
@@ -437,6 +438,7 @@ public sealed class BreaksViewModel : ObservableObject, IPage
                     BuildRules();
                 }),
                 TakeNowCommand = new RelayCommand(() => Controller.TakeBreakNow(rule)),
+                TestCommand = new RelayCommand(() => Controller.TestReminder(rule)),
             });
         }
     }

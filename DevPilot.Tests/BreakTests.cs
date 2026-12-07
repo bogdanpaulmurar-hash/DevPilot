@@ -393,4 +393,21 @@ public class BreakTests
         Assert.NotEmpty(s.Exercises.First(e => e.Id == BreakCatalog.ExWalk).Animation);
         Assert.Equal(BreakCatalog.ExWalk, s.Rules.Last().ExerciseIds[0]);
     }
+
+    [Fact]
+    public void Forced_test_notice_runs_the_normal_flow_with_its_own_duration()
+    {
+        var rule = Long();
+        var s = new BreakScheduler(Settings(rule));
+        Run(s, T0, T0.AddMinutes(1)); // work time has begun
+        var now = T0.AddMinutes(1);
+        Assert.True(s.ForceNotice(rule, now, TimeSpan.FromSeconds(30)));
+        Assert.Equal(BreakPhase.Notice, s.Phase);
+        Assert.False(s.ForceNotice(rule, now, TimeSpan.FromSeconds(30))); // busy
+        s.TestDuration = TimeSpan.FromMinutes(1);
+        var ev = Run(s, now.AddSeconds(15), now.AddMinutes(3));
+        var start = ev.First(e => e.Kind == BreakEventKind.Started);
+        var end = ev.First(e => e.Kind == BreakEventKind.Ended);
+        Assert.Equal(TimeSpan.FromMinutes(1), end.At - start.At);
+    }
 }
