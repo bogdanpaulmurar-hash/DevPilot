@@ -49,6 +49,8 @@ Stop-DevPilot
 # Build from a local copy: the repository may live in a synced folder (Google Drive, OneDrive) that locks obj\ files.
 $build = Join-Path $env:TEMP 'DevPilot-build'
 Write-Host "Copying sources to $build ..."
+# Start from an empty folder: stale obj files from an earlier build must not be reused.
+Remove-Item -Recurse -Force $build -ErrorAction SilentlyContinue
 & robocopy $repo $build /MIR /XD .git bin obj .vs publish TestResults /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -ge 8) { throw 'Copy failed.' }
 
