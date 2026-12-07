@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.35.0
+- **ZonePilot workspaces.** The ZonePilot page gets a *Workspaces* manager: save a set of 2, 3 or 4 apps (up to 16), each in a zone of a layout, and reuse it. Pick each app from the list of running programs (or type its name), optionally filter by window title, give the zone number, choose the layout and the monitor. *Arrange now* saves and moves the running windows (`ZonePilot workspace "<name>"`, needs ZonePilot 0.2.0 or newer).
+- Every saved workspace also appears as an option of ZonePilot in the hub flyout and in its top-bar button (section *Workspaces*), so one click arranges the screen.
+
 ## 2.34.0
 - **Breaks: reminders wait while the screen is locked.** A notice or a running break is closed when Windows locks (or the session disconnects); no break starts while locked. After unlocking, a lock as long as the reminder's break counts as that break (when *idle counts as a break* is on); a shorter one only delays the timers by the time locked.
 - **Animations for every built-in exercise.** Settings created before the animations existed had none; each built-in exercise now gets its animation (where none was chosen).

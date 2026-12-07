@@ -230,3 +230,11 @@ Update before testing: exit DevPilot from the tray → `git checkout main` + `gi
 3. Lock the PC (Win+L) with a notice showing → it disappears; unlock after a minute → no break starts at once, timers continue.
 4. Lock for longer than a break (e.g. 10 min), unlock → the next break is a full interval away.
 5. Win+L while a break overlay runs → it closes; nothing pops up on the lock screen.
+
+## 2.35.0
+Needs ZonePilot 0.2.0 or newer (install it with `scripts\install.cmd` from its repository), running.
+1. ZonePilot page > *Workspaces* > *New workspace*: two app rows appear. Open two programs (e.g. Notepad and Calculator), *Refresh app list*, pick them, zones 1 and 2, layout *Left / right* → *Arrange now*. Both windows jump to the two halves.
+2. Close one program, press *Arrange now* again → the message names the program that is not running; the other one is still placed.
+3. Save and reload, restart DevPilot → the workspace is still there. Hub > ZonePilot options > *Workspaces* lists it; clicking it arranges the screen.
+4. Rename the workspace and save → the hub option shows the new name; delete it → the option disappears.
+5. Two monitors: set *Monitor* to 2 → windows go to monitor 2's zones.
