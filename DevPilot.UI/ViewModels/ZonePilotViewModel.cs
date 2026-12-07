@@ -27,6 +27,77 @@ public sealed class ZonePilotMonitorVM : ObservableObject
     public string LayoutId { get => _layoutId; set => Set(ref _layoutId, value ?? string.Empty); }
 }
 
+/// <summary>One application of a workspace on the page.</summary>
+public sealed class ZonePilotEntryVM : ObservableObject
+{
+    private string _process = string.Empty;
+    private string _titleContains = string.Empty;
+    private int _zone = 1;
+
+    public ZonePilotEntryVM(ZonePilotWorkspaceEntry e, ICommand remove)
+    {
+        _process = e.Process;
+        _titleContains = e.TitleContains;
+        _zone = Math.Clamp(e.Zone, 1, 64);
+        RemoveCommand = remove;
+    }
+
+    public string Process { get => _process; set => Set(ref _process, value ?? string.Empty); }
+    public string TitleContains { get => _titleContains; set => Set(ref _titleContains, value ?? string.Empty); }
+    public int Zone { get => _zone; set => Set(ref _zone, Math.Clamp(value, 1, 64)); }
+    public ICommand RemoveCommand { get; }
+
+    public ZonePilotWorkspaceEntry ToModel() => new() { Process = Process, TitleContains = TitleContains, Zone = Zone };
+}
+
+/// <summary>One saved workspace on the page.</summary>
+public sealed class ZonePilotWorkspaceVM : ObservableObject
+{
+    private string _name;
+    private string _layoutId;
+    private string _monitor;
+    private bool _expanded;
+
+    public ZonePilotWorkspaceVM(ZonePilotWorkspace w)
+    {
+        Id = w.Id;
+        _name = w.Name;
+        _layoutId = w.LayoutId;
+        _monitor = w.Monitor;
+        foreach (var e in w.Entries)
+        {
+            ZonePilotEntryVM? vm = null;
+            vm = new ZonePilotEntryVM(e, new RelayCommand(() => Entries.Remove(vm!)));
+            Entries.Add(vm);
+        }
+    }
+
+    public string Id { get; }
+    public ObservableCollection<ZonePilotEntryVM> Entries { get; } = [];
+    public string Name { get => _name; set => Set(ref _name, value ?? string.Empty); }
+    public string LayoutId { get => _layoutId; set => Set(ref _layoutId, value ?? string.Empty); }
+    public string Monitor { get => _monitor; set => Set(ref _monitor, string.IsNullOrWhiteSpace(value) ? "primary" : value); }
+    public bool Expanded { get => _expanded; set => Set(ref _expanded, value); }
+
+    public ZonePilotEntryVM AddEntry(string process = "")
+    {
+        ZonePilotEntryVM? vm = null;
+        vm = new ZonePilotEntryVM(new ZonePilotWorkspaceEntry { Process = process, Zone = Math.Min(Entries.Count + 1, 64) }, new RelayCommand(() => Entries.Remove(vm!)));
+        Entries.Add(vm);
+        Expanded = true;
+        return vm;
+    }
+
+    public ZonePilotWorkspace ToModel() => new()
+    {
+        Id = Id,
+        Name = Name,
+        LayoutId = LayoutId,
+        Monitor = Monitor,
+        Entries = Entries.Select(e => e.ToModel()).ToList(),
+    };
+}
+
 /// <summary>One hotkey (or the modifiers for 1..9) with its validation message.</summary>
 public sealed class ZonePilotHotkeyVM : ObservableObject
 {
@@ -98,6 +169,31 @@ public sealed class ZonePilotViewModel : ObservableObject, IPage
             var r = await _launcher.OpenPathAsync(SettingsPath);
             if (!r.Success) Status = r.Error ?? "Could not open settings.json.";
         });
+        AddWorkspaceCommand = new RelayCommand(() =>
+        {
+            var w = new ZonePilotWorkspaceVM(new ZonePilotWorkspace { Name = NewWorkspaceName(), Monitor = "primary" }) { Expanded = true };
+            w.AddEntry();
+            w.AddEntry();
+            Workspaces.Add(w);
+        });
+        RemoveWorkspaceCommand = new RelayCommand(o => { if (o is ZonePilotWorkspaceVM w) Workspaces.Remove(w); });
+        AddEntryCommand = new RelayCommand(o =>
+        {
+            if (o is ZonePilotWorkspaceVM w && w.Entries.Count < ZonePilotWorkspace.MaxEntries) w.AddEntry();
+        });
+        RefreshAppsCommand = new RelayCommand(RefreshApps);
+        ArrangeCommand = new AsyncCommand(async o =>
+        {
+            if (o is not ZonePilotWorkspaceVM w) return;
+            var name = w.Name.Trim();
+            if (name.Length == 0) { Status = "Give the workspace a name first."; return; }
+            await SaveAsync();
+            if (!HasExe) return;
+            var r = await _cli.RunAsync(ExePath, ZonePilotWorkspaces.ArrangeArguments(name), CliTimeout);
+            Status = r.Ok ? (r.Output.Trim().Length > 0 ? r.Output.Trim() : "Arranged.")
+                : r.ExitCode == ZonePilotSettings.ExitNotRunning ? "ZonePilot is not running: start it first (workspaces move windows of a running app)."
+                : $"Arrange failed: {Describe(r)}";
+        });
         EditorCommand = new AsyncCommand(async () =>
         {
             if (Tool is { } t) await _launcher.RunActionAsync(t, new ToolAction { Label = "Editor", Kind = ActionKind.Arguments, Arguments = "editor" });
@@ -114,6 +210,18 @@ public sealed class ZonePilotViewModel : ObservableObject, IPage
     public ObservableCollection<ZonePilotLayout> MonitorChoices { get; } = [];
     public ObservableCollection<ZonePilotMonitorVM> Monitors { get; } = [];
     public ObservableCollection<ZonePilotHotkeyVM> Hotkeys { get; } = [];
+    public ObservableCollection<ZonePilotWorkspaceVM> Workspaces { get; } = [];
+    /// <summary>The layouts plus "Keep the monitor's layout" (empty id), for the workspaces.</summary>
+    public ObservableCollection<ZonePilotLayout> WorkspaceLayoutChoices { get; } = [];
+    /// <summary>Programs with a window right now (for the app list; any name can still be typed).</summary>
+    public ObservableCollection<string> RunningApps { get; } = [];
+    /// <summary>"primary" and the monitor numbers, for a workspace's target monitor.</summary>
+    public ObservableCollection<string> MonitorOptions { get; } = ["primary"];
+    public ICommand AddWorkspaceCommand { get; }
+    public ICommand RemoveWorkspaceCommand { get; }
+    public ICommand AddEntryCommand { get; }
+    public ICommand ArrangeCommand { get; }
+    public ICommand RefreshAppsCommand { get; }
     public static IReadOnlyList<string> DragModifiers => ZonePilotSettings.DragModifiers;
 
     public string SettingsPath => ZonePilotSettings.DefaultPath;
@@ -151,6 +259,21 @@ public sealed class ZonePilotViewModel : ObservableObject, IPage
     public void UseTool(ToolEntry tool) => _toolId = tool.Id;
 
     public void OnShown() => _ = LoadAsync();
+
+    private string NewWorkspaceName()
+    {
+        for (var i = Workspaces.Count + 1; ; i++)
+        {
+            var name = $"Workspace {i}";
+            if (!Workspaces.Any(w => w.Name.Equals(name, StringComparison.OrdinalIgnoreCase))) return name;
+        }
+    }
+
+    private void RefreshApps()
+    {
+        RunningApps.Clear();
+        foreach (var n in ZonePilotWorkspaces.RunningApps()) RunningApps.Add(n);
+    }
 
     private async Task LoadAsync()
     {
@@ -198,6 +321,10 @@ public sealed class ZonePilotViewModel : ObservableObject, IPage
         MonitorChoices.Add(new ZonePilotLayout(string.Empty, "Default layout", true));
         foreach (var l in layouts) MonitorChoices.Add(l);
 
+        WorkspaceLayoutChoices.Clear();
+        WorkspaceLayoutChoices.Add(new ZonePilotLayout(string.Empty, "Keep the monitor's layout", true));
+        foreach (var l in layouts) WorkspaceLayoutChoices.Add(l);
+
         DefaultLayoutId = settings.DefaultLayoutId;
         OnPropertyChanged(nameof(DefaultLayoutId)); // the combo lost its selection when its items were replaced
         DragEnabled = settings.DragEnabled;
@@ -208,6 +335,13 @@ public sealed class ZonePilotViewModel : ObservableObject, IPage
         foreach (var (key, label) in ZonePilotSettings.HotkeyFields)
             Hotkeys.Add(new ZonePilotHotkeyVM(key, label, settings.GetHotkey(key)));
         Hotkeys.Add(new ZonePilotHotkeyVM("snapToZoneModifiers", "Send the window to zone 1–9: modifiers + number", settings.SnapToZoneModifiers, modifiersOnly: true));
+
+        Workspaces.Clear();
+        foreach (var w in settings.Workspaces()) Workspaces.Add(new ZonePilotWorkspaceVM(w));
+        MonitorOptions.Clear();
+        MonitorOptions.Add("primary");
+        foreach (var m in reported?.Monitors ?? []) MonitorOptions.Add(m.Index.ToString());
+        RefreshApps();
 
         Monitors.Clear();
         foreach (var m in reported?.Monitors ?? [])
@@ -229,8 +363,11 @@ public sealed class ZonePilotViewModel : ObservableObject, IPage
             return;
         }
 
+        var workspaces = ZonePilotWorkspaces.Clean(Workspaces.Select(w => w.ToModel()));
+        var dropped = Workspaces.Count - workspaces.Count;
         IsBusy = true;
         var messages = new List<string>();
+        if (dropped > 0) messages.Add($"{dropped} workspace(s) without a name or with a duplicate name were not saved.");
         try
         {
             ZonePilotMonitorPlan plan;
@@ -244,6 +381,7 @@ public sealed class ZonePilotViewModel : ObservableObject, IPage
                     s.DragEnabled = DragEnabled;
                     s.DragModifier = DragModifier;
                     s.HotkeysEnabled = HotkeysEnabled;
+                    s.SetWorkspaces(workspaces);
                     foreach (var h in Hotkeys)
                     {
                         if (h.ModifiersOnly) s.SnapToZoneModifiers = h.Text;
@@ -255,6 +393,7 @@ public sealed class ZonePilotViewModel : ObservableObject, IPage
                     return p;
                 });
                 messages.Add("settings.json saved.");
+                if (Tool is { } tool && ZonePilotWorkspaces.SyncActions(tool, workspaces)) _config.Touch(ConfigArea.Tools);
             }
             catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
             {

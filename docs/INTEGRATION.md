@@ -142,6 +142,10 @@ Each logo is read once, scaled to a 64 px PNG and cached in `%LOCALAPPDATA%\DevP
 
 *Save and reload* reads the file again, changes only those fields (other keys, comments aside, stay), writes it atomically and runs `ZonePilot reload`; then each changed monitor gets `ZonePilot apply <layout> --monitor <n>` (after the reload, so the running app does not write its older copy over the file). A monitor set back to *Default layout* loses its `monitorLayouts` entry in the file. When ZonePilot is not running, the file is still saved and `apply` stores the layout for its next start. An unreadable `settings.json` is never overwritten.
 
+#### Workspaces
+
+The same page manages ZonePilot's `workspaces` (needs ZonePilot 0.2.0+): `{ id, name, layoutId, monitor, entries: [{ process, titleContains, zone }] }`. *Save and reload* writes the list (other keys stay), reloads, and regenerates the actions of section *Workspaces* on the ZonePilot entry (`workspace "<name>"`, before the *Control* section; other actions are never touched). *Arrange now* saves, then runs `ZonePilot workspace "<name>"`; programs that are not running are reported in its answer, not treated as errors.
+
 Until a tool reads the variables, its own tray icon stays (Windows 11 can hide it in the overflow area) and DevPilot's *Startup & conflicts* page removes its autostart entry again whenever the tool re-creates it.
 
 ## Network declaration (Egress Guard)

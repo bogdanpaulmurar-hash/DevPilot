@@ -21,6 +21,83 @@
 
             <Border Style="{StaticResource Card}" Margin="0,16,0,12">
                 <StackPanel>
+                    <TextBlock Text="Workspaces" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="Saved sets of apps, each in a zone. Pick one from the hub (ZonePilot options) or press Arrange now; the apps must be running."
+                               Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                    <ItemsControl ItemsSource="{Binding Workspaces}" Margin="0,8,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:ZonePilotWorkspaceVM}">
+                                <Expander Header="{Binding Name}" IsExpanded="{Binding Expanded}" Margin="0,0,0,8">
+                                    <StackPanel Margin="8,8,0,4">
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="70"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <TextBlock Text="Name" VerticalAlignment="Center" Margin="0,0,0,6"/>
+                                            <TextBox Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,6"/>
+                                            <TextBlock Grid.Row="1" Text="Layout" VerticalAlignment="Center" Margin="0,0,0,6"/>
+                                            <ComboBox Grid.Row="1" Grid.Column="1" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding LayoutId}"
+                                                      ItemsSource="{Binding DataContext.WorkspaceLayoutChoices, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                      Margin="0,0,0,6"/>
+                                            <TextBlock Grid.Row="2" Text="Monitor" VerticalAlignment="Center"/>
+                                            <ComboBox Grid.Row="2" Grid.Column="1" SelectedItem="{Binding Monitor}" HorizontalAlignment="Left" MinWidth="120"
+                                                      ItemsSource="{Binding DataContext.MonitorOptions, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                        </Grid>
+                                        <TextBlock Text="Apps (zone numbers are the ones shown in the layout editor)" Style="{StaticResource FieldLabel}"/>
+                                        <ItemsControl ItemsSource="{Binding Entries}" Margin="0,4,0,0">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type vm:ZonePilotEntryVM}">
+                                                    <Grid Margin="0,0,0,6">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="56"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <ComboBox IsEditable="True" Text="{Binding Process, UpdateSourceTrigger=PropertyChanged}"
+                                                                  ItemsSource="{Binding DataContext.RunningApps, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                  ToolTip="Program name (a running app from the list, or type it, e.g. chrome)" Margin="0,0,6,0"/>
+                                                        <TextBox Grid.Column="1" Text="{Binding TitleContains, UpdateSourceTrigger=PropertyChanged}"
+                                                                 ToolTip="Optional: only a window whose title contains this" Margin="0,0,6,0"/>
+                                                        <TextBox Grid.Column="2" Text="{Binding Zone, UpdateSourceTrigger=PropertyChanged}"
+                                                                 ToolTip="Zone number" HorizontalContentAlignment="Center" Margin="0,0,6,0"/>
+                                                        <Button Grid.Column="3" Style="{StaticResource IconButton}" Content="&#xE711;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                                Command="{Binding RemoveCommand}" ToolTip="Remove this app"/>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Text="Program · Title contains (optional) · Zone" Style="{StaticResource Hint}"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                            <Button Content="Arrange now" Style="{StaticResource AccentButton}" Margin="0,0,8,0"
+                                                    Command="{Binding DataContext.ArrangeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                            <Button Content="Add app" Margin="0,0,8,0"
+                                                    Command="{Binding DataContext.AddEntryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                            <Button Style="{StaticResource DangerButton}" Content="Delete workspace"
+                                                    Command="{Binding DataContext.RemoveWorkspaceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Expander>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <Button Content="New workspace" Command="{Binding AddWorkspaceCommand}" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource GhostButton}" Content="Refresh app list" Command="{Binding RefreshAppsCommand}"/>
+                    </StackPanel>
+                    <TextBlock Text="Changes are written with Save and reload (Arrange now saves first). Every workspace also appears among ZonePilot's options in the hub."
+                               Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
                     <TextBlock Text="Layouts" Style="{StaticResource SectionTitle}"/>
                     <TextBlock Text="Default layout (monitors without their own layout)" Style="{StaticResource FieldLabel}"/>
                     <ComboBox ItemsSource="{Binding Layouts}" DisplayMemberPath="Name" SelectedValuePath="Id"

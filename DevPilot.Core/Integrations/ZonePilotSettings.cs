@@ -151,6 +151,13 @@ public sealed class ZonePilotSettings
         }
     }
 
+    /// <summary>The saved workspaces (<c>workspaces</c>), empty when the file has none.</summary>
+    public List<ZonePilotWorkspace> Workspaces() => ZonePilotWorkspaces.Read(Get(_root, "workspaces"));
+
+    /// <summary>Replaces <c>workspaces</c>; the other values in the file are kept.</summary>
+    public void SetWorkspaces(IEnumerable<ZonePilotWorkspace> workspaces) =>
+        _root[Name(_root, "workspaces")] = ZonePilotWorkspaces.Write(workspaces);
+
     /// <summary>Built-in layouts followed by the custom layouts saved in the file.</summary>
     public IReadOnlyList<ZonePilotLayout> Layouts()
     {
