@@ -117,3 +117,6 @@ One tap on 0-10 saves a note to `%LOCALAPPDATA%\DevPilot\breaks-pain.jsonl` (tim
 
 ## Screen lock
 While Windows is locked (or the session is disconnected) no reminder starts and any notice or running break is closed. After unlocking, a lock at least as long as a reminder's break counts as that break (if *idle counts as a break* is on); a shorter lock only delays the timers by the time locked. Detection: the input desktop cannot be opened while the lock screen is shown.
+
+## Animation preview
+The *Animation preview* box on the Breaks page plays the animation of any exercise in the list, with its steps; it changes nothing.
