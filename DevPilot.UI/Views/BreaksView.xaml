@@ -48,7 +48,7 @@
                     <TextBlock Text="Animation preview" Style="{StaticResource SectionTitle}"/>
                     <TextBlock Text="Pick an exercise to see how its animation looks and its steps. Nothing is changed or saved here." Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,8"/>
                     <ComboBox ItemsSource="{Binding Exercises}" DisplayMemberPath="Exercise.Name" SelectedItem="{Binding PreviewExercise}" Width="320" HorizontalAlignment="Left"/>
-                    <br:FigureView AnimationId="{Binding PreviewAnimation}" Width="320" Height="224" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                    <br:FigureView Ink="{DynamicResource TextBrush}" AnimationId="{Binding PreviewAnimation}" Width="320" Height="224" HorizontalAlignment="Left" Margin="0,10,0,0"/>
                     <TextBlock Text="This exercise has no animation." Margin="0,6,0,0">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock" BasedOn="{StaticResource Hint}">
@@ -465,7 +465,7 @@
                                                   DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding Exercise.Animation}" Width="200"/>
                                     </StackPanel>
                                 </WrapPanel>
-                                <br:FigureView AnimationId="{Binding Exercise.Animation}" Width="240" Height="168" HorizontalAlignment="Left" Margin="0,0,0,6"/>
+                                <br:FigureView Ink="{DynamicResource TextBrush}" AnimationId="{Binding Exercise.Animation}" Width="240" Height="168" HorizontalAlignment="Left" Margin="0,0,0,6"/>
                                 <TextBlock Text="Steps (one per line)" Style="{StaticResource FieldLabel}" Margin="0,8,0,4"/>
                                 <TextBox Style="{StaticResource MultiLineBox}" Text="{Binding Exercise.Steps, UpdateSourceTrigger=PropertyChanged}" MinHeight="60"/>
                             </StackPanel>

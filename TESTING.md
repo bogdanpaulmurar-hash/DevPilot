@@ -248,3 +248,7 @@ Needs ZonePilot 0.2.0 or newer (install it with `scripts\install.cmd` from its r
 1. Breaks > *Animation preview*: pick several exercises; the figure moves and the steps show under it.
 2. Pick *Side-lying clamshell*: the note says it has no animation.
 3. Add a custom exercise and give it an animation; it appears in the preview list.
+
+## 2.36.1
+1. Breaks > *Animation preview*: the figure is visible in both the light and the dark theme.
+2. The break screen (*Start now*) still shows a white figure on the dark overlay.

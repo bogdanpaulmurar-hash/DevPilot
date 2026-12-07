@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.36.1
+- **Fix: the animation preview (and the animation in the exercise editor) was invisible on the light theme.** The figure was always drawn in white, meant for the dark break screen; it now follows the theme's text colour on the settings page. The break screen is unchanged.
+
 ## 2.36.0
 - **Breaks: animation preview box.** On the Breaks page, pick any exercise and watch its animation (and read its steps) without starting a break. Nothing is changed or saved there.
 

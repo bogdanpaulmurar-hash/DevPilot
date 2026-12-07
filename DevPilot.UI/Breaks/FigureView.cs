@@ -11,16 +11,33 @@ namespace DevPilot.UI.Breaks;
 /// </summary>
 public sealed class FigureView : FrameworkElement
 {
-    private static readonly Pen Dim = Freeze(new Pen(new SolidColorBrush(Color.FromArgb(0x70, 0xE8, 0xE9, 0xEB)), 1.2));
+    private Pen _dim = Freeze(new Pen(new SolidColorBrush(Color.FromArgb(0x70, 0xE8, 0xE9, 0xEB)), 1.2));
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private FigureAnimation? _animation;
     private bool _paused;
     private double _frozenAt;
     private Pen _line = Freeze(new Pen(Brushes.White, 2.6) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round });
-    private Brush _accent = Brushes.White;
+    private Brush? _accent;
+    private Brush _ink = Brushes.White;
 
     public static readonly DependencyProperty AnimationIdProperty = DependencyProperty.Register(nameof(AnimationId), typeof(string), typeof(FigureView),
         new PropertyMetadata(string.Empty, (d, e) => ((FigureView)d).Play(e.NewValue as string)));
+
+    /// <summary>Colour of the figure; white by default (dark break screen), a dark brush on the light settings page.</summary>
+    public static readonly DependencyProperty InkProperty = DependencyProperty.Register(nameof(Ink), typeof(Brush), typeof(FigureView),
+        new PropertyMetadata(Brushes.White, (d, e) => ((FigureView)d).SetInk(e.NewValue as Brush)));
+
+    public Brush Ink { get => (Brush)GetValue(InkProperty); set => SetValue(InkProperty, value); }
+
+    private void SetInk(Brush? ink)
+    {
+        _ink = ink ?? Brushes.White;
+        var faint = _ink.CloneCurrentValue();
+        faint.Opacity = 0.4;
+        faint.Freeze();
+        _dim = Freeze(new Pen(faint, 1.2));
+        InvalidateVisual();
+    }
 
     /// <summary>Binding-friendly way to pick the animation (the exercise editor preview).</summary>
     public string AnimationId { get => (string)GetValue(AnimationIdProperty); set => SetValue(AnimationIdProperty, value); }
@@ -65,13 +82,13 @@ public sealed class FigureView : FrameworkElement
         double oy = (ActualHeight - FigureMath.ViewHeight * scale) / 2 - FigureMath.ViewY * scale;
         Point P(double x, double y) => new(ox + x * scale, oy + y * scale);
 
-        foreach (var seg in anim.Scene) dc.DrawLine(Dim, P(seg[0], seg[1]), P(seg[2], seg[3]));
+        foreach (var seg in anim.Scene) dc.DrawLine(_dim, P(seg[0], seg[1]), P(seg[2], seg[3]));
 
         double t = _paused ? _frozenAt : _clock.Elapsed.TotalSeconds;
         var frame = FigureMath.Compute(anim, FigureMath.Sample(anim, t));
         foreach (var p in frame.Props)
-            dc.DrawEllipse(_accent, null, P(p[0], p[1]), p[2] * scale, p[2] * scale);
-        var pen = new Pen(_line.Brush, Math.Max(2, 2.6 * scale / 2.2)) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
+            dc.DrawEllipse(_accent ?? _ink, null, P(p[0], p[1]), p[2] * scale, p[2] * scale);
+        var pen = new Pen(_ink, Math.Max(2, 2.6 * scale / 2.2)) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
         foreach (var line in frame.Lines)
         {
             var g = new StreamGeometry();
