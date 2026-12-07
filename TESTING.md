@@ -238,3 +238,8 @@ Needs ZonePilot 0.2.0 or newer (install it with `scripts\install.cmd` from its r
 3. Save and reload, restart DevPilot → the workspace is still there. Hub > ZonePilot options > *Workspaces* lists it; clicking it arranges the screen.
 4. Rename the workspace and save → the hub option shows the new name; delete it → the option disappears.
 5. Two monitors: set *Monitor* to 2 → windows go to monitor 2's zones.
+
+## 2.35.0
+1. Run a break with *Start now* on each reminder: every exercise shows a moving figure (except the side-lying clamshell).
+2. With the break language set to Romanian, no English text appears on the break screen or in the exercise list.
+3. Look at the new animations: toe and heel, drink water, shoulder rolls, desk calf raise; report any that look wrong.

@@ -1,6 +1,10 @@
 # Changelog
 
 ## 2.35.0
+- **Breaks: an animation for every built-in exercise** (new: stand and reset posture, shoulder rolls, calf raises at the desk, drink water, rest your eyes, abdominal bracing, glute squeeze, toe and heel). Existing settings get them on update where none was chosen. Only the side-lying clamshell has none (it moves in depth, which a side view cannot show).
+- A test now checks that every built-in exercise, reminder and preset text has a Romanian version.
+
+## 2.35.0
 - **ZonePilot workspaces.** The ZonePilot page gets a *Workspaces* manager: save a set of 2, 3 or 4 apps (up to 16), each in a zone of a layout, and reuse it. Pick each app from the list of running programs (or type its name), optionally filter by window title, give the zone number, choose the layout and the monitor. *Arrange now* saves and moves the running windows (`ZonePilot workspace "<name>"`, needs ZonePilot 0.2.0 or newer).
 - Every saved workspace also appears as an option of ZonePilot in the hub flyout and in its top-bar button (section *Workspaces*), so one click arranges the screen.
 
