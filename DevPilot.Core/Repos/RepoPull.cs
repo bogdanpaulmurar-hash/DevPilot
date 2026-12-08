@@ -23,6 +23,8 @@ public enum RepoPullStatus
     Failed,
     /// <summary>A command is running on this repository: skipped so git and the command do not collide.</summary>
     Busy,
+    /// <summary>The synced drive (Google Drive, OneDrive) still seems to write this clone: skipped, nothing touched.</summary>
+    Syncing,
 }
 
 public sealed record RepoPullResult(string Path, RepoPullStatus Status, string Message, DateTime At)
@@ -31,7 +33,7 @@ public sealed record RepoPullResult(string Path, RepoPullStatus Status, string M
     public bool IsOk => Status is RepoPullStatus.Updated or RepoPullStatus.UpToDate;
 
     /// <summary>Skipped on purpose; the repository is fine but was left alone.</summary>
-    public bool IsSkipped => Status is RepoPullStatus.LocalChanges or RepoPullStatus.NoUpstream or RepoPullStatus.Diverged or RepoPullStatus.Busy;
+    public bool IsSkipped => Status is RepoPullStatus.LocalChanges or RepoPullStatus.NoUpstream or RepoPullStatus.Diverged or RepoPullStatus.Busy or RepoPullStatus.Syncing;
 
     public string StatusText => RepoPull.Label(Status);
 
@@ -256,6 +258,7 @@ public sealed class RepoPull(IGitRunner git)
         RepoPullStatus.Offline => "Remote unreachable",
         RepoPullStatus.NotARepo => "Not a repository",
         RepoPullStatus.Busy => "Skipped: command running",
+        RepoPullStatus.Syncing => "Skipped: drive still syncing",
         RepoPullStatus.GitMissing => "git not found",
         RepoPullStatus.TimedOut => "Timed out",
         _ => "Failed",

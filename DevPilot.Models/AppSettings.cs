@@ -99,6 +99,10 @@ public class RepoSettings
     public int IntervalMinutes { get; set; } = 60;
     /// <summary>Automatic pulls notify only when something was updated or failed.</summary>
     public bool QuietWhenUpToDate { get; set; } = true;
+    /// <summary>Before pulling a clone on a synced drive, wait until the drive seems done writing it (skip it after a few minutes).</summary>
+    public bool WaitForSync { get; set; } = true;
+    /// <summary>Seconds without changes in a clone's <c>.git</c> before it counts as synced.</summary>
+    public int SyncQuietSeconds { get; set; } = 120;
     public DateTime? LastRun { get; set; }
     /// <summary>Per-repository settings (commands). A repository without an entry has git pull only.</summary>
     public List<RepoConfig> Items { get; set; } = [];

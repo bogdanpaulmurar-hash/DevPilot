@@ -215,8 +215,15 @@
                     </StackPanel>
                     <CheckBox Style="{StaticResource Switch}" Margin="0,10,0,0" IsChecked="{Binding Settings.QuietWhenUpToDate}"
                               Content="Automatic pulls notify only when something changed or needs attention"/>
+                    <CheckBox Style="{StaticResource Switch}" Margin="0,10,0,0" IsChecked="{Binding Settings.WaitForSync}"
+                              Content="Wait until a synced drive (Google Drive, OneDrive) has finished writing a clone before pulling it"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Visibility="{Binding Settings.WaitForSync, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Synced when nothing in .git changed for" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox Text="{Binding Settings.SyncQuietSeconds, UpdateSourceTrigger=LostFocus}" Width="60"/>
+                        <TextBlock Text="seconds (0 to 1800)" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                    </StackPanel>
                     <TextBlock Style="{StaticResource Hint}" Margin="0,10,0,0" TextWrapping="Wrap"
-                               Text="Clones inside a synced drive (Google Drive, OneDrive): let the sync finish before a pull, and work on a repository from one PC at a time. If git reports 'dubious ownership', run the command shown under that repository once."/>
+                               Text="A clone on a synced drive is pulled only when the drive's temporary folders are empty, .git holds no conflict copy and nothing in .git changed for that time. DevPilot waits up to 3 minutes, then skips that copy ('drive still syncing'); the local copy is still pulled and installed. Work on a repository from one PC at a time. If git reports 'dubious ownership', run the command shown under that repository once."/>
                     <TextBlock Text="Log" Style="{StaticResource FieldLabel}" FontWeight="SemiBold" Margin="0,14,0,0"/>
                     <Grid Margin="0,6,0,0">
                         <Grid.ColumnDefinitions>

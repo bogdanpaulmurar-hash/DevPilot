@@ -91,6 +91,7 @@ Tools found by path (working folder, program or arguments inside the repository)
 | Skipped: local changes | Uncommitted changes in tracked files | Click *Fix…* to set them aside, pull and put them back, or commit them yourself |
 | Skipped: no upstream | The branch does not track a remote branch (or HEAD is detached) | `git branch -u origin/<branch>` or switch branch |
 | Skipped: diverged | Local and remote commits differ | Pull or rebase by hand |
+| Skipped: drive still syncing | The synced drive was still writing the clone after 3 minutes (see *Synced drives*) | Try again later; a conflict copy in `.git` has to be checked and deleted |
 | Not trusted by git | "dubious ownership": the folder belongs to another account (common on synced drives) | Run once: `git config --global --add safe.directory "<folder>"` |
 | Sign-in failed | The remote needs a sign-in git cannot ask for in the background (the message says which kind) | Click *Fix…*: see *Sign-in* below |
 | Remote unreachable | Offline, VPN or proxy | Try again later |
@@ -107,4 +108,9 @@ If the sign-in works in the window but the next background run still fails, git 
 The bottom of the Repositories page shows the path of the log file (`%LOCALAPPDATA%\DevPilot\logs\devpilot.log`) and *Show the file*. Failed pulls and clones are logged with what git answered; addresses are written without user names or tokens. Send this file when something does not work.
 
 ## Synced drives (Google Drive, OneDrive)
-Let the sync finish before pulling, and work on a repository from one PC at a time; a pull while the drive is still syncing `.git` can damage the clone. DevPilot cannot tell when the sync has finished.
+A pull while the drive is still syncing `.git` can damage the clone. There is no way to ask the drive whether it has finished, so DevPilot checks the files before pulling a clone on a synced drive (a path under *My Drive*, *Shared drives*, OneDrive, or a drive labelled Google Drive):
+- the drive's temporary folders (`.tmp.drivedownload`, `.tmp.driveupload`) above the clone are empty;
+- `.git` holds no conflict copy (`index (1)`, `HEAD (2)`, `main (1)`…); if it does, check the clone and delete the copy;
+- nothing in `.git` that moves with the history (HEAD, refs, packs, `logs\HEAD`) was written or created during the quiet time (default 2 minutes). `index` and `FETCH_HEAD` are left out because `git status` and fetch rewrite them, and changes from DevPilot's own last pull do not count.
+
+While the drive is busy DevPilot waits and checks again; after 3 minutes it skips that copy as *Skipped: drive still syncing* and touches nothing. With a local copy, the local copy is still pulled and installed. The switch and the quiet time are on the Repositories page (*Automatic pull* card); a quiet time of 0 keeps only the temp-folder and conflict checks. Still work on a repository from one PC at a time.
