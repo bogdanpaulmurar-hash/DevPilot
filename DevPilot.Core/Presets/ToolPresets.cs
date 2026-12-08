@@ -200,7 +200,7 @@ public static class ToolPresets
     public static readonly ToolPreset ZonePilot = new(
         Key: "zonepilot",
         Name: "ZonePilot",
-        Description: "Window layouts: snap windows into zones with Shift+drag or hotkeys",
+        Description: "Split screens into zones, drag open apps into them, keep the split drawn; saved views",
         Kind: ToolKind.Executable,
         Glyph: Glyphs.Parse("E8A0"),
         PythonModule: "",
@@ -217,8 +217,9 @@ public static class ToolPresets
         SupportsSuppressEnv: true,
         Actions: () =>
         [
-            A("Configure…", Glyphs.Settings, ActionKind.Page, value: ZonePilotPage, section: "ZonePilot", featured: true),
-            A("Editor", Glyphs.Parse("E70F"), ActionKind.Arguments, args: "editor", section: "ZonePilot", featured: true),
+            .. ZonePilotSplitActions(),
+            A("Configure…", Glyphs.Settings, ActionKind.Page, value: ZonePilotPage, section: "ZonePilot"),
+            A("Layout editor", Glyphs.Parse("E70F"), ActionKind.Arguments, args: "editor", section: "ZonePilot"),
             A("Settings", Glyphs.Parse("E713"), ActionKind.Arguments, args: "settings", section: "ZonePilot"),
             new ToolAction { Kind = ActionKind.Separator },
             A("Left / right", "", ActionKind.Arguments, args: "apply columns-2", section: "Layouts"),
@@ -296,6 +297,32 @@ public static class ToolPresets
     /// ScreenPilot options created by DevPilot 2.0 ran headless command-line captures in a second process.
     /// When a tool still has exactly those (the user did not customise them), switch to the 0.7.1 forwarded actions.
     /// </summary>
+    /// <summary>
+    /// ZonePilot 0.3 options: <c>split</c> (the left click on its hub button, see <see cref="Hub.ToolClick"/>),
+    /// <c>manager</c> (saved views and settings) and <c>release</c>.
+    /// </summary>
+    internal static List<ToolAction> ZonePilotSplitActions() =>
+    [
+        new ToolAction { Label = "Split screens", Glyph = Glyphs.Parse("E8A9"), Kind = ActionKind.Arguments, Arguments = "split", Section = "ZonePilot", Featured = true, Primary = true },
+        new ToolAction { Label = "Saved views and settings", Glyph = Glyphs.Parse("E8FD"), Kind = ActionKind.Arguments, Arguments = "manager", Section = "ZonePilot", Featured = true },
+        new ToolAction { Label = "End split", Glyph = Glyphs.Parse("E894"), Kind = ActionKind.Arguments, Arguments = "release", Section = "ZonePilot" },
+    ];
+
+    /// <summary>
+    /// A ZonePilot entry created before 0.3 gets the split options at the top (other options are kept), so the left
+    /// click on its button opens the split overlay. Runs once: entries that already have a <c>split</c> option are left alone.
+    /// </summary>
+    public static bool UpgradeZonePilotActions(ToolEntry tool)
+    {
+        if (!string.Equals(tool.Preset, ZonePilot.Key, StringComparison.OrdinalIgnoreCase)) return false;
+        if (tool.Actions.Any(a => a.Kind == ActionKind.Arguments && string.Equals(a.Arguments.Trim(), "split", StringComparison.OrdinalIgnoreCase))) return false;
+        var add = ZonePilotSplitActions();
+        if (Hub.ToolClick.PrimaryAction(tool) is not null) add[0].Primary = false;
+        foreach (var a in tool.Actions.Where(a => a.Featured && a.Kind == ActionKind.Arguments && a.Arguments.Trim() == "editor")) a.Featured = false;
+        tool.Actions.InsertRange(0, add);
+        return true;
+    }
+
     public static bool UpgradeLegacyActions(ToolEntry tool)
     {
         if (tool.Actions is not { Count: > 0 }) return false;

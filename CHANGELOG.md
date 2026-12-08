@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.38.0
+- **Left click runs a tool's main action, right click shows its options.** A tool action can be marked *Left click* (`"primary": true`, or `primaryArguments` in `devpilot.tool.json`). A left click on the tool's hub row or top-bar button then runs it instead of starting the tool; the right click (also on the top-bar button) shows the options. Tools without one behave as before.
+- **ZonePilot 0.3.0 split screens from the hub.** The ZonePilot preset gets *Split screens* (`split`, the left click: draws the split overlay on all monitors), *Saved views and settings* (`manager`) and *End split* (`release`); *Layout editor* and *Configure…* are no longer featured. Existing ZonePilot entries get the three actions on update (a left-click action you chose yourself stays).
+
 ## 2.37.2
 - **Fix: exercises lost their animations when the Breaks page was opened.** The animation picker in each exercise could report "nothing selected" before its list was ready and write that back, wiping the stored animation (and saving it). The picker now uses its own list and ignores that empty value; animations wiped earlier are restored once on update.
 - The animation preview shows a small diagnostic line (exercise id, animation id, animations in the build, build and settings versions) to help report problems.

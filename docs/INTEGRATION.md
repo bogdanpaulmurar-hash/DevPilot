@@ -69,6 +69,10 @@ When you hover a tool, DevPilot shows its *actions*. Each action is one of:
 | `Page` | Opens one of DevPilot's own pages for the tool (`value` = page key). Today only `zonepilot`. |
 | `Separator` | A divider. |
 
+### Left click and right click
+
+A left click on a tool (its hub row, or its button in the hub's top bar) starts the tool, and a right click shows its actions. A tool can instead give the left click to one action: mark it `"primary": true` (or tick *Left click* on the action in *Tools & groups*). Then the left click runs that action (ZonePilot: `split`, which draws the split overlay) and the right click shows the actions, also on the top-bar button. Only the first primary action counts.
+
 `value` and `arguments` may use `{ToolDir}`, `{Home}`, `{Pictures}`, `{Documents}`, `{Desktop}`, `{AppData}`, `{LocalAppData}` and `%VARIABLES%`.
 
 ### Python tools in their own virtual environment
@@ -99,6 +103,7 @@ A tool can describe itself. Put `devpilot.tool.json` in the tool's folder (or it
   "noTrayArguments": "--no-tray",
   "processMatch": "mytool.pyw",
   "healthUrl": "http://127.0.0.1:8765/",
+  "primaryArguments": "",
   "actions": [
     { "label": "Open", "glyph": "E774", "kind": "Url", "value": "http://127.0.0.1:8765/" },
     { "label": "Export now", "kind": "Arguments", "arguments": "--action export", "section": "Tasks", "featured": true },
@@ -109,6 +114,8 @@ A tool can describe itself. Put `devpilot.tool.json` in the tool's folder (or it
 ```
 
 `glyph` is a Segoe Fluent / MDL2 code point (`E722`) or any character. All fields are optional.
+
+`primaryArguments` gives the left click to the `Arguments` action with these arguments (one is added at the top if none matches); an action with `"primary": true` does the same and wins. Without either, the left click starts the tool as before. Older DevPilot versions ignore both fields.
 
 `icon` is the tool's logo for the hub (and for its separate tray icon): a `.png`, `.ico`, `.jpg`, `.bmp`, or an `.exe` / `.dll` to take the icon from. A relative path starts from the manifest's folder. A square PNG of 64 px or more (or an `.ico` with a 256 px frame) stays sharp at every display scale. The logo shows when the row's *Show in the hub* mode (or the hub-wide *Rows show* setting) includes the logo; otherwise the symbol stays.
 
@@ -131,7 +138,7 @@ Each logo is read once, scaled to a 64 px PNG and cached in `%LOCALAPPDATA%\DevP
 | FocusPilot | not yet | Keep-awake is on by default and it registers its own autostart; needs the checks above. |
 | NexusX | not yet | Needs the tray check; `--minimized` already exists. |
 | AutoPilot DC | — | Keeps the PC awake only while a flow runs: no conflict. |
-| ZonePilot | yes | Preset *ZonePilot*: `ZonePilot.exe` from `%LOCALAPPDATA%\Programs\ZonePilot` (no file dialog when it is installed there), `start` / `start --autostart`, `--no-tray` when DevPilot owns the tray, process match `ZonePilot`, the options of its `devpilot.tool.json` (Editor, Settings, layouts, Reload, Stop, settings file, log folder) plus *Configure…*. Its logo comes from the manifest next to the exe. It also gets a button in the hub's top bar (*Button in the hub's top bar*, at most two tools) that opens its options. Never keeps the PC awake. |
+| ZonePilot | yes | Preset *ZonePilot*: `ZonePilot.exe` from `%LOCALAPPDATA%\Programs\ZonePilot` (no file dialog when it is installed there), `start` / `start --autostart`, `--no-tray` when DevPilot owns the tray, process match `ZonePilot`, the options of its `devpilot.tool.json` (Split screens, Saved views and settings, End split, Layout editor, Settings, layouts, Reload, Stop, settings file, log folder) plus *Configure…*. Its logo comes from the manifest next to the exe. A left click (row or top-bar button) runs *Split screens* (`split`, needs ZonePilot 0.3.0+), a right click shows the options; entries saved by older DevPilot versions get the three split actions on update. It also gets a button in the hub's top bar (*Button in the hub's top bar*, at most two tools). Never keeps the PC awake. |
 
 ### ZonePilot: Configure page
 

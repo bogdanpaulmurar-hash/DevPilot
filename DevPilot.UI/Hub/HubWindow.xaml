@@ -168,7 +168,7 @@
                     <TextBlock Text="DevPilot" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <!-- Tools pinned to the top bar (Tools & groups > "Button in the hub's top bar"): a click opens their options -->
+                    <!-- Tools pinned to the top bar (Tools & groups > "Button in the hub's top bar"): left click = primary action or options, right click = options -->
                     <ItemsControl ItemsSource="{Binding HeaderTools}" Focusable="False">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
@@ -176,7 +176,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type hub:HubToolVM}">
                                 <Button Style="{StaticResource IconButton}" Content="{Binding Glyph}" ToolTip="{Binding ToolTipText}"
-                                        Click="HeaderTool_Click"/>
+                                        Click="HeaderTool_Click" MouseRightButtonUp="HeaderTool_RightClick"/>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>

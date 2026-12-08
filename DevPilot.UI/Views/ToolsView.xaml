@@ -663,6 +663,8 @@
                                                                  FontFamily="{StaticResource MonoFont}" FontSize="12"/>
                                                         <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="12,0,0,0">
                                                             <CheckBox Content="Featured" IsChecked="{Binding Model.Featured}" Margin="0,0,12,0"/>
+                                                            <CheckBox Content="Left click" IsChecked="{Binding Model.Primary}" Margin="0,0,12,0"
+                                                                      ToolTip="A left click on the tool in the hub runs this option instead of starting the tool; right click still shows the options."/>
                                                             <CheckBox Content="Bold" IsChecked="{Binding Model.Bold}"/>
                                                         </StackPanel>
                                                     </Grid>

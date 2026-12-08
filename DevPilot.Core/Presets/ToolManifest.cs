@@ -22,6 +22,8 @@ public sealed class ToolManifest
     public string PythonModule { get; set; } = string.Empty;
     public string Arguments { get; set; } = string.Empty;
     public string AutoStartArguments { get; set; } = string.Empty;
+    /// <summary>Optional: arguments a left click on the tool's hub button runs (marks the matching action as primary).</summary>
+    public string PrimaryArguments { get; set; } = string.Empty;
     public string NoTrayArguments { get; set; } = string.Empty;
     public string ProcessMatch { get; set; } = string.Empty;
     public string HealthUrl { get; set; } = string.Empty;
@@ -85,5 +87,6 @@ public sealed class ToolManifest
             }
             tool.Actions = Actions;
         }
+        Hub.ToolClick.MarkPrimary(tool, PrimaryArguments);
     }
 }

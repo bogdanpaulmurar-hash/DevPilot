@@ -306,7 +306,10 @@ public sealed class HubViewModel : ObservableObject
     public async Task ActivateAsync(HubToolVM tool)
     {
         if (tool.IsSeparator) return;
-        var ok = await FlyoutBuilder.Run(_launcher.StartAsync(tool.Model), tool.Name);
+        // A tool can ask for its own left-click action (e.g. ZonePilot: open the split overlay); the options stay on right click.
+        var ok = DevPilot.Core.Hub.ToolClick.PrimaryAction(tool.Model) is { } primary
+            ? await FlyoutBuilder.Run(_launcher.RunActionAsync(tool.Model, primary), $"{tool.Name} — {primary.Label}")
+            : await FlyoutBuilder.Run(_launcher.StartAsync(tool.Model), tool.Name);
         CloseIfConfigured(ok);
     }
 
