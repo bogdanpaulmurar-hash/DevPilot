@@ -2,6 +2,15 @@
 
 Manual test steps per version (what you do → what should happen). Automated tests run in GitHub Actions.
 
+## 2.38.0 — ZonePilot split from the hub (needs ZonePilot 0.3.0)
+
+1. Update DevPilot, open the hub. ZonePilot's options (right click on its row) start with *Split screens*, *Saved views and settings*, *End split*.
+2. Left click on the ZonePilot row → the split overlay appears on every monitor (ZonePilot starts first if it was not running).
+3. With ZonePilot pinned in the top bar: left click on its button → the overlay; right click → the options flyout.
+4. Right click → *Saved views and settings* → ZonePilot's views window opens. *End split* → the divider lines and the cockpit go away.
+5. *Tools & groups* → ZonePilot → untick *Left click* on *Split screens* → a left click starts ZonePilot again (no overlay). Tick it back.
+6. Another tool (e.g. ScreenPilot): left click still starts it, right click still shows its options.
+
 ## 2.30.0 — Home exercises
 
 1. Exercises: the five new lying / sit-to-stand exercises are listed and on, each with an animation preview that matches its description (ball on the knees pushed away; knees in and out on the ball; crossed ankle drawn up; straight leg raised; sit, stand, toes, heels, sit).

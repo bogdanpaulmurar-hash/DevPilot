@@ -18,6 +18,8 @@ public class ToolAction
     public string Section { get; set; } = string.Empty;
     /// <summary>Shown as a large button on the spotlight card (ScreenPilot).</summary>
     public bool Featured { get; set; }
+    /// <summary>Runs on a left click on the tool in the hub (row or top-bar button) instead of starting the tool; right click shows the options.</summary>
+    public bool Primary { get; set; }
     public bool Bold { get; set; }
 
     public ToolAction Clone() => (ToolAction)MemberwiseClone();

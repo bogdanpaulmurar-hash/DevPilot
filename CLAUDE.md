@@ -26,7 +26,7 @@ Windows hub (C# WPF, .NET 8) that starts, groups and controls the user's other t
 
 ## Rules
 - DevPilot is the single owner of keep-awake and start-with-Windows. Managed tools get `DEVPILOT_MANAGED=1` and `DEVPILOT_SUPPRESS=tray,keepawake,autostart`; never break a tool that runs without DevPilot.
-- Tools describe their options in an optional `devpilot.tool.json` (see INTEGRATION.md). Keep the format backward compatible: ScreenPilot, AutoMailCAT, AutoTemplates and ZonePilot already ship one. Action kind `Page` opens a DevPilot page (only `zonepilot`), routed through `IPageOpener`, deferred until the flyout is gone.
+- Tools describe their options in an optional `devpilot.tool.json` (see INTEGRATION.md). Keep the format backward compatible: ScreenPilot, AutoMailCAT, AutoTemplates and ZonePilot already ship one. Action kind `Page` opens a DevPilot page (only `zonepilot`), routed through `IPageOpener`, deferred until the flyout is gone. An action with `primary` (or the manifest's `primaryArguments`) takes the left click on the hub row / top-bar button (`Core/Hub/ToolClick`); the right click then shows the options.
 - Egress Guard: findings, logs and exports never contain matched text or deny terms; `policy.local.json` (`%APPDATA%\DevPilot\`) stays machine-local and uncommitted; fail open in monitor mode.
 - Settings over special cases: groups, colours, symbols and sizes are configurable, nothing hardcoded per tool (ScreenPilot's spotlight card is the only deliberate exception).
 - Keep logic in Core so it stays testable without WPF.

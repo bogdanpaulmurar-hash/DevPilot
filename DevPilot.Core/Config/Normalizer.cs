@@ -74,6 +74,7 @@ public static class Normalizer
                 t.Managed.Enabled = false;
             }
             Presets.ToolPresets.UpgradeLegacyActions(t);
+            Presets.ToolPresets.UpgradeZonePilotActions(t);
         }
 
         // Every tool belongs to an existing group.

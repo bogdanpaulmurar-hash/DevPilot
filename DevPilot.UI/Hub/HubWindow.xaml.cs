@@ -193,8 +193,25 @@ public partial class HubWindow : Window
         _flyouts.OpenNow(fe, _vm.Flyouts.ForTool(tool.Model), tool.Name, Subtitle(tool));
     }
 
-    /// <summary>A tool pinned to the top bar: its options open at once, as with a right-click on its row.</summary>
-    private void HeaderTool_Click(object sender, RoutedEventArgs e)
+    /// <summary>
+    /// A tool pinned to the top bar: a left click runs its primary action when it has one (e.g. ZonePilot's split
+    /// overlay), otherwise its options open at once, as with a right-click on its row.
+    /// </summary>
+    private async void HeaderTool_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement fe || fe.DataContext is not HubToolVM tool) return;
+        e.Handled = true;
+        if (DevPilot.Core.Hub.ToolClick.PrimaryAction(tool.Model) is not null)
+        {
+            _flyouts.CloseAll();
+            await _vm.ActivateAsync(tool);
+            return;
+        }
+        _flyouts.OpenNow(fe, _vm.Flyouts.ForTool(tool.Model), tool.Name, Subtitle(tool));
+    }
+
+    /// <summary>Right click on a top-bar button always opens the tool's options.</summary>
+    private void HeaderTool_RightClick(object sender, MouseButtonEventArgs e)
     {
         if (sender is not FrameworkElement fe || fe.DataContext is not HubToolVM tool) return;
         e.Handled = true;
