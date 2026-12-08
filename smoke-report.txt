@@ -1,0 +1,16 @@
+page hub: ok
+page tools: ok
+page keepawake: ok
+page breaks: ok
+page startup: ok
+page monitor: ok
+page guard: ok
+page repos: ok
+page appearance: ok
+page settings: ok
+page guide: ok
+page zonepilot: ok
+breaks: Outside working hours (09:00–17:30); overlay 1044x788; screens 1
+repos: 1 found, 3 actions on the first, button 'Run…', update: C# project · install: scripts\install.cmd · closes DevPilot, installs the new version and starts it again
+hub size: 400x680
+binding errors: 0
