@@ -269,11 +269,52 @@ public sealed class RepoSyncService : IDisposable
         return parts.Count == 1 && all.Count > 1 ? merged with { Message = $"{parts[0].Item1.Label}: {merged.Message}" } : merged;
     }
 
-    /// <summary>git pull on one copy; a local copy that does not exist yet is cloned instead.</summary>
-    private Task<RepoPullResult> PullCopyAsync(string repo, RepoConfig? cfg, RepoCopy copy, CancellationToken ct) =>
-        copy.Kind == RepoCopyKind.Local && RepoCopies.NeedsClone(copy.Path)
-            ? RepoCopies.CloneAsync(_git, RepoCopies.CloudPath(repo, cfg), copy.Path, ct)
-            : _pull.PullAsync(copy.Path, ct);
+    /// <summary>
+    /// git pull on one copy; a local copy that does not exist yet is cloned instead. A clone on a synced drive is
+    /// pulled only once the drive seems done writing it (see <see cref="WaitForSyncAsync"/>).
+    /// </summary>
+    private async Task<RepoPullResult> PullCopyAsync(string repo, RepoConfig? cfg, RepoCopy copy, CancellationToken ct, Action<string>? step = null)
+    {
+        if (copy.Kind == RepoCopyKind.Local && RepoCopies.NeedsClone(copy.Path))
+            return await RepoCopies.CloneAsync(_git, RepoCopies.CloudPath(repo, cfg), copy.Path, ct).ConfigureAwait(false);
+        if (await WaitForSyncAsync(copy, step, ct).ConfigureAwait(false) is { } syncing) return syncing;
+        try { return await _pull.PullAsync(copy.Path, ct).ConfigureAwait(false); }
+        finally { lock (_ownWrites) _ownWrites[RepoScanner.Normalize(copy.Path)] = DateTime.UtcNow; }
+    }
+
+    /// <summary>When DevPilot's own last git action on a clone ended: its changes in <c>.git</c> are not the drive syncing.</summary>
+    private readonly Dictionary<string, DateTime> _ownWrites = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Null when the copy can be pulled. For a clone on a synced drive (setting on): checks it, waits while the drive
+    /// still writes it, and gives up after <see cref="SyncedDrive.MaxWait"/> with a <see cref="RepoPullStatus.Syncing"/> result.
+    /// </summary>
+    private async Task<RepoPullResult?> WaitForSyncAsync(RepoCopy copy, Action<string>? step, CancellationToken ct)
+    {
+        var s = Settings;
+        if (!s.WaitForSync || !RepoScanner.IsRepo(copy.Path) || !SyncedDrive.IsSynced(copy.Path)) return null;
+        var quiet = TimeSpan.FromSeconds(s.SyncQuietSeconds);
+        var key = RepoScanner.Normalize(copy.Path);
+        var deadline = DateTime.UtcNow + SyncedDrive.MaxWait;
+        while (true)
+        {
+            DateTime? own;
+            lock (_ownWrites) own = _ownWrites.TryGetValue(key, out var o) ? o : null;
+            var now = DateTime.UtcNow;
+            var check = SyncedDrive.Check(copy.Path, quiet, now, own);
+            if (!check.Busy) return null;
+            if (now >= deadline)
+            {
+                _logger.LogInformation("Skipped the {Label} copy {Path}: {Reason}", copy.Label, copy.Path, check.Reason);
+                return new RepoPullResult(copy.Path, RepoPullStatus.Syncing,
+                    $"The synced drive still seems to write this copy ({check.Reason}). Nothing was touched; try again when the sync has finished.", DateTime.Now);
+            }
+            step?.Invoke($"Waiting for the drive to finish syncing the {copy.Label} copy…");
+            var wait = SyncedDrive.NextWait(check, quiet, now);
+            if (now + wait > deadline) wait = deadline - now + TimeSpan.FromMilliseconds(200);
+            await Task.Delay(wait, ct).ConfigureAwait(false);
+        }
+    }
 
     /// <summary>Marks a repository busy unless a pull of all or another action already runs on it.</summary>
     private bool TryBegin(string key, out string refusal)
@@ -348,7 +389,7 @@ public sealed class RepoSyncService : IDisposable
             foreach (var copy in copies.Where(c => !c.Installs))
             {
                 step($"Pulling the {copy.Label} copy…");
-                var other = await PullCopyAsync(repo, cfg, copy, ct).ConfigureAwait(false);
+                var other = await PullCopyAsync(repo, cfg, copy, ct, step).ConfigureAwait(false);
                 if (other.Output.Length > 0) transcript.Add($"== {copy.Label} copy: {copy.Path} ==\n" + other.Output);
                 if (other.IsOk) lines.Add($"Pulled the {copy.Label} copy: " + (other.Status == RepoPullStatus.UpToDate ? "up to date" : other.Message));
                 else
@@ -360,7 +401,7 @@ public sealed class RepoSyncService : IDisposable
 
             string where = copies.Count > 1 ? $" the {target.Label} copy" : string.Empty;
             step(clone ? "Cloning the local copy…" : copies.Count > 1 ? $"Pulling the {target.Label} copy…" : "Pulling…");
-            var pull = await PullCopyAsync(repo, cfg, target, ct).ConfigureAwait(false);
+            var pull = await PullCopyAsync(repo, cfg, target, ct, step).ConfigureAwait(false);
             if (pull.Output.Length > 0) transcript.Add(copies.Count > 1 ? $"== {target.Label} copy: {target.Path} ==\n" + pull.Output : pull.Output);
             if (!pull.IsOk)
             {

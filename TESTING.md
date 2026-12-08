@@ -2,6 +2,14 @@
 
 Manual test steps per version (what you do → what should happen). Automated tests run in GitHub Actions.
 
+## 2.39.0 — pull waits for the synced drive
+
+1. Repositories page → *Automatic pull* card: the switch *Wait until a synced drive… has finished writing a clone* is on, quiet time 120 s.
+2. Update a repository with a cloud copy on G: and a local copy (e.g. ZonePilot) when nothing changed for a while → pulls both at once, as before.
+3. Right after the other PC pulled the same repository on G: (or touch a file in `G:\…\<repo>\.git\refs\heads`) → Update shows "Waiting for the drive to finish syncing the cloud copy…", then pulls when it is quiet (or after 3 minutes says *Skipped: drive still syncing* for the cloud copy and still updates the local copy).
+4. Put a file named `HEAD (1)` in the cloud copy's `.git` → the cloud copy is skipped with "conflict copy"; delete the file → it pulls again.
+5. Switch the setting off → pulls the cloud copy without waiting.
+
 ## 2.38.0 — ZonePilot split from the hub (needs ZonePilot 0.3.0)
 
 1. Update DevPilot, open the hub. ZonePilot's options (right click on its row) start with *Split screens*, *Saved views and settings*, *End split*.
