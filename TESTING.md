@@ -258,3 +258,7 @@ Needs ZonePilot 0.2.0 or newer (install it with `scripts\install.cmd` from its r
 2. Press *Test reminder* again after it ended: the next exercise of the list is shown.
 3. The history does not show the test runs.
 4. Outside work time or with reminders off, the button says it only works inside work time.
+
+## 2.37.2
+1. Open Breaks, scroll through the exercises, leave and come back: every exercise still shows its animation in the preview (the line under the steps shows an animation id).
+2. Pick *(none)* for one exercise on purpose: it stays none after a restart.

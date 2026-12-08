@@ -95,6 +95,23 @@ public sealed class BreakExerciseVM : ObservableObject
     public required ICommand RemoveCommand { get; init; }
     public required Action<BreakExercise> EnabledChanged { get; init; }
 
+    /// <summary>
+    /// The animation of the exercise for the picker. A picker that has no list yet reports "nothing selected" (null);
+    /// that must never wipe the stored animation, so null is ignored.
+    /// </summary>
+    public string AnimationId
+    {
+        get => Exercise.Animation ?? string.Empty;
+        set
+        {
+            if (value is null || value == Exercise.Animation) return;
+            Exercise.Animation = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public IReadOnlyList<AnimationChoiceVM> Animations => BreaksViewModel.AnimationChoices;
+
     /// <summary>Off = left out of every reminder; the exercise and its ticks stay.</summary>
     public bool InProgram
     {
@@ -166,8 +183,11 @@ public sealed class BreaksViewModel : ObservableObject, IPage
             OnPropertyChanged(nameof(PreviewSteps));
             OnPropertyChanged(nameof(PreviewAnimation));
             OnPropertyChanged(nameof(PreviewHasNoAnimation));
+            OnPropertyChanged(nameof(PreviewDiagnostics));
         }
     }
+    public string PreviewDiagnostics => PreviewExercise is null ? string.Empty
+        : $"Exercise id: {PreviewExercise.Exercise.Id} · animation id: '{PreviewExercise.Exercise.Animation}' · {FigureAnimations.All.Count} animations in this build · build {typeof(BreaksViewModel).Assembly.GetName().Version} · settings seed {Settings.SeedVersion}/{BreakCatalog.CurrentSeed}";
     public string PreviewAnimation => PreviewExercise?.Exercise.Animation ?? string.Empty;
     public string PreviewSteps => PreviewExercise?.Exercise.Steps ?? string.Empty;
     public bool PreviewHasNoAnimation => PreviewExercise is not null && string.IsNullOrEmpty(PreviewExercise.Exercise.Animation);
@@ -185,8 +205,9 @@ public sealed class BreaksViewModel : ObservableObject, IPage
     public string AlarmText => BreakText.Get(Settings.Language, "alarmText");
     public ObservableCollection<QuietPeriodVM> Quiet { get; } = [];
     public ObservableCollection<PauseAppVM> PauseApps { get; } = [];
-    public IReadOnlyList<AnimationChoiceVM> Animations { get; } =
+    public static IReadOnlyList<AnimationChoiceVM> AnimationChoices { get; } =
         new[] { new AnimationChoiceVM(string.Empty, "(none)") }.Concat(FigureAnimations.All.Select(a => new AnimationChoiceVM(a.Id, a.Name))).ToList();
+    public IReadOnlyList<AnimationChoiceVM> Animations => AnimationChoices;
     public ICommand AddQuietCommand { get; }
     public ICommand AddPauseAppCommand { get; }
     public ICommand ShiftProgramCommand { get; }

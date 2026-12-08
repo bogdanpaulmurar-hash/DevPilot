@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.37.2
+- **Fix: exercises lost their animations when the Breaks page was opened.** The animation picker in each exercise could report "nothing selected" before its list was ready and write that back, wiping the stored animation (and saving it). The picker now uses its own list and ignores that empty value; animations wiped earlier are restored once on update.
+- The animation preview shows a small diagnostic line (exercise id, animation id, animations in the build, build and settings versions) to help report problems.
+
 ## 2.37.1
 - **install.cmd always builds from a clean folder.** The temporary build folder kept `obj` files between installs; with a synced repository (file times differ) an old build could be reused, so the app showed the new version number but lacked recent changes. Also a test that settings saved by 2.34 get the newer animations.
 
