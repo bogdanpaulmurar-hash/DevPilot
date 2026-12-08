@@ -8,7 +8,7 @@ namespace DevPilot.Core.Breaks;
 /// </summary>
 public static class BreakCatalog
 {
-    public const int CurrentSeed = 9;
+    public const int CurrentSeed = 10;
 
     public const string ExWalk = "sx-walk";
     public const string ExStand = "sx-stand";
@@ -288,6 +288,15 @@ public static class BreakCatalog
         if (s.SeedVersion < 9)
         {
             // 2.35: the last built-in exercises got animations too.
+            foreach (var sug in SuggestedExercises().Where(e => !string.IsNullOrEmpty(e.Animation)))
+            {
+                var ex = s.Exercises.FirstOrDefault(e => e.Id == sug.Id);
+                if (ex is not null && string.IsNullOrEmpty(ex.Animation)) ex.Animation = sug.Animation;
+            }
+        }
+        if (s.SeedVersion < 10)
+        {
+            // 2.37.2: the exercise editor's animation picker could clear the stored animation when the page opened; restore them.
             foreach (var sug in SuggestedExercises().Where(e => !string.IsNullOrEmpty(e.Animation)))
             {
                 var ex = s.Exercises.FirstOrDefault(e => e.Id == sug.Id);
