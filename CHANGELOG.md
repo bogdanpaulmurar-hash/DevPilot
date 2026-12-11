@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **Recovery app (Android), first skeleton** in `android/`: connection setup (URL + secret kept encrypted on the phone), a check-in screen that writes to the shared Google Sheet journal through an Apps Script gateway, and a CI workflow that builds the APK. No personal health data in the repo: medicine names come from the Sheet at run time. Not built or tested locally yet (CI only).
+
 ## 2.39.0
 - **Pull waits for the synced drive.** Before pulling a clone on Google Drive or OneDrive (the cloud copy), DevPilot checks that the drive seems done writing it: the drive's temporary folders (`.tmp.drivedownload`, `.tmp.driveupload`) are empty, `.git` holds no conflict copy (`index (1)`, `main (1)`…), and nothing in `.git` (HEAD, refs, packs, `logs\HEAD`; not `index`/`FETCH_HEAD`, which `git status`/fetch rewrite) was written or created for 2 minutes. Changes made by DevPilot's own pull do not count. While busy it waits (the row shows "Waiting for the drive…"); after 3 minutes it skips that copy as *Skipped: drive still syncing*, touching nothing. The local copy is still pulled and installed. Setting on the Repositories page (on by default; quiet time 0–1800 s).
 - Tests: 571 passed (19 new in `SyncedDriveTests`).
