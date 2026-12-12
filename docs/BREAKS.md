@@ -127,3 +127,22 @@ The *Animation preview* box on the Breaks page plays the animation of any exerci
 
 ## Test reminder
 Each reminder has a *Test reminder* button: the notice card and the break appear exactly as for real, with one exercise of the list (the next one on each press). Not written to the history; inside work time only.
+
+
+## Rehab profile (shared sheet)
+
+For a recovery programme that is also followed on a phone app: the **Rehab profile** card on the Breaks page connects to
+the Apps Script web app of a shared sheet.
+
+- **Exercises in.** Every hour (and on *Sync now*) the active rows of the sheet's exercise tab become library exercises
+  with ids `rehab-<code>`; ones that left the sheet are removed, your own exercises are untouched. The preset
+  *Rehab (from the sheet)* is refreshed: a posture reminder (every 20 min, card) and a break (every 40 min, 5 min) with up
+  to three desk exercises of the package marked as validated by the kinetotherapist. Apply it from *Presets*; the intervals
+  are suggestions, not medically validated, and can be edited like any preset.
+- **Breaks out.** A completed or skipped break writes one journal row per sheet exercise in it (`exercitiu` or `skip`,
+  device name from the card). Rows wait in `%LOCALAPPDATA%\DevPilot\rehab-outbox.jsonl` when offline and are sent in order;
+  each row has its own id, so a retry never duplicates it.
+- **Secret.** Typed in the card (stored encrypted for the Windows user, DPAPI, file `rehab.secret` in the data folder) or
+  set in the environment variable `DEVPILOT_REHAB_SECRET`. It is never written to `config.json`, the outbox or the log.
+- **Texts.** Exercise names and descriptions come from the sheet at run time and live only in the local config; the repo
+  holds no health text.

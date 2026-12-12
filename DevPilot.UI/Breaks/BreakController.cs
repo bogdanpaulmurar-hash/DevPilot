@@ -4,6 +4,7 @@ using System.Windows.Interop;
 using System.Windows.Threading;
 using DevPilot.Core.Breaks;
 using DevPilot.Core.Interfaces;
+using DevPilot.Core.Rehab;
 using DevPilot.Models;
 using DevPilot.UI.Mvvm;
 using DevPilot.UI.Services;
@@ -27,6 +28,10 @@ public sealed class BreakController : ObservableObject
     private readonly IBreakProbes _probes;
     private readonly ICalendarSource _calendar;
     private readonly IAppPauser _pauser;
+    private readonly RehabService _rehab;
+    private DateTime _lastRehabSync = DateTime.MinValue;
+    private bool _rehabBusy;
+    private string _rehabStatus = string.Empty;
     private readonly ILogger<BreakController> _log;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly List<BreakOverlayWindow> _overlays = [];
@@ -45,8 +50,9 @@ public sealed class BreakController : ObservableObject
     /// <summary>Raised after an entry was added to the history.</summary>
     public event EventHandler? HistoryChanged;
 
-    public BreakController(IConfigStore config, IBreakProbes probes, ICalendarSource calendar, IAppPauser pauser, ILogger<BreakController> log)
+    public BreakController(IConfigStore config, IBreakProbes probes, ICalendarSource calendar, IAppPauser pauser, RehabService rehab, ILogger<BreakController> log)
     {
+        _rehab = rehab;
         _config = config;
         _probes = probes;
         _calendar = calendar;
@@ -212,7 +218,56 @@ public sealed class BreakController : ObservableObject
 
     private void AddLog(BreakLogEntry entry)
     {
-        if (!_test) Log.Add(entry);
+        if (_test) return;
+        Log.Add(entry);
+        // rehab profile: a finished or skipped break of the sheet's exercises goes to the shared journal
+        if (Settings.Rehab.Enabled && Settings.Rules.FirstOrDefault(r => r.Name == entry.Rule) is { } rule
+            && _rehab.LogOutcome(Settings, rule, entry.Outcome, entry.At) > 0)
+            Task.Run(() => { try { _rehab.Flush(); } catch (Exception ex) { _log.LogDebug(ex, "Rehab flush failed"); } });
+    }
+
+    /// <summary>Status line of the rehab card.</summary>
+    public string RehabStatus => !Settings.Rehab.Enabled ? "Off"
+        : !_rehab.Configured ? (_rehab.HasSecret ? "Enter the address of the sheet's web app." : "Save the secret and enter the address of the sheet's web app.")
+        : string.IsNullOrEmpty(_rehabStatus) ? "Waiting for the first sync…" : _rehabStatus;
+
+    public void SaveRehabSecret(string secret)
+    {
+        try { _rehab.SaveSecret(secret); _rehabStatus = string.Empty; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException)
+        {
+            _log.LogWarning(ex, "Could not save the rehab secret");
+        }
+        OnPropertyChanged(nameof(RehabStatus));
+    }
+
+    /// <summary>Reads the exercise list from the sheet and sends what waits; the result is applied on the UI thread.</summary>
+    public void SyncRehab()
+    {
+        if (_rehabBusy || !_rehab.Configured) { OnPropertyChanged(nameof(RehabStatus)); return; }
+        _rehabBusy = true;
+        _lastRehabSync = DateTime.Now;
+        Task.Run(() =>
+        {
+            IReadOnlyList<RehabExercise>? items = null;
+            int waiting = 0;
+            try { items = _rehab.Fetch(); waiting = _rehab.Flush(); }
+            catch (Exception ex) { _log.LogWarning(ex, "Rehab sync failed"); }
+            Application.Current?.Dispatcher.BeginInvoke(() =>
+            {
+                _rehabBusy = false;
+                if (items is null) _rehabStatus = "Offline or refused; will try again.";
+                else if (items.Count == 0) _rehabStatus = "The sheet has no active exercises.";
+                else
+                {
+                    RehabSheet.Apply(Settings, items);
+                    Settings.Rehab.LastSync = DateTime.Now;
+                    _config.Touch(ConfigArea.Breaks);
+                    _rehabStatus = $"{items.Count} exercises from the sheet · synced {DateTime.Now:HH:mm}" + (waiting > 0 ? $" · {waiting} entries waiting to be sent" : string.Empty);
+                }
+                OnPropertyChanged(nameof(RehabStatus));
+            });
+        });
     }
 
     private void StartNow()
@@ -272,6 +327,9 @@ public sealed class BreakController : ObservableObject
                 else if (now - _lastCallSeen >= TimeSpan.FromSeconds(Math.Clamp(s.CallGraceSeconds, 0, 300))) _callApps = [];
             }
             else if (!s.DetectCalls) _callApps = [];
+
+            if (s.Enabled && s.Rehab.Enabled && !_rehabBusy && now - _lastRehabSync >= TimeSpan.FromMinutes(Math.Clamp(s.Rehab.SyncMinutes, 5, 1440)))
+                SyncRehab();
 
             var events = Scheduler.Tick(new BreakInputs(now, s.Enabled ? _probes.RealIdle() : TimeSpan.Zero, InCall, s.Enabled && _probes.IsLocked));
             foreach (var e in events) Handle(e);
@@ -583,6 +641,7 @@ public sealed class BreakController : ObservableObject
         OnPropertyChanged(nameof(CallStatus));
         OnPropertyChanged(nameof(InCall));
         OnPropertyChanged(nameof(IsPaused));
+        OnPropertyChanged(nameof(RehabStatus));
     }
 
     /// <summary>For the CI screenshots: the notice and the overlay of a rule, without the scheduler.</summary>

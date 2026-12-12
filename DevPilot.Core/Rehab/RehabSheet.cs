@@ -1,0 +1,113 @@
+using System.Text.Json;
+using DevPilot.Core.Breaks;
+using DevPilot.Models;
+
+namespace DevPilot.Core.Rehab;
+
+/// <summary>The gateway to the shared sheet (an Apps Script web app). Entries are sent without the secret; the gateway adds it.</summary>
+public interface IRehabGateway
+{
+    /// <summary>Address and secret are both set.</summary>
+    bool Configured { get; }
+    bool HasSecret { get; }
+    void SaveSecret(string secret);
+    /// <summary>"ok", "duplicate", "offline" or "error: …".</summary>
+    string Post(string entryJson);
+    /// <summary>The raw JSON of a read (for example <c>what=exercitii</c>), or null when offline or refused.</summary>
+    string? Get(string query);
+}
+
+/// <summary>One exercise row of the sheet.</summary>
+public sealed record RehabExercise(string Code, string Name, string Steps, string Context, bool Package, string Animation);
+
+/// <summary>Reading the exercise list and writing journal entries. The texts stay in the sheet; nothing here is health data.</summary>
+public static class RehabSheet
+{
+    public const string IdPrefix = "rehab-";
+    public const string PresetId = "rehab-preset";
+
+    private static string Prop(JsonElement row, string startsWith)
+    {
+        foreach (var p in row.EnumerateObject())
+            if (p.Name.StartsWith(startsWith, StringComparison.OrdinalIgnoreCase) && p.Value.ValueKind == JsonValueKind.String)
+                return p.Value.GetString() ?? string.Empty;
+        return string.Empty;
+    }
+
+    /// <summary>Active exercises of the "exercitii" tab.</summary>
+    public static IReadOnlyList<RehabExercise> ParseExercises(string json)
+    {
+        var list = new List<RehabExercise>();
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            if (!doc.RootElement.TryGetProperty("exercitii", out var rows) || rows.ValueKind != JsonValueKind.Array) return list;
+            foreach (var row in rows.EnumerateArray())
+            {
+                if (row.ValueKind != JsonValueKind.Object) continue;
+                if (!string.Equals(Prop(row, "activ"), "da", StringComparison.OrdinalIgnoreCase)) continue;
+                var code = Prop(row, "cod").Trim();
+                if (code.Length == 0) continue;
+                var name = Prop(row, "nume_video").Trim();
+                const string noVideo = "(fara video) ";
+                if (name.StartsWith(noVideo, StringComparison.OrdinalIgnoreCase)) name = name[noVideo.Length..];
+                list.Add(new RehabExercise(code, name.Trim(), Prop(row, "descriere").Trim(), Prop(row, "context"),
+                    Prop(row, "validat_kineto").StartsWith("da", StringComparison.OrdinalIgnoreCase), Prop(row, "animatie").Trim()));
+            }
+        }
+        catch (JsonException) { }
+        return list;
+    }
+
+    /// <summary>
+    /// Puts the sheet's exercises into the library (ids start with "rehab-"; ones that left the sheet are removed) and
+    /// refreshes the "Rehab" preset: a posture reminder and a break with the desk exercises of the kinetotherapist's package.
+    /// The intervals are not medically validated; they can be edited like any preset.
+    /// </summary>
+    public static void Apply(BreakSettings s, IReadOnlyList<RehabExercise> items)
+    {
+        var ids = items.Select(i => IdPrefix + i.Code).ToHashSet();
+        s.Exercises.RemoveAll(e => e.Id.StartsWith(IdPrefix, StringComparison.Ordinal) && !ids.Contains(e.Id));
+        foreach (var i in items)
+        {
+            var id = IdPrefix + i.Code;
+            var ex = s.Exercises.FirstOrDefault(e => e.Id == id);
+            if (ex is null)
+            {
+                ex = new BreakExercise { Id = id, DurationSeconds = 60, Sets = 2, RestSeconds = 30 };
+                s.Exercises.Add(ex);
+            }
+            ex.Name = i.Name;
+            ex.Steps = i.Steps;
+            if (FigureAnimations.All.Any(a => a.Id == i.Animation)) ex.Animation = i.Animation;
+        }
+
+        var desk = items.Where(i => i.Package && (i.Context.Contains("birou", StringComparison.OrdinalIgnoreCase) || i.Context.Contains("scaun", StringComparison.OrdinalIgnoreCase)))
+            .Select(i => IdPrefix + i.Code).Take(3).ToList();
+        s.Presets.RemoveAll(p => p.Id == PresetId);
+        s.Presets.Add(new BreakPreset
+        {
+            Id = PresetId,
+            Name = "Rehab (from the sheet)",
+            Rules =
+            [
+                new BreakRule { Id = IdPrefix + "pos", Name = "Change position", Kind = BreakKind.Posture, EveryMinutes = 20, DurationMinutes = 1, Display = BreakDisplay.Card },
+                new BreakRule { Id = IdPrefix + "break", Name = "Rehab break", Kind = BreakKind.Exercise, EveryMinutes = 40, DurationMinutes = 5, AutoDuration = desk.Count > 0, ExerciseIds = desk },
+            ],
+        });
+    }
+
+    /// <summary>One journal row as the gateway expects it (without the secret). The id is made once, so a retry never duplicates it.</summary>
+    public static string EntryJson(string tip, string value, string comment, string device, DateTime at) =>
+        JsonSerializer.Serialize(new Dictionary<string, string>
+        {
+            ["id"] = Guid.NewGuid().ToString(),
+            ["data"] = at.ToString("yyyy-MM-dd"),
+            ["ora"] = at.ToString("HH:mm"),
+            ["device"] = device,
+            ["tip"] = tip,
+            ["slot"] = string.Empty,
+            ["valoare"] = value,
+            ["comentariu"] = comment,
+        });
+}

@@ -230,11 +230,15 @@ public sealed class BreaksViewModel : ObservableObject, IPage
     public ICommand IdentifyCommand { get; }
     public ICommand RefreshScreensCommand { get; }
     public ICommand RestoreSuggestionsCommand { get; }
+    public ICommand SyncRehabCommand { get; }
+    /// <summary>Called by the page with the typed secret; it is stored encrypted and never shown again.</summary>
+    public void SaveRehabSecret(string secret) => Controller.SaveRehabSecret(secret);
 
     public BreaksViewModel(IConfigStore config, BreakController controller)
     {
         _config = config;
         Controller = controller;
+        SyncRehabCommand = new RelayCommand(() => Controller.SyncRehab());
         AddRuleCommand = new RelayCommand(() =>
         {
             Settings.Rules.Add(new BreakRule { Name = "New reminder", EveryMinutes = 30, DurationMinutes = 2 });

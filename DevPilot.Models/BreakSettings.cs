@@ -126,6 +126,8 @@ public class BreakSettings
     public List<QuietPeriod> QuietPeriods { get; set; } = [];
     public List<PauseApp> PauseApps { get; set; } = [];
     public CalendarSettings Calendar { get; set; } = new();
+    /// <summary>Shared rehab sheet (exercises in, finished breaks out).</summary>
+    public RehabSettings Rehab { get; set; } = new();
     /// <summary>Minutes before a reminder when the notice pops up. 0 = no notice, the break starts directly.</summary>
     public int NoticeMinutes { get; set; } = 2;
     /// <summary>Postpone choices offered on the notice, in minutes.</summary>
