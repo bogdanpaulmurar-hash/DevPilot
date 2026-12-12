@@ -376,7 +376,23 @@
                             <TextBox Text="{Binding Settings.Rehab.DeviceName, UpdateSourceTrigger=PropertyChanged}" Width="120" HorizontalAlignment="Left"/>
                         </StackPanel>
                     </WrapPanel>
-                    <Button Content="Sync now" Command="{Binding SyncRehabCommand}" HorizontalAlignment="Left"/>
+                    <CheckBox Style="{StaticResource Switch}" Content="Morning and evening check-in on this computer (pain, feeling, medicines)" IsChecked="{Binding Settings.Rehab.CheckinsEnabled}" Margin="0,6,0,0"/>
+                    <WrapPanel Margin="0,6,0,0">
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="Morning at (HH:MM)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Settings.Rehab.MorningTime, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="Evening at (HH:MM)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Settings.Rehab.EveningTime, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="Ask again after (min)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Settings.Rehab.CheckinRepeatMinutes, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </WrapPanel>
+                    <TextBlock Text="A check-in waits during calls and meetings, comes back until answered, and stops when you answer it on the phone or another laptop." Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                    <Button Content="Sync now" Command="{Binding SyncRehabCommand}" HorizontalAlignment="Left" Margin="0,6,0,0"/>
                     <TextBlock Text="{Binding Controller.RehabStatus}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                 </StackPanel>
             </Border>

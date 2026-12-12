@@ -1,0 +1,112 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using DevPilot.Core.Breaks;
+using DevPilot.Core.Rehab;
+
+namespace DevPilot.UI.Breaks;
+
+/// <summary>
+/// The morning / evening check-in of the rehab profile: pain 0–10, how you feel, medicines yes/no (steps in the evening).
+/// Shown in the corner without taking the focus; "Later" brings it back after the repeat time.
+/// </summary>
+public partial class CheckinWindow : Window
+{
+    private readonly string _lang;
+    private readonly bool _evening;
+    private readonly Action<CheckinAnswer> _onSend;
+    private readonly Action _onLater;
+    private int? _pain;
+    private string _feeling = string.Empty;
+    private bool? _meds;
+    private bool _answered;
+
+    public CheckinWindow(string language, bool evening, Action<CheckinAnswer> onSend, Action onLater)
+    {
+        InitializeComponent();
+        _lang = language;
+        _evening = evening;
+        _onSend = onSend;
+        _onLater = onLater;
+        TitleText.Text = T(evening ? "ciEvening" : "ciMorning");
+        PainLabel.Text = T("ciPain");
+        FeelLabel.Text = T("ciFeel");
+        MedsLabel.Text = T("ciMeds");
+        NoteLabel.Text = T("ciNote");
+        StepsLabel.Text = T("ciSteps");
+        StepsLabel.Visibility = StepsBox.Visibility = evening ? Visibility.Visible : Visibility.Collapsed;
+        SendButton.Content = T("ciSend");
+        LaterButton.Content = T("ciLater");
+
+        var painButtons = new List<ToggleButton>();
+        for (int i = 0; i <= 10; i++)
+        {
+            int value = i;
+            var b = Chip(i.ToString(), 34);
+            b.Click += (_, _) => { _pain = value; Only(painButtons, b); };
+            painButtons.Add(b);
+            PainPanel.Children.Add(b);
+        }
+        var feelButtons = new List<ToggleButton>();
+        foreach (var (key, stored) in new[] { ("ciGood", "Bine"), ("ciSoSo", "Așa și așa"), ("ciBad", "Rău") })
+        {
+            var b = Chip(T(key), 0);
+            var value = stored;
+            b.Click += (_, _) => { _feeling = value; Only(feelButtons, b); };
+            feelButtons.Add(b);
+            FeelPanel.Children.Add(b);
+        }
+        var medButtons = new List<ToggleButton>();
+        foreach (var (key, value) in new[] { ("ciYes", true), ("ciNo", false) })
+        {
+            var b = Chip(T(key), 0);
+            var v = value;
+            b.Click += (_, _) => { _meds = v; Only(medButtons, b); };
+            medButtons.Add(b);
+            MedsPanel.Children.Add(b);
+        }
+
+        SendButton.Click += (_, _) => Send();
+        LaterButton.Click += (_, _) => Later();
+        Closed += (_, _) => { if (!_answered) _onLater(); };
+        SizeChanged += (_, _) => Place();
+        Loaded += (_, _) => Place();
+    }
+
+    private string T(string key) => BreakText.Get(_lang, key);
+
+    private static ToggleButton Chip(string text, double width)
+    {
+        var b = new ToggleButton { Content = text, Margin = new Thickness(0, 0, 6, 6), Width = width > 0 ? width : 96 };
+        if (Application.Current?.TryFindResource("DayToggle") is Style style) b.Style = style;
+        return b;
+    }
+
+    private static void Only(IEnumerable<ToggleButton> all, ToggleButton on)
+    {
+        foreach (var b in all) b.IsChecked = ReferenceEquals(b, on);
+    }
+
+    private void Send()
+    {
+        if (_pain is null)
+        {
+            ErrorText.Text = T("ciPickPain");
+            ErrorText.Visibility = Visibility.Visible;
+            return;
+        }
+        _answered = true;
+        var answer = new CheckinAnswer(_pain.Value, _feeling, _meds, _evening ? StepsBox.Text : string.Empty, NoteBox.Text);
+        Close();
+        _onSend(answer);
+    }
+
+    private void Later() => Close();
+
+    private void Place()
+    {
+        var area = SystemParameters.WorkArea;
+        Left = area.Right - ActualWidth - 8;
+        Top = area.Bottom - ActualHeight - 8;
+    }
+}

@@ -31,6 +31,11 @@ public sealed class BreakController : ObservableObject
     private readonly RehabService _rehab;
     private DateTime _lastRehabSync = DateTime.MinValue;
     private bool _rehabBusy;
+    private CheckinWindow? _checkinWin;
+    private string _checkinSlot = string.Empty;
+    private DateTime? _lastCheckinShown;
+    private DateTime _lastAnswerPoll = DateTime.MinValue;
+    private bool _pollBusy;
     private string _rehabStatus = string.Empty;
     private readonly ILogger<BreakController> _log;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -90,6 +95,7 @@ public sealed class BreakController : ObservableObject
     {
         _running = false;
         _timer.Stop();
+        CloseCheckin();
         CloseCard();
         CloseOverlays();
         _calendar.SetEnabled(false);
@@ -241,6 +247,71 @@ public sealed class BreakController : ObservableObject
         OnPropertyChanged(nameof(RehabStatus));
     }
 
+    // ── Rehab check-ins ──────────────────────────────────────────────────
+    /// <summary>
+    /// Morning and evening check-in on this computer. It waits during a call, a meeting or a running break and while the
+    /// screen is locked, comes back every few minutes until answered, and stops as soon as the slot is answered on any device.
+    /// </summary>
+    private void CheckinTick(DateTime now)
+    {
+        var r = Settings.Rehab;
+        if (!r.Enabled || !r.CheckinsEnabled) { CloseCheckin(); return; }
+        var due = RehabCheckins.Due(now, r, _rehab.IsAnswered);
+        if (due is null) { CloseCheckin(); return; }
+        if (_rehab.Configured && !_pollBusy && now - _lastAnswerPoll >= TimeSpan.FromMinutes(2)) PollAnswers();
+        if (_checkinWin is not null)
+        {
+            if (_checkinSlot != due.Value.Slot) CloseCheckin();
+            return;
+        }
+        if (Settings.QuietWhileBlocked && (InCall || Scheduler.Blocked)) return;
+        if (Scheduler.Current is not null && Scheduler.Phase == BreakPhase.Running) return;
+        if (_probes.IsLocked || !RehabCheckins.ShouldShow(now, _lastCheckinShown, r.CheckinRepeatMinutes)) return;
+        ShowCheckin(due.Value.Slot, due.Value.Evening, now);
+    }
+
+    private void ShowCheckin(string slot, bool evening, DateTime now)
+    {
+        _checkinSlot = slot;
+        _lastCheckinShown = now;
+        CheckinWindow? win = null;
+        win = new CheckinWindow(Lang, evening,
+            answer =>
+            {
+                _rehab.QueueCheckin(Settings, slot, evening, answer, DateTime.Now);
+                Task.Run(() => { try { _rehab.Flush(); } catch (Exception ex) { _log.LogDebug(ex, "Rehab flush failed"); } });
+                _rehabStatus = $"Check-in saved {DateTime.Now:HH:mm}";
+                OnPropertyChanged(nameof(RehabStatus));
+            },
+            () => { if (ReferenceEquals(_checkinWin, win)) _checkinWin = null; });
+        _checkinWin = win;
+        win.Show();
+    }
+
+    private void CloseCheckin()
+    {
+        var w = _checkinWin;
+        _checkinWin = null;
+        w?.Close();
+    }
+
+    private void PollAnswers()
+    {
+        _pollBusy = true;
+        _lastAnswerPoll = DateTime.Now;
+        Task.Run(() =>
+        {
+            IReadOnlyList<string>? slots = null;
+            try { slots = _rehab.FetchAnswered(); }
+            catch (Exception ex) { _log.LogDebug(ex, "Rehab answer poll failed"); }
+            Application.Current?.Dispatcher.BeginInvoke(() =>
+            {
+                _pollBusy = false;
+                if (slots is not null) foreach (var s in slots) _rehab.MarkAnswered(s);
+            });
+        });
+    }
+
     /// <summary>Reads the exercise list from the sheet and sends what waits; the result is applied on the UI thread.</summary>
     public void SyncRehab()
     {
@@ -328,6 +399,7 @@ public sealed class BreakController : ObservableObject
             }
             else if (!s.DetectCalls) _callApps = [];
 
+            CheckinTick(now);
             if (s.Enabled && s.Rehab.Enabled && !_rehabBusy && now - _lastRehabSync >= TimeSpan.FromMinutes(Math.Clamp(s.Rehab.SyncMinutes, 5, 1440)))
                 SyncRehab();
 

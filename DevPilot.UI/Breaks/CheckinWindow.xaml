@@ -1,0 +1,34 @@
+<Window x:Class="DevPilot.UI.Breaks.CheckinWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DevPilot check-in"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" Topmost="True" ResizeMode="NoResize" ShowActivated="False"
+        SizeToContent="Height" Width="430"
+        FontFamily="{StaticResource UiFont}" FontSize="13" Foreground="{DynamicResource TextBrush}"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+    <Border Margin="8" CornerRadius="10" Background="{DynamicResource WindowBgBrush}"
+            BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" Padding="16,14">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.35" Color="Black"/>
+        </Border.Effect>
+        <StackPanel>
+            <TextBlock x:Name="TitleText" FontWeight="SemiBold" FontSize="15"/>
+            <TextBlock x:Name="PainLabel" Style="{StaticResource Hint}" Margin="0,10,0,4"/>
+            <WrapPanel x:Name="PainPanel"/>
+            <TextBlock x:Name="FeelLabel" Style="{StaticResource Hint}" Margin="0,10,0,4"/>
+            <WrapPanel x:Name="FeelPanel"/>
+            <TextBlock x:Name="MedsLabel" Style="{StaticResource Hint}" Margin="0,10,0,4"/>
+            <WrapPanel x:Name="MedsPanel"/>
+            <TextBlock x:Name="StepsLabel" Style="{StaticResource Hint}" Margin="0,10,0,4" Visibility="Collapsed"/>
+            <TextBox x:Name="StepsBox" Width="120" HorizontalAlignment="Left" Visibility="Collapsed"/>
+            <TextBlock x:Name="NoteLabel" Style="{StaticResource Hint}" Margin="0,10,0,4"/>
+            <TextBox x:Name="NoteBox" TextWrapping="Wrap" MaxLines="3"/>
+            <TextBlock x:Name="ErrorText" Foreground="#C0392B" Margin="0,8,0,0" Visibility="Collapsed" TextWrapping="Wrap"/>
+            <WrapPanel Margin="0,12,0,0">
+                <Button x:Name="SendButton" Style="{StaticResource AccentButton}" MinWidth="90"/>
+                <Button x:Name="LaterButton" Margin="8,0,0,0" MinWidth="90"/>
+            </WrapPanel>
+        </StackPanel>
+    </Border>
+</Window>

@@ -15,4 +15,10 @@ public class RehabSettings
     /// <summary>Written in the "device" column of the journal.</summary>
     public string DeviceName { get; set; } = "laptop";
     public DateTime? LastSync { get; set; }
+    /// <summary>Morning and evening check-in (pain, feeling, medicines) on this computer, written to the same journal as the phone.</summary>
+    public bool CheckinsEnabled { get; set; } = true;
+    public string MorningTime { get; set; } = "09:00";
+    public string EveningTime { get; set; } = "21:00";
+    /// <summary>Minutes before an unanswered check-in comes back.</summary>
+    public int CheckinRepeatMinutes { get; set; } = 15;
 }

@@ -252,7 +252,8 @@ public partial class App : Application
         s.AddSingleton<RehabGateway>();
         s.AddSingleton<IRehabGateway>(sp => sp.GetRequiredService<RehabGateway>());
         s.AddSingleton(sp => new RehabService(sp.GetRequiredService<IRehabGateway>(),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DevPilot", "rehab-outbox.jsonl")));
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DevPilot", "rehab-outbox.jsonl"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DevPilot", "rehab-answered.txt")));
         s.AddSingleton<DevPilot.UI.Breaks.BreakController>();
         s.AddSingleton<BreaksViewModel>();
         s.AddSingleton<MonitorViewModel>();

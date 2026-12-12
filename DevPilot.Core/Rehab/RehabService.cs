@@ -66,11 +66,49 @@ public sealed class RehabService
 {
     private readonly IRehabGateway _gateway;
     private readonly RehabOutbox _outbox;
+    private readonly string? _answeredPath;
+    private readonly object _answeredGate = new();
+    private readonly HashSet<string> _answered = [];
 
-    public RehabService(IRehabGateway gateway, string outboxPath)
+    public RehabService(IRehabGateway gateway, string outboxPath, string? answeredPath = null)
     {
         _gateway = gateway;
         _outbox = new RehabOutbox(outboxPath);
+        _answeredPath = answeredPath;
+        try { if (answeredPath is not null && File.Exists(answeredPath)) foreach (var l in File.ReadAllLines(answeredPath)) if (l.Length > 0) _answered.Add(l); }
+        catch (IOException) { }
+    }
+
+    /// <summary>A check-in slot answered on this computer or seen answered on another device.</summary>
+    public bool IsAnswered(string slot) { lock (_answeredGate) return _answered.Contains(slot); }
+
+    public void MarkAnswered(string slot)
+    {
+        lock (_answeredGate)
+        {
+            if (!_answered.Add(slot) || _answeredPath is null) return;
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(_answeredPath)!);
+                File.WriteAllLines(_answeredPath, _answered.OrderBy(s => s, StringComparer.Ordinal).TakeLast(40));
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    /// <summary>Slots answered on any device in the last days (blocking; null when offline).</summary>
+    public IReadOnlyList<string>? FetchAnswered()
+    {
+        var json = _gateway.Get("what=slots&days=2");
+        return json is null ? null : RehabSheet.ParseAnswered(json);
+    }
+
+    /// <summary>Queues a check-in for the journal and marks its slot answered here, so it does not come back.</summary>
+    public void QueueCheckin(BreakSettings s, string slot, bool evening, CheckinAnswer a, DateTime at)
+    {
+        _outbox.Add(RehabSheet.EntryJson(evening ? RehabCheckins.Evening : RehabCheckins.Morning, a.Pain.ToString(), RehabSheet.CheckinComment(a, evening), s.Rehab.DeviceName, at, slot));
+        MarkAnswered(slot);
     }
 
     public bool Configured => _gateway.Configured;

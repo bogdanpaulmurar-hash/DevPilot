@@ -98,7 +98,7 @@ public static class RehabSheet
     }
 
     /// <summary>One journal row as the gateway expects it (without the secret). The id is made once, so a retry never duplicates it.</summary>
-    public static string EntryJson(string tip, string value, string comment, string device, DateTime at) =>
+    public static string EntryJson(string tip, string value, string comment, string device, DateTime at, string slot = "") =>
         JsonSerializer.Serialize(new Dictionary<string, string>
         {
             ["id"] = Guid.NewGuid().ToString(),
@@ -106,8 +106,68 @@ public static class RehabSheet
             ["ora"] = at.ToString("HH:mm"),
             ["device"] = device,
             ["tip"] = tip,
-            ["slot"] = string.Empty,
+            ["slot"] = slot,
             ["valoare"] = value,
             ["comentariu"] = comment,
         });
+
+    /// <summary>Slots (date|type) already answered on any device, from <c>what=slots</c>.</summary>
+    public static IReadOnlyList<string> ParseAnswered(string json)
+    {
+        var list = new List<string>();
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            if (doc.RootElement.TryGetProperty("answered", out var a) && a.ValueKind == JsonValueKind.Array)
+                foreach (var v in a.EnumerateArray())
+                    if (v.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(v.GetString())) list.Add(v.GetString()!);
+        }
+        catch (JsonException) { }
+        return list;
+    }
+
+    /// <summary>The comment column of a check-in, in the format the phone app writes (so the daily summary reads both alike).</summary>
+    public static string CheckinComment(CheckinAnswer a, bool evening)
+    {
+        var parts = new List<string>
+        {
+            "simt: " + (string.IsNullOrWhiteSpace(a.Feeling) ? "-" : a.Feeling),
+            "meds: " + (a.MedsTaken is null ? "-" : a.MedsTaken.Value ? "da" : "nu"),
+        };
+        if (evening) parts.Add("pasi: " + (string.IsNullOrWhiteSpace(a.Steps) ? "-" : new string(a.Steps.Where(char.IsDigit).ToArray())));
+        if (!string.IsNullOrWhiteSpace(a.Note)) parts.Add("nota: " + a.Note.Trim().Replace(';', ','));
+        return string.Join("; ", parts);
+    }
+}
+
+/// <summary>What was answered in a check-in. Feeling is written as "Bine", "Așa și așa" or "Rău" whatever the screen language.</summary>
+public sealed record CheckinAnswer(int Pain, string Feeling, bool? MedsTaken, string Steps, string Note);
+
+/// <summary>When a check-in is due and how often it comes back.</summary>
+public static class RehabCheckins
+{
+    public const string Morning = "checkin_dimineata";
+    public const string Evening = "checkin_seara";
+
+    public static string Slot(DateTime day, bool evening) => $"{day:yyyy-MM-dd}|{(evening ? Evening : Morning)}";
+
+    private static TimeSpan Parse(string text, TimeSpan fallback) =>
+        TimeSpan.TryParse(text, System.Globalization.CultureInfo.InvariantCulture, out var t) && t >= TimeSpan.Zero && t < TimeSpan.FromDays(1) ? t : fallback;
+
+    /// <summary>
+    /// The slot that is due now and still unanswered: the evening one from its time on, otherwise the morning one from its
+    /// time on. Null before the morning time, or when that slot was already answered (here or on another device).
+    /// </summary>
+    public static (string Slot, bool Evening)? Due(DateTime now, RehabSettings s, Func<string, bool> answered)
+    {
+        var morning = Parse(s.MorningTime, TimeSpan.FromHours(9));
+        var evening = Parse(s.EveningTime, TimeSpan.FromHours(21));
+        bool isEvening = now.TimeOfDay >= evening;
+        if (!isEvening && now.TimeOfDay < morning) return null;
+        var slot = Slot(now, isEvening);
+        return answered(slot) ? null : (slot, isEvening);
+    }
+
+    public static bool ShouldShow(DateTime now, DateTime? lastShown, int repeatMinutes) =>
+        lastShown is null || now - lastShown.Value >= TimeSpan.FromMinutes(Math.Clamp(repeatMinutes, 1, 120));
 }

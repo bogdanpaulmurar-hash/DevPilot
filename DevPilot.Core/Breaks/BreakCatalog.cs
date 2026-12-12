@@ -360,6 +360,9 @@ public static class BreakCatalog
         s.Rehab ??= new RehabSettings();
         s.Rehab.SyncMinutes = Math.Clamp(s.Rehab.SyncMinutes, 5, 1440);
         if (string.IsNullOrWhiteSpace(s.Rehab.DeviceName)) s.Rehab.DeviceName = "laptop";
+        s.Rehab.CheckinRepeatMinutes = Math.Clamp(s.Rehab.CheckinRepeatMinutes, 1, 120);
+        if (!TimeSpan.TryParse(s.Rehab.MorningTime, System.Globalization.CultureInfo.InvariantCulture, out _)) s.Rehab.MorningTime = "09:00";
+        if (!TimeSpan.TryParse(s.Rehab.EveningTime, System.Globalization.CultureInfo.InvariantCulture, out _)) s.Rehab.EveningTime = "21:00";
         s.SkipHoldSeconds = Math.Clamp(s.SkipHoldSeconds, 1, 30);
         s.SkipsPerDay = Math.Clamp(s.SkipsPerDay, 0, 20);
         s.SkipRetryMinutes = Math.Clamp(s.SkipRetryMinutes, 1, 240);
