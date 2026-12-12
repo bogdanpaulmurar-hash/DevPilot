@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Breaks: quiet during calls and presentations.** No notice or countdown is shown while a call, a presentation or a meeting is on (setting *Stay quiet…*, on by default); the reminder waits silently and comes back after the call. A notice that is already counting down disappears when a call starts. Full-screen apps, presentation mode and screen sharing count as a call (setting, on by default), and a call stays on for 45 s after its last sign (a muted microphone no longer ends it). Not built or tested locally (CI only); screen-sharing detection relies on Windows capture records and is to be confirmed on a real Teams meeting.
 - **Recovery app (Android), first skeleton** in `android/`: connection setup (URL + secret kept encrypted on the phone), a check-in screen that writes to the shared Google Sheet journal through an Apps Script gateway, and a CI workflow that builds the APK. No personal health data in the repo: medicine names come from the Sheet at run time. Not built or tested locally yet (CI only).
 
 ## 2.39.0

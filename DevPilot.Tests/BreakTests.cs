@@ -96,7 +96,7 @@ public class BreakTests
         bool Call(DateTime t) => t >= T0.AddMinutes(40) && t < T0.AddMinutes(90);
         var ev = Run(s, T0, T0.AddMinutes(89), Call);
         Assert.DoesNotContain(ev, e => e.Kind == BreakEventKind.Started);
-        Assert.Contains(ev, e => e.Kind == BreakEventKind.Notice);
+        Assert.DoesNotContain(ev, e => e.Kind == BreakEventKind.Notice);
         Assert.Contains(ev, e => e.Kind == BreakEventKind.Deferred);
         Assert.Equal(BreakPhase.Deferred, s.Phase);
         Assert.Equal([5, 10, 15], s.PostponeChoices());
@@ -106,6 +106,28 @@ public class BreakTests
         Assert.Equal(BreakEventKind.Notice, after[0].Kind);
         var start = after.First(e => e.Kind == BreakEventKind.Started);
         Assert.Equal(T0.AddMinutes(92), start.At);
+    }
+
+    [Fact]
+    public void A_call_that_starts_during_the_notice_removes_it_and_waits_silently()
+    {
+        var s = new BreakScheduler(Settings(Long()));
+        Run(s, T0, T0.AddMinutes(48));
+        Assert.Equal(BreakPhase.Notice, s.Phase);
+        var ev = s.Tick(new BreakInputs(T0.AddMinutes(48).AddSeconds(15), TimeSpan.Zero, InCall: true));
+        Assert.Contains(ev, e => e.Kind == BreakEventKind.Deferred);
+        Assert.Equal(BreakPhase.Deferred, s.Phase);
+        Assert.True(s.Blocked);
+    }
+
+    [Fact]
+    public void With_quiet_mode_off_the_notice_is_still_shown_during_a_call()
+    {
+        var settings = Settings(Long());
+        settings.QuietWhileBlocked = false;
+        var s = new BreakScheduler(settings);
+        var ev = Run(s, T0, T0.AddMinutes(49), t => t >= T0.AddMinutes(40));
+        Assert.Contains(ev, e => e.Kind == BreakEventKind.Notice);
     }
 
     [Fact]

@@ -148,6 +148,12 @@ public class BreakSettings
     public List<string> IgnoredMicApps { get; set; } = [];
     /// <summary>Minutes to wait after a call ends before a deferred break is offered again.</summary>
     public int AfterCallMinutes { get; set; } = 2;
+    /// <summary>Nothing is shown (no notice, no countdown) while a call, a presentation or a meeting is going on; the reminder waits silently.</summary>
+    public bool QuietWhileBlocked { get; set; } = true;
+    /// <summary>Full-screen apps, presentation mode and screen sharing count as a call too.</summary>
+    public bool DetectPresenting { get; set; } = true;
+    /// <summary>A call stays "on" this long after the last sign of it (a muted or paused microphone must not end it).</summary>
+    public int CallGraceSeconds { get; set; } = 45;
 
     /// <summary>Seconds to hold "Skip" on the overlay to end a break early.</summary>
     public int SkipHoldSeconds { get; set; } = 3;

@@ -359,7 +359,13 @@
                     <TextBlock Text="Calls and meetings" Style="{StaticResource SectionTitle}"/>
                     <CheckBox Style="{StaticResource Switch}" Content="Never start a break while the microphone or camera is in use" IsChecked="{Binding Settings.DetectCalls}"/>
                     <TextBlock Text="A break due during a call waits until the call ends; a call that starts during a break lifts it." Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                    <CheckBox Style="{StaticResource Switch}" Content="Stay quiet during a call, presentation or meeting (no notice, no countdown)" IsChecked="{Binding Settings.QuietWhileBlocked}" Margin="0,8,0,0"/>
+                    <CheckBox Style="{StaticResource Switch}" Content="Full-screen apps, presentation mode and screen sharing count as a call" IsChecked="{Binding Settings.DetectPresenting}" Margin="0,8,0,0"/>
                     <WrapPanel Margin="0,10,0,0">
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="Keep a call on after its last sign (s)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Settings.CallGraceSeconds, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left"/>
+                        </StackPanel>
                         <StackPanel Margin="0,0,18,6">
                             <TextBlock Text="After a call, wait (min)" Style="{StaticResource FieldLabel}"/>
                             <TextBox Text="{Binding Settings.AfterCallMinutes, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left"/>
