@@ -146,3 +146,9 @@ the Apps Script web app of a shared sheet.
   set in the environment variable `DEVPILOT_REHAB_SECRET`. It is never written to `config.json`, the outbox or the log.
 - **Texts.** Exercise names and descriptions come from the sheet at run time and live only in the local config; the repo
   holds no health text.
+- **Check-ins.** With *Morning and evening check-in* on (default), a card asks at the morning time (09:00) and the evening time
+  (21:00) for pain 0–10, how you feel, medicines taken yes/no and (evening) steps. It waits during calls, meetings, a running break
+  and a locked screen, and comes back every *Ask again after* minutes until answered. The slot id (`date|checkin_dimineata` or
+  `date|checkin_seara`) is the same on every device: while one is due DevPilot reads the answered slots from the sheet every
+  2 minutes and closes the card when another device answered; the sheet itself refuses a second answer for a slot. An answer given
+  offline waits in the outbox and counts as answered on this computer at once.
