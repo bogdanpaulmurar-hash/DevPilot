@@ -18,7 +18,7 @@ Windows hub (C# WPF, .NET 8) that starts, groups and controls the user's other t
 
 ## Map
 - `DevPilot.Models` — config and tool models
-- `DevPilot.Core` — logic without Windows UI: Config, Backup, Hub, Folders, Launch, Presets, Detection (project folder scan), Repos (git clone scan + fast-forward pull), Guard (egress policy, scanner, approval gate, monitor logic), Help (editor texts), Integrations (ZonePilot settings.json + CLI for its Configure page), Breaks (ergonomic reminders: scheduler, postpone cap, call detection, exercise plan, log), KeepAwake, Startup, Typer
+- `DevPilot.Core` — logic without Windows UI: Config, Backup, Hub, Folders, Launch, Presets, Detection (project folder scan), Repos (git clone scan + fast-forward pull), Guard (egress policy, scanner, approval gate, monitor logic), Help (editor texts), Integrations (ZonePilot settings.json + CLI for its Configure page), Breaks (ergonomic reminders: scheduler, postpone cap, call detection, exercise plan, log), Rehab (sheet gateway interface, exercise sync, journal outbox for the Breaks rehab profile), KeepAwake, Startup, Typer
 - `DevPilot.Infrastructure` — Windows services: config store, launcher, process monitor, keep-awake, startup manager, hotkeys
 - `DevPilot.UI` — WPF: tray hub, flyouts, main window pages (Views / ViewModels / Themes)
 - `docs/INSTALL.md`, `docs/TYPER.md`, `docs/INTEGRATION.md` (how a tool becomes DevPilot-aware, incl. the `network` block), `docs/GUARD.md` (Egress Guard), `docs/REPOS.md` (Pull repositories), `docs/BREAKS.md` (Breaks)

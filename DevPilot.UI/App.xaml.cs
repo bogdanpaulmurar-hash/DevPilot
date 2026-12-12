@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using DevPilot.Core.Interfaces;
+using DevPilot.Core.Rehab;
 using DevPilot.Core.Launch;
 using DevPilot.Infrastructure.Services;
 using DevPilot.Models;
@@ -248,6 +249,10 @@ public partial class App : Application
         s.AddSingleton<IBreakProbes, BreakProbes>();
         s.AddSingleton<ICalendarSource, OutlookCalendar>();
         s.AddSingleton<IAppPauser, AppPauser>();
+        s.AddSingleton<RehabGateway>();
+        s.AddSingleton<IRehabGateway>(sp => sp.GetRequiredService<RehabGateway>());
+        s.AddSingleton(sp => new RehabService(sp.GetRequiredService<IRehabGateway>(),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DevPilot", "rehab-outbox.jsonl")));
         s.AddSingleton<DevPilot.UI.Breaks.BreakController>();
         s.AddSingleton<BreaksViewModel>();
         s.AddSingleton<MonitorViewModel>();

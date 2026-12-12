@@ -357,6 +357,9 @@ public static class BreakCatalog
         s.OverlayOpacity = Math.Clamp(double.IsFinite(s.OverlayOpacity) ? s.OverlayOpacity : 0.82, 0.5, 0.95);
         s.AfterCallMinutes = Math.Clamp(s.AfterCallMinutes, 0, 30);
         s.CallGraceSeconds = Math.Clamp(s.CallGraceSeconds, 0, 300);
+        s.Rehab ??= new RehabSettings();
+        s.Rehab.SyncMinutes = Math.Clamp(s.Rehab.SyncMinutes, 5, 1440);
+        if (string.IsNullOrWhiteSpace(s.Rehab.DeviceName)) s.Rehab.DeviceName = "laptop";
         s.SkipHoldSeconds = Math.Clamp(s.SkipHoldSeconds, 1, 30);
         s.SkipsPerDay = Math.Clamp(s.SkipsPerDay, 0, 20);
         s.SkipRetryMinutes = Math.Clamp(s.SkipRetryMinutes, 1, 240);

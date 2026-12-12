@@ -1,0 +1,18 @@
+namespace DevPilot.Models;
+
+/// <summary>
+/// The rehab profile of the break reminders: exercises come from a shared Google Sheet and finished breaks are written
+/// back to it, so the phone app and the laptops show the same day. The address is not secret by itself; the secret is
+/// kept encrypted for the Windows user (or in <c>DEVPILOT_REHAB_SECRET</c>), never in this file.
+/// </summary>
+public class RehabSettings
+{
+    public bool Enabled { get; set; }
+    /// <summary>Address of the Apps Script web app (ends with /exec).</summary>
+    public string ExecUrl { get; set; } = string.Empty;
+    /// <summary>Minutes between two reads of the exercise list.</summary>
+    public int SyncMinutes { get; set; } = 60;
+    /// <summary>Written in the "device" column of the journal.</summary>
+    public string DeviceName { get; set; } = "laptop";
+    public DateTime? LastSync { get; set; }
+}
