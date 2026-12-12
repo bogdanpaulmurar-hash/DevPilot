@@ -221,6 +221,13 @@ public sealed class BreakScheduler
         if (Current is not null && Phase == BreakPhase.Notice)
         {
             CurrentDueAt = _state[Current.Id].DueAt;
+            // A call or meeting that starts while the notice counts down: the notice goes away and the reminder waits silently.
+            if (blocked && s.QuietWhileBlocked)
+            {
+                Phase = BreakPhase.Deferred;
+                events.Add(new BreakEvent(BreakEventKind.Deferred, Current, now));
+                return events;
+            }
             if (now < CurrentDueAt) return events;
             if (blocked)
             {
@@ -263,7 +270,14 @@ public sealed class BreakScheduler
             events.Add(new BreakEvent(BreakEventKind.Started, due, now));
             return events;
         }
-        // The notice is shown during a call or meeting too (with postpone); the break itself waits for it to end.
+        // Quiet mode: nothing is shown during a call or meeting; the reminder waits and comes back as a notice afterwards.
+        if (blocked && s.QuietWhileBlocked)
+        {
+            Phase = BreakPhase.Deferred;
+            events.Add(new BreakEvent(BreakEventKind.Deferred, due, now));
+            return events;
+        }
+        // Otherwise the notice is shown during a call or meeting too (with postpone); the break itself waits for it to end.
         Phase = BreakPhase.Notice;
         var minNotice = TimeSpan.FromSeconds(30);
         if (CurrentDueAt < now + minNotice) CurrentDueAt = _state[due.Id].DueAt = now + minNotice;

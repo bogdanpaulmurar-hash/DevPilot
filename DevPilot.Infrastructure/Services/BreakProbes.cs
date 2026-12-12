@@ -15,7 +15,7 @@ namespace DevPilot.Infrastructure.Services;
 public sealed class BreakProbes : IBreakProbes
 {
     private const string ConsentStore = @"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore";
-    private static readonly string[] Devices = ["microphone", "webcam"];
+    private static readonly string[] Devices = ["microphone", "webcam", "graphicsCaptureProgrammatic", "graphicsCaptureWithoutBorder"];
 
     private readonly IKeepAwakeService _keepAwake;
     private readonly ILogger<BreakProbes> _log;
@@ -59,6 +59,22 @@ public sealed class BreakProbes : IBreakProbes
     }
 
     private bool _lockWarned;
+
+    [DllImport("shell32.dll")]
+    private static extern int SHQueryUserNotificationState(out int state);
+
+    /// <summary>
+    /// QUNS_BUSY (2), QUNS_RUNNING_D3D_FULL_SCREEN (3) and QUNS_PRESENTATION_MODE (4): a slideshow, a full-screen app or
+    /// presentation mode. Window screen sharing is covered by the capture entries of the usage records.
+    /// </summary>
+    public bool IsPresenting()
+    {
+        try { return SHQueryUserNotificationState(out int state) == 0 && state is 2 or 3 or 4; }
+        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or COMException)
+        {
+            return false;
+        }
+    }
 
     public IReadOnlyList<string> ActiveCallApps(IReadOnlyCollection<string> ignored)
     {

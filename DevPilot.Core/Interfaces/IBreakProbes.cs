@@ -8,6 +8,9 @@ public interface IBreakProbes
     /// <summary>Apps using the microphone or camera right now (short names), minus the ignored ones.</summary>
     IReadOnlyList<string> ActiveCallApps(IReadOnlyCollection<string> ignored);
 
+    /// <summary>True while a full-screen app, presentation mode or a screen share is active.</summary>
+    bool IsPresenting();
+
     /// <summary>Time since the last input of the user (input injected by keep-awake does not count).</summary>
     TimeSpan RealIdle();
 

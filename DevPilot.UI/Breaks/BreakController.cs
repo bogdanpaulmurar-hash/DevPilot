@@ -34,6 +34,7 @@ public sealed class BreakController : ObservableObject
     private IReadOnlyList<BreakStep> _plan = [];
     private int _manualStep = -1;
     private DateTime _lastCallProbe = DateTime.MinValue;
+    private DateTime _lastCallSeen = DateTime.MinValue;
     private IReadOnlyList<string> _callApps = [];
     private bool _running;
     private Task _appTask = Task.CompletedTask; // closing and reopening apps run one after the other
@@ -265,7 +266,10 @@ public sealed class BreakController : ObservableObject
             if (s.Enabled && s.DetectCalls && now - _lastCallProbe >= TimeSpan.FromSeconds(2))
             {
                 _lastCallProbe = now;
-                _callApps = _probes.ActiveCallApps(s.IgnoredMicApps);
+                var found = _probes.ActiveCallApps(s.IgnoredMicApps).ToList();
+                if (s.DetectPresenting && _probes.IsPresenting()) found.Add("presenting");
+                if (found.Count > 0) { _callApps = found; _lastCallSeen = now; }
+                else if (now - _lastCallSeen >= TimeSpan.FromSeconds(Math.Clamp(s.CallGraceSeconds, 0, 300))) _callApps = [];
             }
             else if (!s.DetectCalls) _callApps = [];
 
@@ -325,6 +329,7 @@ public sealed class BreakController : ObservableObject
         if (rule is null) return;
         if (Scheduler.Phase is BreakPhase.Notice or BreakPhase.Deferred)
         {
+            if (QuietNow) { if (_card is not null) CloseCard(); return; }
             if (_card is null) ShowNotice();
             else UpdateNotice(now);
             return;
@@ -365,8 +370,12 @@ public sealed class BreakController : ObservableObject
     }
 
     // ── Notice ───────────────────────────────────────────────────────────
+    /// <summary>Quiet mode: during a call, presentation or meeting no card is shown.</summary>
+    private bool QuietNow => Settings.QuietWhileBlocked && Scheduler.Blocked;
+
     private void ShowNotice()
     {
+        if (QuietNow) { CloseCard(); return; }
         _card ??= NewCard();
         UpdateNotice(DateTime.Now);
         _card.ShowQuietly();

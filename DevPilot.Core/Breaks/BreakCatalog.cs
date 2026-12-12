@@ -356,6 +356,7 @@ public static class BreakCatalog
         s.PostponeCapMinutes = Math.Clamp(s.PostponeCapMinutes, 0, BreakSettings.MaxPostponeCap);
         s.OverlayOpacity = Math.Clamp(double.IsFinite(s.OverlayOpacity) ? s.OverlayOpacity : 0.82, 0.5, 0.95);
         s.AfterCallMinutes = Math.Clamp(s.AfterCallMinutes, 0, 30);
+        s.CallGraceSeconds = Math.Clamp(s.CallGraceSeconds, 0, 300);
         s.SkipHoldSeconds = Math.Clamp(s.SkipHoldSeconds, 1, 30);
         s.SkipsPerDay = Math.Clamp(s.SkipsPerDay, 0, 20);
         s.SkipRetryMinutes = Math.Clamp(s.SkipRetryMinutes, 1, 240);

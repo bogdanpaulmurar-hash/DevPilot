@@ -49,6 +49,10 @@ for its privacy settings (`HKCU\Software\Microsoft\Windows\CurrentVersion\Capabi
   *After a call, wait* minutes;
 - a call that starts during a break lifts the overlay (the break is deferred).
 
+Also counted as a call: a full-screen app, presentation mode or a screen share (Windows capture records), and a call
+stays on for *Keep a call on after its last sign* seconds so a muted microphone does not end it. With *Stay quiet…* (default)
+no notice or countdown is shown meanwhile; the reminder waits silently.
+
 Apps whose microphone use is not a call (dictation, recorders) can be listed and are ignored.
 
 ## Calendar
