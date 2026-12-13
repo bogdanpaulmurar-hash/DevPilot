@@ -55,6 +55,15 @@ public class RehabCheckinTests
     }
 
     [Fact]
+    public void The_snooze_choices_are_5_15_30_and_60_minutes()
+    {
+        Assert.Equal([5, 15, 30, 60], RehabCheckins.SnoozeMinutes);
+        // a 60 minute snooze keeps the card away for an hour, then it may show again
+        Assert.False(RehabCheckins.ShouldShow(At(10, 59), At(10), 60));
+        Assert.True(RehabCheckins.ShouldShow(At(11), At(10), 60));
+    }
+
+    [Fact]
     public void The_comment_matches_the_phone_format_and_steps_only_in_the_evening()
     {
         var a = new CheckinAnswer(3, "Bine", true, "6 855 pași", "ok; bine");

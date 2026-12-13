@@ -149,6 +149,9 @@ public static class RehabCheckins
     public const string Morning = "checkin_dimineata";
     public const string Evening = "checkin_seara";
 
+    /// <summary>Snooze choices on the check-in card, in minutes (weekends do not follow the weekday schedule).</summary>
+    public static readonly IReadOnlyList<int> SnoozeMinutes = [5, 15, 30, 60];
+
     public static string Slot(DateTime day, bool evening) => $"{day:yyyy-MM-dd}|{(evening ? Evening : Morning)}";
 
     private static TimeSpan Parse(string text, TimeSpan fallback) =>

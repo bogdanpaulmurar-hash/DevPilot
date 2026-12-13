@@ -34,6 +34,8 @@ public sealed class BreakController : ObservableObject
     private CheckinWindow? _checkinWin;
     private string _checkinSlot = string.Empty;
     private DateTime? _lastCheckinShown;
+    private string _lastCheckinSlot = string.Empty;
+    private int _checkinWaitMinutes;
     private DateTime _lastAnswerPoll = DateTime.MinValue;
     private bool _pollBusy;
     private string _rehabStatus = string.Empty;
@@ -266,14 +268,17 @@ public sealed class BreakController : ObservableObject
         }
         if (Settings.QuietWhileBlocked && (InCall || Scheduler.Blocked)) return;
         if (Scheduler.Current is not null && Scheduler.Phase == BreakPhase.Running) return;
-        if (_probes.IsLocked || !RehabCheckins.ShouldShow(now, _lastCheckinShown, r.CheckinRepeatMinutes)) return;
+        if (_lastCheckinSlot != due.Value.Slot) { _lastCheckinShown = null; _checkinWaitMinutes = 0; } // a new slot (the evening one) is asked at once
+        if (_probes.IsLocked || !RehabCheckins.ShouldShow(now, _lastCheckinShown, _checkinWaitMinutes > 0 ? _checkinWaitMinutes : r.CheckinRepeatMinutes)) return;
         ShowCheckin(due.Value.Slot, due.Value.Evening, now);
     }
 
     private void ShowCheckin(string slot, bool evening, DateTime now)
     {
         _checkinSlot = slot;
+        _lastCheckinSlot = slot;
         _lastCheckinShown = now;
+        _checkinWaitMinutes = 0;
         CheckinWindow? win = null;
         win = new CheckinWindow(Lang, evening,
             answer =>
@@ -283,7 +288,12 @@ public sealed class BreakController : ObservableObject
                 _rehabStatus = $"Check-in saved {DateTime.Now:HH:mm}";
                 OnPropertyChanged(nameof(RehabStatus));
             },
-            () => { if (ReferenceEquals(_checkinWin, win)) _checkinWin = null; });
+            snooze =>
+            {
+                if (ReferenceEquals(_checkinWin, win)) _checkinWin = null;
+                // a chosen snooze (5/15/30/60 min) replaces the repeat time; closing without a choice keeps the repeat time
+                if (snooze > 0) { _lastCheckinShown = DateTime.Now; _checkinWaitMinutes = snooze; }
+            });
         _checkinWin = win;
         win.Show();
     }
