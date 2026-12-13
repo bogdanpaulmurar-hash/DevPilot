@@ -15,13 +15,14 @@ public partial class CheckinWindow : Window
     private readonly string _lang;
     private readonly bool _evening;
     private readonly Action<CheckinAnswer> _onSend;
-    private readonly Action _onLater;
+    private readonly Action<int> _onLater;
+    private int _snoozeMinutes;
     private int? _pain;
     private string _feeling = string.Empty;
     private bool? _meds;
     private bool _answered;
 
-    public CheckinWindow(string language, bool evening, Action<CheckinAnswer> onSend, Action onLater)
+    public CheckinWindow(string language, bool evening, Action<CheckinAnswer> onSend, Action<int> onLater)
     {
         InitializeComponent();
         _lang = language;
@@ -36,7 +37,7 @@ public partial class CheckinWindow : Window
         StepsLabel.Text = T("ciSteps");
         StepsLabel.Visibility = StepsBox.Visibility = evening ? Visibility.Visible : Visibility.Collapsed;
         SendButton.Content = T("ciSend");
-        LaterButton.Content = T("ciLater");
+        SnoozeLabel.Text = T("ciSnooze");
 
         var painButtons = new List<ToggleButton>();
         for (int i = 0; i <= 10; i++)
@@ -67,8 +68,14 @@ public partial class CheckinWindow : Window
         }
 
         SendButton.Click += (_, _) => Send();
-        LaterButton.Click += (_, _) => Later();
-        Closed += (_, _) => { if (!_answered) _onLater(); };
+        foreach (var minutes in RehabCheckins.SnoozeMinutes)
+        {
+            var m = minutes;
+            var b = new Button { Content = BreakText.Get(_lang, "plusMin", m), Margin = new Thickness(0, 0, 6, 6), MinWidth = 64 };
+            b.Click += (_, _) => { _snoozeMinutes = m; Close(); };
+            SnoozePanel.Children.Add(b);
+        }
+        Closed += (_, _) => { if (!_answered) _onLater(_snoozeMinutes); };
         SizeChanged += (_, _) => Place();
         Loaded += (_, _) => Place();
     }
@@ -100,8 +107,6 @@ public partial class CheckinWindow : Window
         Close();
         _onSend(answer);
     }
-
-    private void Later() => Close();
 
     private void Place()
     {
