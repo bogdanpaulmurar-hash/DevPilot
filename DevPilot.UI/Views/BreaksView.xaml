@@ -349,6 +349,8 @@
                         </StackPanel>
                     </WrapPanel>
                     <TextBlock Text="Past the limit only Start is offered. During a call postponing is not limited." Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                    <TextBlock Text="Corner for notices and check-ins" Style="{StaticResource FieldLabel}" Margin="0,8,0,0"/>
+                    <ComboBox ItemsSource="{Binding Corners}" SelectedItem="{Binding Settings.NoticeCorner}" Width="160" HorizontalAlignment="Left"/>
                     <CheckBox Content="Play a sound with the notice" IsChecked="{Binding Settings.PlaySound}" Margin="0,8,0,0"/>
                 </StackPanel>
             </Border>

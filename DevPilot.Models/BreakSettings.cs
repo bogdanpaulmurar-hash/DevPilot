@@ -3,6 +3,15 @@ namespace DevPilot.Models;
 /// <summary>What a break reminder asks for. Only changes the wording and the default symbol.</summary>
 public enum BreakKind { Posture, Break, Exercise, Micro }
 
+/// <summary>Screen corner where the small break and check-in cards appear.</summary>
+public enum NoticeCorner
+{
+    TopLeft,
+    TopRight,
+    BottomLeft,
+    BottomRight,
+}
+
 /// <summary>How a reminder is shown when it is due.</summary>
 public enum BreakDisplay
 {
@@ -167,6 +176,8 @@ public class BreakSettings
     /// <summary>Time away from the keyboard counts as a break when it is at least as long as the break.</summary>
     public bool IdleCountsAsBreak { get; set; } = true;
     public bool PlaySound { get; set; }
+    /// <summary>Corner of the work area for the notice, countdown card and rehab check-in card.</summary>
+    public NoticeCorner NoticeCorner { get; set; } = NoticeCorner.TopLeft;
 
     /// <summary>Reminders paused until this time (manual pause from the tray or the page).</summary>
     public DateTime? PausedUntil { get; set; }
