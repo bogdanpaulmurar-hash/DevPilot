@@ -113,6 +113,8 @@ public partial class CheckinWindow : Window
         Loaded += (_, _) => Place();
     }
 
+    public DevPilot.Models.NoticeCorner Corner { get; set; } = DevPilot.Models.NoticeCorner.TopLeft;
+
     private string T(string key) => BreakText.Get(_lang, key);
 
     private static ToggleButton Chip(string text, double width)
@@ -143,8 +145,7 @@ public partial class CheckinWindow : Window
 
     private void Place()
     {
-        var area = SystemParameters.WorkArea;
-        Left = area.Right - ActualWidth - 8;
-        Top = area.Bottom - ActualHeight - 8;
+        var a = SystemParameters.WorkArea;
+        (Left, Top) = NoticePlacement.Place(Corner, a.Left, a.Top, a.Right, a.Bottom, ActualWidth, ActualHeight, 8);
     }
 }
