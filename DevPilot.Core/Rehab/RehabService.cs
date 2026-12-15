@@ -108,8 +108,8 @@ public sealed class RehabService
     public void QueueCheckin(BreakSettings s, string slot, bool evening, CheckinAnswer a, DateTime at)
     {
         _outbox.Add(RehabSheet.EntryJson(evening ? RehabCheckins.Evening : RehabCheckins.Morning, a.Pain.ToString(), RehabSheet.CheckinComment(a, evening), s.Rehab.DeviceName, at, slot));
-        if (!evening && a.Place is "birou" or "acasa")
-            _outbox.Add(RehabSheet.DayModeEntry(new DayMode(a.Place!, a.Place == "acasa" ? "fara" : (a.Notify ?? "telefon")), s.Rehab.DeviceName, at));
+        if (!evening && a.Place is "birou" or "acasa" or "liber")
+            _outbox.Add(RehabSheet.DayModeEntry(new DayMode(a.Place!, a.Place != "birou" ? "fara" : (a.Notify ?? "telefon")), s.Rehab.DeviceName, at));
         MarkAnswered(slot);
     }
 

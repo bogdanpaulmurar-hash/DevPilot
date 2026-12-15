@@ -173,7 +173,7 @@ public sealed record DayMode(string Place, string Notify)
                 var comment = Cell(7);
                 var at = comment.IndexOf(':');
                 var notify = (at >= 0 ? comment[(at + 1)..] : comment).Trim();
-                if (place is "birou" or "acasa") found = new DayMode(place, notify.Length == 0 ? "telefon" : notify);
+                if (place is "birou" or "acasa" or "liber") found = new DayMode(place, notify.Length == 0 ? "telefon" : notify);
             }
             return found;
         }
