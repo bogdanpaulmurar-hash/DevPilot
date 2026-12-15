@@ -254,6 +254,9 @@ public sealed class BreakController : ObservableObject
     /// Morning and evening check-in on this computer. It waits during a call, a meeting or a running break and while the
     /// screen is locked, comes back every few minutes until answered, and stops as soon as the slot is answered on any device.
     /// </summary>
+    private DayMode? _dayMode;
+    private DateTime _dayModeDate = DateTime.MinValue;
+
     private void CheckinTick(DateTime now)
     {
         var r = Settings.Rehab;
@@ -284,6 +287,8 @@ public sealed class BreakController : ObservableObject
             answer =>
             {
                 _rehab.QueueCheckin(Settings, slot, evening, answer, DateTime.Now);
+                if (!evening && answer.Place is "birou" or "acasa")
+                    _dayMode = new DayMode(answer.Place!, answer.Place == "acasa" ? "fara" : (answer.Notify ?? "telefon"));
                 Task.Run(() => { try { _rehab.Flush(); } catch (Exception ex) { _log.LogDebug(ex, "Rehab flush failed"); } });
                 _rehabStatus = $"Check-in saved {DateTime.Now:HH:mm}";
                 OnPropertyChanged(nameof(RehabStatus));
@@ -332,11 +337,13 @@ public sealed class BreakController : ObservableObject
         {
             IReadOnlyList<RehabExercise>? items = null;
             int waiting = 0;
-            try { items = _rehab.Fetch(); waiting = _rehab.Flush(); }
+            DayMode? mode = null;
+            try { items = _rehab.Fetch(); waiting = _rehab.Flush(); mode = _rehab.FetchDayMode(DateTime.Now); }
             catch (Exception ex) { _log.LogWarning(ex, "Rehab sync failed"); }
             Application.Current?.Dispatcher.BeginInvoke(() =>
             {
                 _rehabBusy = false;
+                if (mode is not null) _dayMode = mode;
                 if (items is null) _rehabStatus = "Offline or refused; will try again.";
                 else if (items.Count == 0) _rehabStatus = "The sheet has no active exercises.";
                 else
@@ -409,12 +416,17 @@ public sealed class BreakController : ObservableObject
             }
             else if (!s.DetectCalls) _callApps = [];
 
+            if (_dayModeDate.Date != now.Date) { _dayMode = null; _dayModeDate = now.Date; } // the choice is per day
             CheckinTick(now);
             if (s.Enabled && s.Rehab.Enabled && !_rehabBusy && now - _lastRehabSync >= TimeSpan.FromMinutes(Math.Clamp(s.Rehab.SyncMinutes, 5, 1440)))
                 SyncRehab();
 
-            var events = Scheduler.Tick(new BreakInputs(now, s.Enabled ? _probes.RealIdle() : TimeSpan.Zero, InCall, s.Enabled && _probes.IsLocked));
-            foreach (var e in events) Handle(e);
+            // At home, or when the phone owns the breaks today (chosen in the morning check-in), this computer stays quiet.
+            if (!(s.Enabled && s.Rehab.Enabled && _dayMode is { LaptopBreaks: false }))
+            {
+                var events = Scheduler.Tick(new BreakInputs(now, s.Enabled ? _probes.RealIdle() : TimeSpan.Zero, InCall, s.Enabled && _probes.IsLocked));
+                foreach (var e in events) Handle(e);
+            }
             if (_test && Scheduler.Current is null) { _test = false; _testRule = null; Scheduler.TestDuration = null; }
             Refresh(now);
             Changed();

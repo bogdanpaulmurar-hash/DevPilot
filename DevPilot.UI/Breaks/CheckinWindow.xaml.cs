@@ -21,6 +21,8 @@ public partial class CheckinWindow : Window
     private string _feeling = string.Empty;
     private bool? _meds;
     private bool _answered;
+    private string _place = "birou";
+    private string _notify = "devpilot";
 
     public CheckinWindow(string language, bool evening, Action<CheckinAnswer> onSend, Action<int> onLater)
     {
@@ -67,6 +69,37 @@ public partial class CheckinWindow : Window
             MedsPanel.Children.Add(b);
         }
 
+        if (!evening)
+        {
+            PlaceLabel.Text = T("ciPlace"); NotifyLabel.Text = T("ciNotify");
+            PlaceLabel.Visibility = PlacePanel.Visibility = Visibility.Visible;
+            NotifyLabel.Visibility = NotifyPanel.Visibility = Visibility.Visible;
+            var placeButtons = new List<ToggleButton>();
+            var notifyButtons = new List<ToggleButton>();
+            foreach (var (key, value) in new[] { ("ciOffice", "birou"), ("ciHome", "acasa") })
+            {
+                var b = Chip(T(key), 0);
+                var v = value;
+                b.IsChecked = v == _place;
+                b.Click += (_, _) =>
+                {
+                    _place = v; Only(placeButtons, b);
+                    NotifyLabel.Visibility = NotifyPanel.Visibility = v == "birou" ? Visibility.Visible : Visibility.Collapsed;
+                };
+                placeButtons.Add(b);
+                PlacePanel.Children.Add(b);
+            }
+            foreach (var (key, value) in new[] { ("ciLaptop", "devpilot"), ("ciPhone", "telefon") })
+            {
+                var b = Chip(T(key), 0);
+                var v = value;
+                b.IsChecked = v == _notify;
+                b.Click += (_, _) => { _notify = v; Only(notifyButtons, b); };
+                notifyButtons.Add(b);
+                NotifyPanel.Children.Add(b);
+            }
+        }
+
         SendButton.Click += (_, _) => Send();
         foreach (var minutes in RehabCheckins.SnoozeMinutes)
         {
@@ -103,7 +136,7 @@ public partial class CheckinWindow : Window
             return;
         }
         _answered = true;
-        var answer = new CheckinAnswer(_pain.Value, _feeling, _meds, _evening ? StepsBox.Text : string.Empty, NoteBox.Text);
+        var answer = new CheckinAnswer(_pain.Value, _feeling, _meds, _evening ? StepsBox.Text : string.Empty, NoteBox.Text, _evening ? null : _place, _evening ? null : _notify);
         Close();
         _onSend(answer);
     }
