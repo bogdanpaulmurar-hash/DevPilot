@@ -107,6 +107,41 @@ public class RehabCheckinTests
         finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
     }
 
+    [Fact]
+    public void DayMode_takes_the_newest_choice_of_today()
+    {
+        var json = "{\"ok\":true,\"rows\":[" +
+            "[\"a\",\"2026-12-15\",\"09:01\",\"telefon\",\"locatie\",\"\",\"birou\",\"pauze: telefon\",\"\"]," +
+            "[\"b\",\"2026-12-14\",\"09:01\",\"laptop\",\"locatie\",\"\",\"acasa\",\"pauze: fara\",\"\"]," +
+            "[\"c\",\"2026-12-15\",\"09:20\",\"laptop\",\"locatie\",\"\",\"birou\",\"pauze: devpilot\",\"\"]]}";
+        var m = DayMode.Parse(json, new DateTime(2026, 12, 15));
+        Assert.Equal(new DayMode("birou", "devpilot"), m);
+        Assert.True(m!.LaptopBreaks);
+        Assert.False(new DayMode("birou", "telefon").LaptopBreaks);
+        Assert.False(new DayMode("acasa", "fara").LaptopBreaks);
+        Assert.Null(DayMode.Parse(json, new DateTime(2026, 12, 16)));
+        Assert.Null(DayMode.Parse("nope", new DateTime(2026, 12, 15)));
+    }
+
+    [Fact]
+    public void Morning_checkin_also_writes_the_work_place()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "dp-daymode-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var gw = new SentGateway();
+            var svc = new RehabService(gw, Path.Combine(dir, "out.jsonl"));
+            var s = new BreakSettings();
+            svc.QueueCheckin(s, "2026-12-15|checkin_dimineata", false, new CheckinAnswer(1, "Bine", true, "", "", "birou", "devpilot"), new DateTime(2026, 12, 15, 9, 0, 0));
+            svc.Flush();
+            Assert.Equal(2, gw.Sent.Count);
+            Assert.Contains("\"tip\":\"locatie\"", gw.Sent[1]);
+            Assert.Contains("\"valoare\":\"birou\"", gw.Sent[1]);
+            Assert.Contains("pauze: devpilot", gw.Sent[1]);
+        }
+        finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
+    }
+
     private sealed class SentGateway : IRehabGateway
     {
         public bool Configured => true;

@@ -22,6 +22,10 @@
             <WrapPanel x:Name="MedsPanel"/>
             <TextBlock x:Name="StepsLabel" Style="{StaticResource Hint}" Margin="0,10,0,4" Visibility="Collapsed"/>
             <TextBox x:Name="StepsBox" Width="120" HorizontalAlignment="Left" Visibility="Collapsed"/>
+            <TextBlock x:Name="PlaceLabel" Style="{StaticResource Hint}" Margin="0,10,0,4" Visibility="Collapsed"/>
+            <WrapPanel x:Name="PlacePanel" Visibility="Collapsed"/>
+            <TextBlock x:Name="NotifyLabel" Style="{StaticResource Hint}" Margin="0,10,0,4" Visibility="Collapsed"/>
+            <WrapPanel x:Name="NotifyPanel" Visibility="Collapsed"/>
             <TextBlock x:Name="NoteLabel" Style="{StaticResource Hint}" Margin="0,10,0,4"/>
             <TextBox x:Name="NoteBox" TextWrapping="Wrap" MaxLines="3"/>
             <TextBlock x:Name="ErrorText" Foreground="#C0392B" Margin="0,8,0,0" Visibility="Collapsed" TextWrapping="Wrap"/>

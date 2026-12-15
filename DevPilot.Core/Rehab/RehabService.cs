@@ -108,7 +108,16 @@ public sealed class RehabService
     public void QueueCheckin(BreakSettings s, string slot, bool evening, CheckinAnswer a, DateTime at)
     {
         _outbox.Add(RehabSheet.EntryJson(evening ? RehabCheckins.Evening : RehabCheckins.Morning, a.Pain.ToString(), RehabSheet.CheckinComment(a, evening), s.Rehab.DeviceName, at, slot));
+        if (!evening && a.Place is "birou" or "acasa")
+            _outbox.Add(RehabSheet.DayModeEntry(new DayMode(a.Place!, a.Place == "acasa" ? "fara" : (a.Notify ?? "telefon")), s.Rehab.DeviceName, at));
         MarkAnswered(slot);
+    }
+
+    /// <summary>Today's choice of work place and break source from the journal (blocking; null when offline or not chosen yet).</summary>
+    public DayMode? FetchDayMode(DateTime today)
+    {
+        var json = _gateway.Get("limit=80");
+        return json is null ? null : DayMode.Parse(json, today);
     }
 
     public bool Configured => _gateway.Configured;
