@@ -111,6 +111,10 @@ public static class RehabSheet
             ["comentariu"] = comment,
         });
 
+    /// <summary>The journal row for the morning choice of work place and break source.</summary>
+    public static string DayModeEntry(DayMode m, string device, DateTime at) =>
+        EntryJson("locatie", m.Place, "pauze: " + m.Notify, device, at);
+
     /// <summary>Slots (date|type) already answered on any device, from <c>what=slots</c>.</summary>
     public static IReadOnlyList<string> ParseAnswered(string json)
     {
@@ -141,7 +145,41 @@ public static class RehabSheet
 }
 
 /// <summary>What was answered in a check-in. Feeling is written as "Bine", "Așa și așa" or "Rău" whatever the screen language.</summary>
-public sealed record CheckinAnswer(int Pain, string Feeling, bool? MedsTaken, string Steps, string Note);
+public sealed record CheckinAnswer(int Pain, string Feeling, bool? MedsTaken, string Steps, string Note, string? Place = null, string? Notify = null);
+
+/// <summary>
+/// Where today is worked ("birou" or "acasa") and where the break reminders go ("telefon", "devpilot" or "fara"), as chosen in the
+/// morning check-in on any device. Without a choice nothing changes: this computer behaves as before.
+/// </summary>
+public sealed record DayMode(string Place, string Notify)
+{
+    public bool LaptopBreaks => Place == "birou" && Notify == "devpilot";
+
+    /// <summary>The newest choice written today in the journal rows (<c>tip = locatie</c>), or null.</summary>
+    public static DayMode? Parse(string json, DateTime today)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            if (!doc.RootElement.TryGetProperty("rows", out var rows) || rows.ValueKind != JsonValueKind.Array) return null;
+            DayMode? found = null;
+            var day = today.ToString("yyyy-MM-dd");
+            foreach (var row in rows.EnumerateArray())
+            {
+                if (row.ValueKind != JsonValueKind.Array || row.GetArrayLength() < 8) continue;
+                string Cell(int i) => row[i].ValueKind == JsonValueKind.String ? row[i].GetString() ?? string.Empty : row[i].ToString();
+                if (Cell(4) != "locatie" || !Cell(1).StartsWith(day, StringComparison.Ordinal)) continue;
+                var place = Cell(6).Trim();
+                var comment = Cell(7);
+                var at = comment.IndexOf(':');
+                var notify = (at >= 0 ? comment[(at + 1)..] : comment).Trim();
+                if (place is "birou" or "acasa") found = new DayMode(place, notify.Length == 0 ? "telefon" : notify);
+            }
+            return found;
+        }
+        catch (JsonException) { return null; }
+    }
+}
 
 /// <summary>When a check-in is due and how often it comes back.</summary>
 public static class RehabCheckins
