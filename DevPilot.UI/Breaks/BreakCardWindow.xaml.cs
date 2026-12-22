@@ -37,6 +37,8 @@ public partial class BreakCardWindow : Window
     }
 
     /// <summary>Identifies what the card shows, so the controller only rebuilds the buttons when it changes.</summary>
+    public DevPilot.Models.NoticeCorner Corner { get; set; } = DevPilot.Models.NoticeCorner.TopLeft;
+
     public string Key { get; private set; } = string.Empty;
 
     public void SetContent(string key, string glyph, string title, string detail, string? steps, string? hint,
@@ -82,8 +84,7 @@ public partial class BreakCardWindow : Window
 
     private void Place()
     {
-        var area = SystemParameters.WorkArea;
-        Left = area.Right - ActualWidth - 12;
-        Top = area.Bottom - ActualHeight - 12;
+        var a = SystemParameters.WorkArea;
+        (Left, Top) = DevPilot.Core.Breaks.NoticePlacement.Place(Corner, a.Left, a.Top, a.Right, a.Bottom, ActualWidth, ActualHeight, 12);
     }
 }

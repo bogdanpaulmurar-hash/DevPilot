@@ -300,6 +300,7 @@ public sealed class BreakController : ObservableObject
                 if (snooze > 0) { _lastCheckinShown = DateTime.Now; _checkinWaitMinutes = snooze; }
             });
         _checkinWin = win;
+        win.Corner = Settings.NoticeCorner;
         win.Show();
     }
 
@@ -564,7 +565,7 @@ public sealed class BreakController : ObservableObject
 
     private BreakCardWindow NewCard()
     {
-        var card = new BreakCardWindow();
+        var card = new BreakCardWindow { Corner = Settings.NoticeCorner };
         card.Closed += (_, _) => { if (_card == card) _card = null; };
         return card;
     }

@@ -215,6 +215,7 @@ public sealed class BreaksViewModel : ObservableObject, IPage
     public IReadOnlyList<BreakLanguageVM> Languages { get; } = BreakText.Languages.Select(l => new BreakLanguageVM(l.Code, l.Name)).ToList();
 
     public IReadOnlyList<BreakKind> Kinds { get; } = Enum.GetValues<BreakKind>();
+    public IReadOnlyList<NoticeCorner> Corners { get; } = Enum.GetValues<NoticeCorner>();
     public IReadOnlyList<BreakDisplay> Displays { get; } = Enum.GetValues<BreakDisplay>();
     public string Disclaimer => BreakText.Get(Settings.Language, "disclaimer");
 
