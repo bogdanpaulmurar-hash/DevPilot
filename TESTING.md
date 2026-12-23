@@ -2,6 +2,14 @@
 
 Manual test steps per version (what you do → what should happen). Automated tests run in GitHub Actions.
 
+## 2.43.0 — detailed check-in, check-in buttons
+
+1. Rehab page → *Morning check-in now*: the card opens in the corner with pain, feeling, medicines (a tick list with the names due this morning, if the sheet has a plan; else yes/no), *Where does it hurt* (collapsed list of 20 zones), *Numbness* 1-10 with *Left/Right*, note. *Send*.
+2. The sheet journal gets the check-in row plus one `medicament` row per tick, a `durere` row with the zones, an `amorteala` row and (evening) a `pasi` row; the phone shows them like its own.
+3. Press the button again → "already answered today"; the evening button works the same, and at 21:00 the evening card is not asked again.
+4. Tick a medicine on the phone first → it is no longer offered on the laptop.
+5. A normal due check-in (09:00 / 21:00) shows the same card; *Later* buttons still work.
+
 ## 2.42.0 — rotating rehab exercises
 
 1. Rehab page → *Sync now*. Breaks → Presets → *Rehab (from the sheet)* → *Use this preset*. The *Rehab break* reminder lists 3 exercises (the package ones first).

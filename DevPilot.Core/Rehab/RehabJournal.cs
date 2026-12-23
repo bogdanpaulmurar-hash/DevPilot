@@ -55,6 +55,26 @@ public static class RehabJournal
             .ToList();
     }
 
+    /// <summary>The medicines (journal names) already ticked on <paramref name="day"/>, on any device.</summary>
+    public static ISet<string> MedsTaken(string json, DateOnly day)
+    {
+        var set = new HashSet<string>(StringComparer.Ordinal);
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            if (!doc.RootElement.TryGetProperty("rows", out var rows) || rows.ValueKind != JsonValueKind.Array) return set;
+            var text = day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            foreach (var row in rows.EnumerateArray())
+            {
+                if (row.ValueKind != JsonValueKind.Array || row.GetArrayLength() < 8) continue;
+                string Cell(int i) => row[i].ValueKind == JsonValueKind.String ? row[i].GetString() ?? string.Empty : row[i].ToString();
+                if (Cell(4) == "medicament" && Cell(1).StartsWith(text, StringComparison.Ordinal) && Cell(6).Trim() is { Length: > 0 } v) set.Add(v);
+            }
+        }
+        catch (JsonException) { }
+        return set;
+    }
+
     /// <summary>"Wed 23 Dec: pain 4 (highest 6) · 5 exercises · 1 skipped · 3 medicines · 4200 steps".</summary>
     public static string Describe(RehabDay d)
     {

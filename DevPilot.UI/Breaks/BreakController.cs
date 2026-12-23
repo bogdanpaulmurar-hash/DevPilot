@@ -282,7 +282,9 @@ public sealed class BreakController : ObservableObject
     private void CheckinTick(DateTime now)
     {
         var r = Settings.Rehab;
-        if (!r.Enabled || !r.CheckinsEnabled) { CloseCheckin(); return; }
+        if (!r.Enabled) { _manualSlot = null; CloseCheckin(); return; }
+        if (_manualSlot is not null && _checkinSlot == _manualSlot && (_checkinWin is not null || _checkinOpening)) return; // opened by hand
+        if (!r.CheckinsEnabled) { CloseCheckin(); return; }
         var due = RehabCheckins.Due(now, r, _rehab.IsAnswered);
         if (due is null) { CloseCheckin(); return; }
         if (_rehab.Configured && !_pollBusy && now - _lastAnswerPoll >= TimeSpan.FromMinutes(2)) PollAnswers();
@@ -298,16 +300,53 @@ public sealed class BreakController : ObservableObject
         ShowCheckin(due.Value.Slot, due.Value.Evening, now);
     }
 
+    private bool _checkinOpening;
+    private string? _manualSlot;
+
+    /// <summary>Opens the morning or evening check-in now, before its time; the slot is then answered for the day like any other.</summary>
+    public string OpenCheckin(bool evening)
+    {
+        if (!Settings.Rehab.Enabled) return "Switch on the shared rehab sheet first.";
+        var now = DateTime.Now;
+        var slot = RehabCheckins.Slot(now, evening);
+        if (_rehab.IsAnswered(slot)) return evening ? "The evening check-in is already answered today." : "The morning check-in is already answered today.";
+        if (_checkinOpening) return "Opening…";
+        CloseCheckin();
+        _manualSlot = slot;
+        ShowCheckin(slot, evening, now);
+        return evening ? "Evening check-in opened in the corner." : "Morning check-in opened in the corner.";
+    }
+
     private void ShowCheckin(string slot, bool evening, DateTime now)
     {
+        if (_checkinOpening) return;
         _checkinSlot = slot;
         _lastCheckinSlot = slot;
         _lastCheckinShown = now;
         _checkinWaitMinutes = 0;
+        _checkinOpening = true;
+        // the plan of medicines comes from the sheet (blocking read): do it off the UI thread, then open the card
+        Task.Run(() =>
+        {
+            IReadOnlyList<string>? meds = null;
+            try { meds = _rehab.Configured ? _rehab.FetchMedsForCheckin(evening, DateTime.Now) : null; }
+            catch (Exception ex) { _log.LogDebug(ex, "Rehab medicines read failed"); }
+            Application.Current?.Dispatcher.BeginInvoke(() =>
+            {
+                _checkinOpening = false;
+                if (_checkinSlot != slot || _checkinWin is not null) return;
+                OpenCheckinWindow(slot, evening, meds);
+            });
+        });
+    }
+
+    private void OpenCheckinWindow(string slot, bool evening, IReadOnlyList<string>? medicines)
+    {
         CheckinWindow? win = null;
         win = new CheckinWindow(Lang, evening,
             answer =>
             {
+                _manualSlot = null;
                 _rehab.QueueCheckin(Settings, slot, evening, answer, DateTime.Now);
                 if (!evening && answer.Place is "birou" or "acasa")
                     _dayMode = new DayMode(answer.Place!, answer.Place == "acasa" ? "fara" : (answer.Notify ?? "telefon"));
@@ -317,10 +356,12 @@ public sealed class BreakController : ObservableObject
             },
             snooze =>
             {
+                _manualSlot = null;
                 if (ReferenceEquals(_checkinWin, win)) _checkinWin = null;
                 // a chosen snooze (5/15/30/60 min) replaces the repeat time; closing without a choice keeps the repeat time
                 if (snooze > 0) { _lastCheckinShown = DateTime.Now; _checkinWaitMinutes = snooze; }
-            });
+            },
+            medicines);
         _checkinWin = win;
         win.Corner = Settings.NoticeCorner;
         win.Show();
