@@ -2,6 +2,10 @@
 
 Manual test steps per version (what you do → what should happen). Automated tests run in GitHub Actions.
 
+## 2.40.2 — Rehab card on top
+
+1. Breaks page: the card *Rehab profile (shared sheet)* is right under the status block, before *Language of the break screens*; everything else is unchanged.
+
 ## 2.40.1 — local copy on another branch
 
 1. Put the local copy on another branch (`git switch -c test-x` there), open Repositories → the row shows `local <version> on test-x`; hover → tooltip warns and names `git switch main`.
@@ -10,7 +14,7 @@ Manual test steps per version (what you do → what should happen). Automated te
 
 ## 2.40.0 — Rehab profile, check-ins, notice corner
 
-1. Update, open *Breaks*: the card *Rehab profile (shared sheet)* is there (below the presets/history). Version shown is 2.40.0.
+1. Update, open *Breaks*: the card *Rehab profile (shared sheet)* is there (from 2.40.2 near the top). Version shown is 2.40.0.
 2. Tick *Use the shared rehab sheet*, enter the web-app address and secret (*Save secret*), *Sync now* → status says how many exercises were read; they appear in the exercise list as `rehab-…`.
 3. *Presets* → *Rehab (from the sheet)* → *Use this preset*; *Test reminder* on the break shows the sheet exercises.
 4. Check-ins: at 09:00 / 21:00 (or set a near time) a small card asks pain / feeling / medicines; *Send* and the snooze buttons work; the answer shows in the sheet journal.
