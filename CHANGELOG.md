@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.45.0
+- **Rehab page: *Today* card.** Today's medicine doses and the physio package, read from the shared journal (so a tick made on the phone shows here too). *Done* / *Partly* / *Skip* for an exercise and *Done* for a medicine write the same journal rows as the phone app (`exercitiu` "bifat manual" / "facut partial", `skip`, `medicament` "luat") at once, or from the outbox when offline. A medicine taken twice a day has two lines (the evening one is stored as `name (seara)`, like the phone). Tests: `RehabTodayTests`. The card was not run on Windows; the exact shape of `what=meds` is taken from the phone app's source.
+
 ## 2.44.0
 - **Rehab exercises in the Breaks page.** New card *Rehab exercises in the breaks* (Breaks page): the intervals of the *change position* and *exercise break* reminders, how many exercises per break, and a switch for each desk/chair exercise of the sheet (physio package first). *Use the rehab programme now* applies them as the reminders; the old ones stay as presets. Switched-off exercises are skipped by the rotation. Calls, meetings and merging of close reminders work as for any reminder. The check-ins, pain and journal stay on the Rehab page. The list of exercises is on the Rehab page (card *Exercises in the breaks*), the intervals and the apply button on Breaks. **I'm in a meeting (1 h)** (Breaks page and tray menu) makes reminders wait when a call or meeting is not detected; *Meeting over* ends it. Tests: `RehabProgramTests`.
 

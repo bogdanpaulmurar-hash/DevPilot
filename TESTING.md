@@ -325,3 +325,8 @@ Needs ZonePilot 0.2.0 or newer (install it with `scripts\install.cmd` from its r
 1. Rehab > *Sync now*, then Breaks: the card *Rehab exercises in the breaks* lists the desk/chair exercises with switches.
 2. Set the two intervals, switch one exercise off, press *Use the rehab programme now*: the reminders list shows *Change position* and *Rehab break* with those intervals, and the switched-off exercise is not in the break.
 3. Finish a rehab break: the next one shows other exercises. During a call it waits.
+
+## 2.45.0
+1. Rehab > card *Today*: it lists today's medicine doses and the physio package; ones already ticked on the phone show as taken/done.
+2. Press *Done* on a medicine and *Partly* on an exercise: the line shows the state; after *Refresh* it is still there, and the rows appear in the Sheet like the phone's.
+3. Offline: the tick still shows and is sent later.
