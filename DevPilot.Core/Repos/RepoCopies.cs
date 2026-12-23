@@ -153,3 +153,11 @@ public static class RepoCopies
         _ => r.StatusText.ToLowerInvariant() + (r.Message.Length > 0 ? " (" + r.Message + ")" : string.Empty),
     };
 }
+
+/// <summary>Spots a local copy that sits on another branch than the cloud copy (then a pull there says "up to date" while the version is old).</summary>
+public static class RepoBranchCheck
+{
+    /// <summary>The local copy's branch when it differs from the cloud copy's; null when equal or either is unknown.</summary>
+    public static string? Differing(string cloudBranch, string localBranch) =>
+        cloudBranch.Length > 0 && localBranch.Length > 0 && !string.Equals(cloudBranch, localBranch, StringComparison.Ordinal) ? localBranch : null;
+}

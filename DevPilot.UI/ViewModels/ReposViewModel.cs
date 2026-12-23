@@ -181,8 +181,11 @@ public sealed class RepoRowVM : ObservableObject
     public string InstallPath => RepoCopies.InstallPath(Path, ConfigOrNull);
 
     private RepoVersionInfo _localVersion;
-    public string LocalVersion => HasLocal ? "local " + (_localVersion.Display.Length > 0 ? _localVersion.Display : NeedsClone ? "not cloned" : "?") : string.Empty;
-    public string LocalVersionTip => HasLocal ? $"Local copy: {LocalCopyPath}" + (_localVersion.Tip.Length > 0 ? "\n" + _localVersion.Tip : string.Empty) : string.Empty;
+    /// <summary>The local copy's branch when it is not the cloud copy's branch (a pull there then misses the newest version).</summary>
+    private string? OtherLocalBranch => HasLocal && !NeedsClone ? RepoBranchCheck.Differing(Branch, RepoScanner.ReadBranch(LocalCopyPath!)) : null;
+    public string LocalVersion => HasLocal ? "local " + (_localVersion.Display.Length > 0 ? _localVersion.Display : NeedsClone ? "not cloned" : "?") + (OtherLocalBranch is { } ob ? $" on {ob}" : string.Empty) : string.Empty;
+    public string LocalVersionTip => HasLocal ? $"Local copy: {LocalCopyPath}" + (_localVersion.Tip.Length > 0 ? "\n" + _localVersion.Tip : string.Empty)
+        + (OtherLocalBranch is { } b ? $"\nWarning: the local copy is on branch {b}, the cloud copy on {Branch}. Pull and Update follow {b}, so the newest version may not arrive. In that folder run: git switch {Branch}" : string.Empty) : string.Empty;
     public bool NeedsClone => LocalCopyPath is { } l && RepoCopies.NeedsClone(l);
 
     /// <summary>"Pull and Update run on both copies…" under the path fields.</summary>
