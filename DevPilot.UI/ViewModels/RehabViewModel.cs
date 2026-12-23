@@ -75,6 +75,16 @@ public sealed class RehabViewModel : ObservableObject
 
     /// <summary>The desk exercises of the sheet that rehab breaks rotate through; each can be switched off.</summary>
     public ObservableCollection<BreakExercise> DeskExercises { get; } = [];
+    private string _duplicateText = string.Empty;
+    public string DuplicateText { get => _duplicateText; private set => Set(ref _duplicateText, value); }
+    public bool HasDuplicates => _duplicateText.Length > 0;
+    private ICommand? _hideDuplicates;
+    public ICommand HideDuplicatesCommand => _hideDuplicates ??= new RelayCommand(() =>
+    {
+        foreach (var d in RehabSheet.GeneralDuplicates(Settings)) d.Enabled = false;
+        _config.Touch(ConfigArea.Breaks);
+        BuildExercises();
+    });
     private string _exerciseSummary = string.Empty;
     public string ExerciseSummary { get => _exerciseSummary; private set => Set(ref _exerciseSummary, value); }
 
@@ -87,6 +97,10 @@ public sealed class RehabViewModel : ObservableObject
             foreach (var e in wanted) DeskExercises.Add(e);
         }
         int others = Settings.Exercises.Count(e => e.Id.StartsWith(RehabSheet.IdPrefix, StringComparison.Ordinal)) - wanted.Count;
+        var dupes = RehabSheet.GeneralDuplicates(Settings);
+        DuplicateText = dupes.Count == 0 ? string.Empty
+            : $"{dupes.Count} general exercise(s) show the same animation as one from the sheet: {string.Join(", ", dupes.Select(d => d.Name))}.";
+        OnPropertyChanged(nameof(HasDuplicates));
         ExerciseSummary = wanted.Count == 0
             ? "No exercises yet: switch on the sheet above and press Sync now."
             : $"{wanted.Count} for the desk or chair" + (others > 0 ? $" · {others} more from the sheet are for home (not used in breaks)" : string.Empty);

@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.46.0
+- **Rehab page: duplicate hint.** In the card *Exercises in the breaks*, general (shipped) exercises that show the same animation as an exercise of the sheet are listed, with a button *Switch off the general duplicates* (only switches them off in the Breaks library, nothing is deleted). Nothing changes by itself. Test: `RehabDuplicateTests`.
+
 ## 2.45.0
 - **Rehab page: *Today* card.** Today's medicine doses and the physio package, read from the shared journal (so a tick made on the phone shows here too). *Done* / *Partly* / *Skip* for an exercise and *Done* for a medicine write the same journal rows as the phone app (`exercitiu` "bifat manual" / "facut partial", `skip`, `medicament` "luat") at once, or from the outbox when offline. A medicine taken twice a day has two lines (the evening one is stored as `name (seara)`, like the phone). Tests: `RehabTodayTests`. The card was not run on Windows; the exact shape of `what=meds` is taken from the phone app's source.
 

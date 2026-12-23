@@ -40,3 +40,17 @@ public class RehabProgramTests
         Assert.Equal(["rehab-d", "rehab-a"], rule.ExerciseIds);
     }
 }
+
+public class RehabDuplicateTests
+{
+    [Fact]
+    public void General_exercise_with_the_same_animation_as_a_sheet_one_is_reported()
+    {
+        var s = new BreakSettings();
+        s.Exercises.Add(new BreakExercise { Id = "rehab-x", Name = "X", Animation = "anim1" });
+        s.Exercises.Add(new BreakExercise { Id = "gen-1", Name = "G1", Animation = "anim1" });
+        s.Exercises.Add(new BreakExercise { Id = "gen-2", Name = "G2", Animation = "other" });
+        s.Exercises.Add(new BreakExercise { Id = "gen-3", Name = "G3", Animation = "anim1", Enabled = false });
+        Assert.Equal(["gen-1"], DevPilot.Core.Rehab.RehabSheet.GeneralDuplicates(s).Select(e => e.Id));
+    }
+}

@@ -111,6 +111,17 @@ public static class RehabSheet
         return preset;
     }
 
+    /// <summary>
+    /// The general (shipped) exercises that show the same animation as an exercise of the sheet and are still switched on:
+    /// most likely the same movement twice in the library. Only a hint; nothing is changed by itself.
+    /// </summary>
+    public static IReadOnlyList<BreakExercise> GeneralDuplicates(BreakSettings s)
+    {
+        var sheet = s.Exercises.Where(e => e.Id.StartsWith(IdPrefix, StringComparison.Ordinal) && e.Animation.Length > 0)
+            .Select(e => e.Animation).ToHashSet(StringComparer.Ordinal);
+        return s.Exercises.Where(e => !e.Id.StartsWith(IdPrefix, StringComparison.Ordinal) && e.Enabled && e.Animation.Length > 0 && sheet.Contains(e.Animation)).ToList();
+    }
+
     private static bool IsDesk(RehabExercise i) =>
         i.Context.Contains("birou", StringComparison.OrdinalIgnoreCase) || i.Context.Contains("scaun", StringComparison.OrdinalIgnoreCase);
 
