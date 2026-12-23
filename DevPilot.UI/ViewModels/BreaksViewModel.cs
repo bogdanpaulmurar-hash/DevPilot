@@ -218,6 +218,8 @@ public sealed class BreaksViewModel : ObservableObject, IPage
     public ICommand DeletePresetCommand { get; }
     public ICommand TakeBreakCommand { get; }
     public ICommand PauseHourCommand { get; }
+    public ICommand MeetingHourCommand { get; }
+    public ICommand MeetingEndCommand { get; }
     public ICommand PauseTodayCommand { get; }
     public ICommand ResumeCommand { get; }
     public ICommand IdentifyCommand { get; }
@@ -281,6 +283,8 @@ public sealed class BreaksViewModel : ObservableObject, IPage
         PauseHourCommand = new RelayCommand(() => Controller.PauseFor(TimeSpan.FromHours(1)));
         PauseTodayCommand = new RelayCommand(() => Controller.PauseFor(null));
         ResumeCommand = new RelayCommand(Controller.Resume);
+        MeetingHourCommand = new RelayCommand(() => Controller.StartMeeting(TimeSpan.FromHours(1)));
+        MeetingEndCommand = new RelayCommand(Controller.EndMeeting);
         IdentifyCommand = new RelayCommand(Controller.IdentifyMonitors);
         RefreshScreensCommand = new RelayCommand(BuildScreens);
         RestoreSuggestionsCommand = new RelayCommand(() =>
@@ -300,9 +304,7 @@ public sealed class BreaksViewModel : ObservableObject, IPage
                 ? "No exercises yet: press Sync now first."
                 : $"Rehab reminders are on: change position every {preset.Rules[0].EveryMinutes} min, exercise break every {preset.Rules[1].EveryMinutes} min ({preset.Rules[1].ExerciseIds.Count} exercises each, rotating).";
         });
-        BuildRehabExercises();
         Controller.HistoryChanged += (_, _) => BuildHistory();
-        _config.Changed += (_, _) => Application.Current?.Dispatcher.BeginInvoke(BuildRehabExercises);
         _config.Changed += (_, a) => { if (a == ConfigArea.All) Application.Current.Dispatcher.BeginInvoke(OnShown); };
         OnShown();
     }
@@ -312,25 +314,6 @@ public sealed class BreaksViewModel : ObservableObject, IPage
     public ICommand ApplyProgramCommand { get; }
     private string _programStatus = string.Empty;
     public string ProgramStatus { get => _programStatus; private set => Set(ref _programStatus, value); }
-
-    /// <summary>The desk exercises of the sheet that rehab breaks rotate through; each can be switched off.</summary>
-    public ObservableCollection<BreakExercise> DeskExercises { get; } = [];
-    private string _exerciseSummary = string.Empty;
-    public string ExerciseSummary { get => _exerciseSummary; private set => Set(ref _exerciseSummary, value); }
-
-    private void BuildRehabExercises()
-    {
-        var wanted = Settings.Rehab.DeskPool.Select(id => Settings.Exercises.FirstOrDefault(e => e.Id == id)).OfType<BreakExercise>().ToList();
-        if (!wanted.SequenceEqual(DeskExercises))
-        {
-            DeskExercises.Clear();
-            foreach (var e in wanted) DeskExercises.Add(e);
-        }
-        int others = Settings.Exercises.Count(e => e.Id.StartsWith(RehabSheet.IdPrefix, StringComparison.Ordinal)) - wanted.Count;
-        ExerciseSummary = wanted.Count == 0
-            ? "No exercises yet: switch on the sheet above and press Sync now."
-            : $"{wanted.Count} for the desk or chair" + (others > 0 ? $" · {others} more from the sheet are for home (not used in breaks)" : string.Empty);
-    }
 
 
     public BreakPresetVM? SelectedPreset

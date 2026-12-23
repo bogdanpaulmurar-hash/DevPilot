@@ -57,6 +57,23 @@
                 </StackPanel>
             </Border>
 
+            <!-- Exercises used in the breaks -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Exercises in the breaks" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="The desk and chair exercises of the sheet that the rehab break rotates through (physio package first). Switch off the ones you do not want; then press &#8220;Use the rehab programme now&#8221; on the Breaks page." Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                    <TextBlock Text="" Height="0"/>
+                    <TextBlock Text="{Binding ExerciseSummary}" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                    <ItemsControl ItemsSource="{Binding DeskExercises}" Margin="0,4,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Style="{StaticResource Switch}" Content="{Binding Name}" IsChecked="{Binding Enabled}" Margin="0,2,0,2"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
             <!-- Pain note and warning signs -->
             <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                 <StackPanel>
