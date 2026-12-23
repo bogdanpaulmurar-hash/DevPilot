@@ -232,6 +232,10 @@ public sealed class BreakController : ObservableObject
         if (Settings.Rehab.Enabled && Settings.Rules.FirstOrDefault(r => r.Name == entry.Rule) is { } rule
             && _rehab.LogOutcome(Settings, rule, entry.Outcome, entry.At) > 0)
             Task.Run(() => { try { _rehab.Flush(); } catch (Exception ex) { _log.LogDebug(ex, "Rehab flush failed"); } });
+        // the next break of that reminder shows the next exercises of the pool
+        if (Settings.Rehab.Enabled && entry.Outcome is (BreakOutcome.Completed or BreakOutcome.Skipped)
+            && Settings.Rules.FirstOrDefault(r => r.Name == entry.Rule) is { } finished && RehabRotation.Rotate(finished, Settings.Rehab))
+            _config.Touch(ConfigArea.Breaks);
     }
 
     /// <summary>Status line of the rehab card.</summary>

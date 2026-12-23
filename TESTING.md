@@ -2,6 +2,12 @@
 
 Manual test steps per version (what you do → what should happen). Automated tests run in GitHub Actions.
 
+## 2.42.0 — rotating rehab exercises
+
+1. Rehab page → *Sync now*. Breaks → Presets → *Rehab (from the sheet)* → *Use this preset*. The *Rehab break* reminder lists 3 exercises (the package ones first).
+2. *Test reminder* on it or wait for a break; finish or skip it → the reminder now lists the next 3 (it wraps round after the last). Exercises you added in the phone app (context *birou* or *scaun*) appear in the rotation.
+3. The journal shows one `exercitiu` / `skip` row per exercise that break really showed.
+
 ## 2.41.0 — Rehab page
 
 1. The menu has *Rehab* right after *Breaks*. The Breaks page no longer has the Rehab profile and back-feel cards.
