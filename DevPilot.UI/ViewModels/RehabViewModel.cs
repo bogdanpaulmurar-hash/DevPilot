@@ -24,6 +24,8 @@ public sealed class RehabViewModel : ObservableObject
         Controller = controller;
         SyncRehabCommand = new RelayCommand(() => { Controller.SyncRehab(); RefreshJournal(); });
         RefreshCommand = new RelayCommand(RefreshJournal);
+        OpenMorningCommand = new RelayCommand(() => CheckinStatus = Controller.OpenCheckin(false));
+        OpenEveningCommand = new RelayCommand(() => CheckinStatus = Controller.OpenCheckin(true));
         SetPainCommand = new RelayCommand((object? p) =>
         {
             var score = p is int i ? i : int.TryParse(p?.ToString(), out var n) ? n : 0;
@@ -50,6 +52,10 @@ public sealed class RehabViewModel : ObservableObject
     public ICommand SyncRehabCommand { get; }
     public ICommand RefreshCommand { get; }
     public ICommand SetPainCommand { get; }
+    public ICommand OpenMorningCommand { get; }
+    public ICommand OpenEveningCommand { get; }
+    private string _checkinStatus = string.Empty;
+    public string CheckinStatus { get => _checkinStatus; private set => Set(ref _checkinStatus, value); }
 
     /// <summary>Called by the page with the typed secret; it is stored encrypted and never shown again.</summary>
     public void SaveRehabSecret(string secret) => Controller.SaveRehabSecret(secret);

@@ -142,8 +142,10 @@ public static class RehabSheet
         var parts = new List<string>
         {
             "simt: " + (string.IsNullOrWhiteSpace(a.Feeling) ? "-" : a.Feeling),
-            "meds: " + (a.MedsTaken is null ? "-" : a.MedsTaken.Value ? "da" : "nu"),
+            "meds: " + (a.Medicines is { } names ? (names.Count == 0 ? "-" : string.Join(", ", names)) : a.MedsTaken is null ? "-" : a.MedsTaken.Value ? "da" : "nu"),
         };
+        if (a.PainZones is { Count: > 0 } zones) parts.Add(RehabBody.PainSummary(zones));
+        if (a.Numbness is not null || a.NumbnessSide is not null) parts.Add("amorteala: " + RehabBody.NumbnessSummary(a.NumbnessSide, a.Numbness));
         if (evening) parts.Add("pasi: " + (string.IsNullOrWhiteSpace(a.Steps) ? "-" : new string(a.Steps.Where(char.IsDigit).ToArray())));
         if (!string.IsNullOrWhiteSpace(a.Note)) parts.Add("nota: " + a.Note.Trim().Replace(';', ','));
         return string.Join("; ", parts);
@@ -151,7 +153,13 @@ public static class RehabSheet
 }
 
 /// <summary>What was answered in a check-in. Feeling is written as "Bine", "Așa și așa" or "Rău" whatever the screen language.</summary>
-public sealed record CheckinAnswer(int Pain, string Feeling, bool? MedsTaken, string Steps, string Note, string? Place = null, string? Notify = null);
+/// <remarks>
+/// The last four are the detailed answers the phone app also gives: the medicines taken by name (when the list is known;
+/// otherwise <c>MedsTaken</c> is a plain yes/no), the pain zones (ids from <see cref="RehabBody.PainZones"/>), and numbness
+/// as a level 1-10 and a side ("stânga" / "dreapta").
+/// </remarks>
+public sealed record CheckinAnswer(int Pain, string Feeling, bool? MedsTaken, string Steps, string Note, string? Place = null, string? Notify = null,
+    IReadOnlyList<string>? Medicines = null, IReadOnlyList<int>? PainZones = null, int? Numbness = null, string? NumbnessSide = null);
 
 /// <summary>
 /// Where today is worked ("birou" or "acasa") and where the break reminders go ("telefon", "devpilot" or "fara"), as chosen in the

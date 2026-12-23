@@ -108,6 +108,15 @@ public sealed class RehabService
     public void QueueCheckin(BreakSettings s, string slot, bool evening, CheckinAnswer a, DateTime at)
     {
         _outbox.Add(RehabSheet.EntryJson(evening ? RehabCheckins.Evening : RehabCheckins.Morning, a.Pain.ToString(), RehabSheet.CheckinComment(a, evening), s.Rehab.DeviceName, at, slot));
+        // the same extra rows the phone app writes next to the check-in row
+        foreach (var med in a.Medicines ?? [])
+            _outbox.Add(RehabSheet.EntryJson("medicament", med, "luat la check-in", s.Rehab.DeviceName, at));
+        if (a.PainZones is { Count: > 0 } zones)
+            _outbox.Add(RehabSheet.EntryJson(RehabJournal.PainType, a.Pain.ToString(), RehabBody.PainSummary(zones) + "; la check-in", s.Rehab.DeviceName, at));
+        if (a.Numbness is not null || a.NumbnessSide is not null)
+            _outbox.Add(RehabSheet.EntryJson("amorteala", a.Numbness?.ToString() ?? string.Empty, RehabBody.NumbnessSummary(a.NumbnessSide, a.Numbness) + "; la check-in", s.Rehab.DeviceName, at));
+        if (evening && new string((a.Steps ?? string.Empty).Where(char.IsDigit).ToArray()) is { Length: > 0 } steps)
+            _outbox.Add(RehabSheet.EntryJson("pasi", steps, "la check-in", s.Rehab.DeviceName, at));
         if (!evening && a.Place is "birou" or "acasa" or "liber")
             _outbox.Add(RehabSheet.DayModeEntry(new DayMode(a.Place!, a.Place != "birou" ? "fara" : (a.Notify ?? "telefon")), s.Rehab.DeviceName, at));
         MarkAnswered(slot);
@@ -130,6 +139,18 @@ public sealed class RehabService
     /// <summary>Queues a pain note (0-10) for the journal, in the same form the phone app writes it.</summary>
     public void QueuePain(BreakSettings s, int score, DateTime at) =>
         _outbox.Add(RehabSheet.EntryJson(RehabJournal.PainType, Math.Clamp(score, 0, 10).ToString(), "nota rapida pe laptop", s.Rehab.DeviceName, at));
+
+    /// <summary>The medicines to offer at this check-in (blocking; null when offline or the plan cannot be read).</summary>
+    public IReadOnlyList<string>? FetchMedsForCheckin(bool evening, DateTime now)
+    {
+        var plan = _gateway.Get("what=meds");
+        if (plan is null) return null;
+        var meds = RehabMeds.Parse(plan);
+        if (meds.Count == 0) return null;
+        var rows = _gateway.Get("limit=80");
+        var taken = rows is null ? new HashSet<string>() : RehabJournal.MedsTaken(rows, DateOnly.FromDateTime(now));
+        return RehabMeds.ForCheckin(meds, evening, DateOnly.FromDateTime(now), taken);
+    }
 
     public bool Configured => _gateway.Configured;
     public bool HasSecret => _gateway.HasSecret;

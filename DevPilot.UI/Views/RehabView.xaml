@@ -47,7 +47,12 @@
                         </StackPanel>
                     </WrapPanel>
                     <TextBlock Text="A check-in waits during calls and meetings, comes back until answered, and stops when you answer it on the phone or another laptop." Style="{StaticResource Hint}" TextWrapping="Wrap"/>
-                    <Button Content="Sync now" Command="{Binding SyncRehabCommand}" HorizontalAlignment="Left" Margin="0,6,0,0"/>
+                    <WrapPanel Margin="0,6,0,0">
+                        <Button Content="Sync now" Command="{Binding SyncRehabCommand}" Margin="0,0,8,6"/>
+                        <Button Content="Morning check-in now" Command="{Binding OpenMorningCommand}" Margin="0,0,8,6" ToolTip="Fill in the morning check-in before its time; it is then counted as answered for today"/>
+                        <Button Content="Evening check-in now" Command="{Binding OpenEveningCommand}" Margin="0,0,8,6" ToolTip="Fill in the evening check-in before its time; it is then counted as answered for today"/>
+                    </WrapPanel>
+                    <TextBlock Text="{Binding CheckinStatus}" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
                     <TextBlock Text="{Binding Controller.RehabStatus}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                 </StackPanel>
             </Border>

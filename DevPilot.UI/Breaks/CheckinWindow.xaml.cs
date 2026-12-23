@@ -23,8 +23,13 @@ public partial class CheckinWindow : Window
     private bool _answered;
     private string _place = "birou";
     private string _notify = "devpilot";
+    private readonly List<CheckBox> _medBoxes = [];
+    private readonly List<(PainZone Zone, CheckBox Box)> _zoneBoxes = [];
+    private int? _numbness;
+    private string? _numbSide;
+    private readonly bool _medList;
 
-    public CheckinWindow(string language, bool evening, Action<CheckinAnswer> onSend, Action<int> onLater)
+    public CheckinWindow(string language, bool evening, Action<CheckinAnswer> onSend, Action<int> onLater, IReadOnlyList<string>? medicines = null)
     {
         InitializeComponent();
         _lang = language;
@@ -58,6 +63,49 @@ public partial class CheckinWindow : Window
             b.Click += (_, _) => { _feeling = value; Only(feelButtons, b); };
             feelButtons.Add(b);
             FeelPanel.Children.Add(b);
+        }
+        _medList = medicines is { Count: > 0 };
+        if (_medList)
+        {
+            MedsLabel.Text = T("ciMedsPick");
+            MedsPanel.Visibility = Visibility.Collapsed;
+            MedsList.Visibility = Visibility.Visible;
+            foreach (var name in medicines!)
+            {
+                var box = new CheckBox { Content = name, Margin = new Thickness(0, 0, 0, 3) };
+                _medBoxes.Add(box);
+                MedsList.Children.Add(box);
+            }
+        }
+        ZonesExpander.Header = T("ciZones");
+        ZonesExpander.Visibility = Visibility.Visible;
+        foreach (var zone in RehabBody.PainZones)
+        {
+            var box = new CheckBox { Content = zone.Label(_lang), Margin = new Thickness(0, 0, 14, 3) };
+            _zoneBoxes.Add((zone, box));
+            ZonesPanel.Children.Add(box);
+        }
+        NumbLabel.Text = T("ciNumb");
+        var numbButtons = new List<ToggleButton>();
+        for (int i = 1; i <= 10; i++)
+        {
+            int value = i;
+            var b = Chip(i.ToString(), 34);
+            b.Click += (_, _) =>
+            {
+                if (_numbness == value) { _numbness = null; b.IsChecked = false; } else { _numbness = value; Only(numbButtons, b); }
+            };
+            numbButtons.Add(b);
+            NumbPanel.Children.Add(b);
+        }
+        var sideButtons = new List<ToggleButton>();
+        foreach (var (key, value) in new[] { ("ciLeft", RehabBody.Left), ("ciRight", RehabBody.Right) })
+        {
+            var b = Chip(T(key), 0);
+            var v = value;
+            b.Click += (_, _) => { _numbSide = v; Only(sideButtons, b); };
+            sideButtons.Add(b);
+            NumbSidePanel.Children.Add(b);
         }
         var medButtons = new List<ToggleButton>();
         foreach (var (key, value) in new[] { ("ciYes", true), ("ciNo", false) })
@@ -109,6 +157,7 @@ public partial class CheckinWindow : Window
             SnoozePanel.Children.Add(b);
         }
         Closed += (_, _) => { if (!_answered) _onLater(_snoozeMinutes); };
+        MaxHeight = Math.Max(300, SystemParameters.WorkArea.Height - 16);
         SizeChanged += (_, _) => Place();
         Loaded += (_, _) => Place();
     }
@@ -138,7 +187,10 @@ public partial class CheckinWindow : Window
             return;
         }
         _answered = true;
-        var answer = new CheckinAnswer(_pain.Value, _feeling, _meds, _evening ? StepsBox.Text : string.Empty, NoteBox.Text, _evening ? null : _place, _evening ? null : _notify);
+        var zones = _zoneBoxes.Where(z => z.Box.IsChecked == true).Select(z => z.Zone.Id).ToList();
+        var taken = _medList ? _medBoxes.Where(b => b.IsChecked == true).Select(b => (string)b.Content).ToList() : null;
+        var answer = new CheckinAnswer(_pain.Value, _feeling, _medList ? null : _meds, _evening ? StepsBox.Text : string.Empty, NoteBox.Text, _evening ? null : _place, _evening ? null : _notify,
+            taken, zones, _numbness, _numbness is null ? null : _numbSide);
         Close();
         _onSend(answer);
     }

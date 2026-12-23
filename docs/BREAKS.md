@@ -156,4 +156,7 @@ the Apps Script web app of a shared sheet.
   and a locked screen, and comes back every *Ask again after* minutes until answered. The slot id (`date|checkin_dimineata` or
   `date|checkin_seara`) is the same on every device: while one is due DevPilot reads the answered slots from the sheet every
   2 minutes and closes the card when another device answered; the sheet itself refuses a second answer for a slot. An answer given
-  offline waits in the outbox and counts as answered on this computer at once.
+  offline waits in the outbox and counts as answered on this computer at once. The card also takes, all optional: the medicines
+  by name (plan from `what=meds`, due now and not yet ticked today), pain zones (the phone app's 20 zones as a list) and numbness
+  1-10 with a side; they are written as the same extra rows the phone writes. *Morning/Evening check-in now* on the Rehab page
+  opens either card before its time.

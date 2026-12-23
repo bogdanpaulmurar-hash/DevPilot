@@ -12,6 +12,7 @@
         <Border.Effect>
             <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.35" Color="Black"/>
         </Border.Effect>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel>
             <TextBlock x:Name="TitleText" FontWeight="SemiBold" FontSize="15"/>
             <TextBlock x:Name="PainLabel" Style="{StaticResource Hint}" Margin="0,10,0,4"/>
@@ -20,6 +21,13 @@
             <WrapPanel x:Name="FeelPanel"/>
             <TextBlock x:Name="MedsLabel" Style="{StaticResource Hint}" Margin="0,10,0,4"/>
             <WrapPanel x:Name="MedsPanel"/>
+            <StackPanel x:Name="MedsList" Visibility="Collapsed"/>
+            <Expander x:Name="ZonesExpander" Margin="0,10,0,0" Visibility="Collapsed">
+                <WrapPanel x:Name="ZonesPanel" Margin="0,6,0,0"/>
+            </Expander>
+            <TextBlock x:Name="NumbLabel" Style="{StaticResource Hint}" Margin="0,10,0,4"/>
+            <WrapPanel x:Name="NumbPanel"/>
+            <WrapPanel x:Name="NumbSidePanel"/>
             <TextBlock x:Name="StepsLabel" Style="{StaticResource Hint}" Margin="0,10,0,4" Visibility="Collapsed"/>
             <TextBox x:Name="StepsBox" Width="120" HorizontalAlignment="Left" Visibility="Collapsed"/>
             <TextBlock x:Name="PlaceLabel" Style="{StaticResource Hint}" Margin="0,10,0,4" Visibility="Collapsed"/>
@@ -35,5 +43,6 @@
             <TextBlock x:Name="SnoozeLabel" Style="{StaticResource Hint}" Margin="0,12,0,4"/>
             <WrapPanel x:Name="SnoozePanel"/>
         </StackPanel>
+        </ScrollViewer>
     </Border>
 </Window>
