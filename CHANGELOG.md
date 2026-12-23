@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.41.0
+- **New *Rehab* page.** The *Rehab profile* card (sheet address, secret, check-in times), the back-feel note and the warning-signs card moved from *Breaks* to their own page. Breaks keeps reminders, presets, exercises and history.
+- **One place for pain.** A back-feel note (0-10) is still kept locally and is now also written to the shared journal (`durere`, same as the phone app) when the rehab sheet is on, so laptop notes, laptop check-ins and phone entries sit together.
+- **Last days (shared journal)** on the Rehab page: per day pain (average, highest), exercises done, skipped, medicines and steps, read from the sheet. Needs the sheet's `limit` read; shows a message when offline. No health text is stored in the repo. Tests: `RehabJournalTests`. Built on Linux with Windows targeting; not run on Windows.
+
 ## 2.40.2
 - **Breaks: the Rehab profile card is now second on the page** (right after the status), not far down below *Notice and postpone*. Layout only.
 

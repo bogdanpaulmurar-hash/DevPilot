@@ -256,6 +256,7 @@ public partial class App : Application
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DevPilot", "rehab-answered.txt")));
         s.AddSingleton<DevPilot.UI.Breaks.BreakController>();
         s.AddSingleton<BreaksViewModel>();
+        s.AddSingleton<RehabViewModel>();
         s.AddSingleton<MonitorViewModel>();
         s.AddSingleton<GuardViewModel>();
         s.AddSingleton<ReposViewModel>();
