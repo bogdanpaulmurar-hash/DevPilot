@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.40.1
+- **Repositories: a local copy on another branch is flagged.** When the local copy is on a different branch than the cloud copy, the row shows `local 2.39.0 on <branch>` and the tooltip says what to run (`git switch <branch>`). Before, a pull there said "up to date" while the version stayed old. - **Repositories: *Browse…* for the install script.** Next to *Install command* a button picks the script (`.cmd`, `.bat`, `.ps1`, `.py`) and writes the command for you; it runs from the script's own folder (`cd /d "sub" && call "x.cmd"`), paths inside the repository stay relative. Typing a command still works. Tests: `InstallCommandBuilderTests`.
+- Tests for the branch flag: `RepoBranchCheckTests`. Not built or tested locally (CI only).
+
 ## 2.40.0
 - **Breaks: notices and check-ins in a chosen corner (default top left).** New setting *Corner for notices and check-ins* on the Breaks page moves the notice before a reminder (Start / +5 / +10 / +15), the countdown card and the rehab check-in card (Send / snooze 5-60 min) to any corner of the work area; it was bottom right before. Tray balloons (Windows toasts) stay where Windows puts them. Not built or tested locally (CI only).
 - **Rehab: a free day is a valid choice of work place.** The journal row `locatie` may say `liber` (written by the phone app); the laptop then stays quiet for the day like at home.
