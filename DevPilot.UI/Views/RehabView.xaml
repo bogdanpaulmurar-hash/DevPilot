@@ -170,6 +170,49 @@
                 </StackPanel>
             </Border>
 
+            <!-- Summaries -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Summaries" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="A short reading of your day or week, written by the sheet from your own entries. It is not a diagnosis and does not change the treatment; discuss it with your doctor. The text is only shown here, DevPilot does not keep it." Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <WrapPanel>
+                        <Button Content="Ask for today's summary" Command="{Binding AskDailySummaryCommand}" Margin="0,0,8,6"/>
+                        <Button Content="Ask for the weekly summary" Command="{Binding AskWeeklySummaryCommand}" Margin="0,0,8,6"/>
+                        <Button Content="Refresh" Command="{Binding RefreshCommand}" Margin="0,0,8,6"/>
+                    </WrapPanel>
+                    <TextBlock Text="{Binding SummaryStatus}" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                    <ItemsControl ItemsSource="{Binding Summaries}" Margin="0,6,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,6,0,6">
+                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- New exercise -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="New exercise" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="Add an exercise of your own to the shared sheet. It shows in the phone app and here as extra, not validated by the physio." Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <TextBlock Text="Name" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" Width="340" HorizontalAlignment="Left"/>
+                    <TextBlock Text="How it is done" Style="{StaticResource FieldLabel}" Margin="0,8,0,0"/>
+                    <TextBox Text="{Binding NewHow, UpdateSourceTrigger=PropertyChanged}" Width="340" Height="70" TextWrapping="Wrap" AcceptsReturn="True" HorizontalAlignment="Left"/>
+                    <WrapPanel Margin="0,8,0,0">
+                        <CheckBox Style="{StaticResource Switch}" Content="In bed" IsChecked="{Binding NewBed}" Margin="0,0,16,0"/>
+                        <CheckBox Style="{StaticResource Switch}" Content="Standing" IsChecked="{Binding NewStanding}" Margin="0,0,16,0"/>
+                        <CheckBox Style="{StaticResource Switch}" Content="At the desk or chair" IsChecked="{Binding NewDesk}"/>
+                    </WrapPanel>
+                    <Button Content="Add to the sheet" Command="{Binding AddExerciseCommand}" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                    <TextBlock Text="{Binding NewStatus}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+
             <!-- Shared journal -->
             <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                 <StackPanel>

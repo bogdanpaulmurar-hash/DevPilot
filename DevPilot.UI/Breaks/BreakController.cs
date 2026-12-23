@@ -285,6 +285,18 @@ public sealed class BreakController : ObservableObject
         Task.Run(() => { try { _rehab.Flush(); } catch (Exception ex) { _log.LogDebug(ex, "Rehab flush failed"); } });
     }
 
+    public IReadOnlyList<RehabSummary>? FetchRehabSummaries()
+    {
+        if (!Settings.Rehab.Enabled || !_rehab.Configured) return null;
+        try { return _rehab.FetchSummaries(); }
+        catch (Exception ex) { _log.LogDebug(ex, "Rehab summaries read failed"); return null; }
+    }
+
+    public string RequestRehabSummary(bool weekly) => _rehab.RequestSummary(Settings, weekly, DateTime.Now);
+
+    /// <summary>Adds an exercise to the sheet (blocking); the next sync brings it into the library.</summary>
+    public string AddRehabExercise(string name, string how, IEnumerable<string> contexts) => _rehab.AddExercise(name, how, contexts);
+
     /// <summary>The last days of the shared journal (blocking; call from a background thread). Null when offline or not set up.</summary>
     public IReadOnlyList<RehabDay>? FetchRehabDays()
     {

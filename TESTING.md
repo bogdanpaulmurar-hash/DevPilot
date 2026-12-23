@@ -333,3 +333,7 @@ Needs ZonePilot 0.2.0 or newer (install it with `scripts\install.cmd` from its r
 
 ## 2.46.0
 1. After a Sync, Rehab > *Exercises in the breaks*: if general exercises repeat a sheet exercise, a line lists them; the button switches them off in the Breaks library.
+
+## 2.47.0
+1. Rehab > *Summaries* > *Ask for today's summary*: status says asked; after a few minutes *Refresh* shows the summary written by the sheet.
+2. Rehab > *New exercise*: fill name, how, desk; *Add to the sheet*, then *Sync now*: it appears under *Exercises in the breaks* if it is for the desk, and in the phone app as extra.

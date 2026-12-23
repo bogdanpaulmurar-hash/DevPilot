@@ -172,6 +172,21 @@ public sealed class RehabService
     public void QueueMedicine(BreakSettings s, string key, DateTime at) =>
         _outbox.Add(RehabSheet.EntryJson("medicament", key, "luat", s.Rehab.DeviceName, at));
 
+    /// <summary>The summaries the sheet wrote (blocking; null when offline or refused).</summary>
+    public IReadOnlyList<RehabSummary>? FetchSummaries()
+    {
+        var json = _gateway.Get("what=rezumat");
+        return json is null ? null : RehabSummaries.Parse(json);
+    }
+
+    /// <summary>Asks for a summary now (online only; "ok", "duplicate", "offline" or "error: …").</summary>
+    public string RequestSummary(BreakSettings s, bool weekly, DateTime at) =>
+        _gateway.Post(RehabSummaries.RequestJson(weekly, s.Rehab.DeviceName, at));
+
+    /// <summary>Adds an exercise of your own to the sheet (online only).</summary>
+    public string AddExercise(string name, string how, IEnumerable<string> contexts) =>
+        _gateway.Post(RehabSummaries.NewExerciseJson(name, how, contexts));
+
     public bool Configured => _gateway.Configured;
     public bool HasSecret => _gateway.HasSecret;
     public void SaveSecret(string secret) => _gateway.SaveSecret(secret);

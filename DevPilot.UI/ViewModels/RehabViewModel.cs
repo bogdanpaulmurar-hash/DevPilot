@@ -23,7 +23,7 @@ public sealed class RehabViewModel : ObservableObject
         _config = config;
         Controller = controller;
         SyncRehabCommand = new RelayCommand(() => { Controller.SyncRehab(); RefreshJournal(); });
-        RefreshCommand = new RelayCommand(() => { RefreshJournal(); RefreshToday(); });
+        RefreshCommand = new RelayCommand(() => { RefreshJournal(); RefreshToday(); RefreshSummaries(); });
         OpenMorningCommand = new RelayCommand(() => CheckinStatus = Controller.OpenCheckin(false));
         OpenEveningCommand = new RelayCommand(() => CheckinStatus = Controller.OpenCheckin(true));
         SetPainCommand = new RelayCommand((object? p) =>
@@ -47,6 +47,7 @@ public sealed class RehabViewModel : ObservableObject
         BuildLocalPain();
         RefreshJournal();
         RefreshToday();
+        RefreshSummaries();
     }
 
     public BreakController Controller { get; }
@@ -132,6 +133,80 @@ public sealed class RehabViewModel : ObservableObject
             });
         });
     }
+
+    // ── Summaries written by the sheet's assistant ───────────────────────
+    public ObservableCollection<RehabSummary> Summaries { get; } = [];
+    private string _summaryStatus = string.Empty;
+    public string SummaryStatus { get => _summaryStatus; private set => Set(ref _summaryStatus, value); }
+    private bool _summaryLoading;
+    private ICommand? _askDaily, _askWeekly;
+    public ICommand AskDailySummaryCommand => _askDaily ??= new RelayCommand(() => AskSummary(false));
+    public ICommand AskWeeklySummaryCommand => _askWeekly ??= new RelayCommand(() => AskSummary(true));
+
+    private void AskSummary(bool weekly)
+    {
+        if (!Settings.Rehab.Enabled) { SummaryStatus = "Switch on the shared rehab sheet above first."; return; }
+        SummaryStatus = "Asking…";
+        Task.Run(() =>
+        {
+            var r = Controller.RequestRehabSummary(weekly);
+            Application.Current?.Dispatcher.BeginInvoke(() => SummaryStatus = r == "ok"
+                ? "Asked. The summary appears here after the sheet has written it; press Refresh in a few minutes."
+                : r == "offline" ? "No connection: ask again when you are online." : r);
+        });
+    }
+
+    public void RefreshSummaries()
+    {
+        if (_summaryLoading) return;
+        if (!Settings.Rehab.Enabled) { Summaries.Clear(); return; }
+        _summaryLoading = true;
+        Task.Run(() =>
+        {
+            var items = Controller.FetchRehabSummaries();
+            Application.Current?.Dispatcher.BeginInvoke(() =>
+            {
+                _summaryLoading = false;
+                if (items is null) { SummaryStatus = "Summaries could not be read (offline, or the address and secret are not set)."; return; }
+                Summaries.Clear();
+                foreach (var s in items.Take(8)) Summaries.Add(s);
+                if (SummaryStatus.StartsWith("Summaries could not")) SummaryStatus = string.Empty;
+                if (items.Count == 0) SummaryStatus = "No summaries yet.";
+            });
+        });
+    }
+
+    // ── A new exercise of your own, added to the sheet ───────────────────
+    public string NewName { get => _newName; set => Set(ref _newName, value); }
+    public string NewHow { get => _newHow; set => Set(ref _newHow, value); }
+    public bool NewBed { get => _newBed; set => Set(ref _newBed, value); }
+    public bool NewStanding { get => _newStanding; set => Set(ref _newStanding, value); }
+    public bool NewDesk { get => _newDesk; set => Set(ref _newDesk, value); }
+    public string NewStatus { get => _newStatus; private set => Set(ref _newStatus, value); }
+    private string _newName = string.Empty, _newHow = string.Empty, _newStatus = string.Empty;
+    private bool _newBed, _newStanding, _newDesk = true;
+    private ICommand? _addExercise;
+    public ICommand AddExerciseCommand => _addExercise ??= new RelayCommand(() =>
+    {
+        if (!Settings.Rehab.Enabled) { NewStatus = "Switch on the shared rehab sheet above first."; return; }
+        if (string.IsNullOrWhiteSpace(NewName)) { NewStatus = "Write a name."; return; }
+        var ctx = new List<string>();
+        if (NewBed) ctx.Add("pat");
+        if (NewStanding) ctx.Add("picioare");
+        if (NewDesk) ctx.Add("birou");
+        var name = NewName; var how = NewHow;
+        NewStatus = "Saving…";
+        Task.Run(() =>
+        {
+            var r = Controller.AddRehabExercise(name, how, ctx);
+            Application.Current?.Dispatcher.BeginInvoke(() =>
+            {
+                NewStatus = r == "ok" ? "Added to the sheet. Press Sync now to bring it into the library (it shows as extra, not validated by the physio)."
+                    : r == "offline" ? "No connection: add it again when you are online." : r;
+                if (r == "ok") { NewName = string.Empty; NewHow = string.Empty; }
+            });
+        });
+    });
 
     /// <summary>The last days of the shared journal (phone and laptops together).</summary>
     public ObservableCollection<string> JournalDays { get; } = [];
