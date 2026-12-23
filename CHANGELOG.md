@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.44.0
+- **Rehab exercises in the Breaks page.** New card *Rehab exercises in the breaks* (Breaks page): the intervals of the *change position* and *exercise break* reminders, how many exercises per break, and a switch for each desk/chair exercise of the sheet (physio package first). *Use the rehab programme now* applies them as the reminders; the old ones stay as presets. Switched-off exercises are skipped by the rotation. Calls, meetings and merging of close reminders work as for any reminder. The check-ins, pain and journal stay on the Rehab page. Tests: `RehabProgramTests`.
+
 ## 2.43.0
 - **Detailed check-in on the laptop, like the phone.** The morning/evening card now also asks (all optional): the medicines taken **by name** (the plan is read from the sheet, `what=meds`; only those due now and not yet ticked today on any device; without the list it keeps the yes/no), **where it hurts** (the phone app's 20 back-of-the-body zones as a checklist, written with the same text), and **numbness** 1-10 with a side. Besides the check-in row it writes the same extra journal rows as the phone (`medicament`, `durere` with zones, `amorteala`, `pasi`), so the day summary reads both alike. The card scrolls on small screens. The body map and the foot map stay on the phone. Zone names on the card follow the break language (English or Romanian); the journal always gets the phone's Romanian text.
 - **Rehab page: *Morning check-in now* / *Evening check-in now*.** Open either check-in before its time; once answered it counts for the day on every device and is not asked again. Already answered slots say so instead of opening. Tests: `RehabCheckinDetailTests`. Built on Linux with Windows targeting; the card was not run on Windows.

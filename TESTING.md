@@ -320,3 +320,8 @@ Needs ZonePilot 0.2.0 or newer (install it with `scripts\install.cmd` from its r
 ## 2.37.2
 1. Open Breaks, scroll through the exercises, leave and come back: every exercise still shows its animation in the preview (the line under the steps shows an animation id).
 2. Pick *(none)* for one exercise on purpose: it stays none after a restart.
+
+## 2.44.0
+1. Rehab > *Sync now*, then Breaks: the card *Rehab exercises in the breaks* lists the desk/chair exercises with switches.
+2. Set the two intervals, switch one exercise off, press *Use the rehab programme now*: the reminders list shows *Change position* and *Rehab break* with those intervals, and the switched-off exercise is not in the break.
+3. Finish a rehab break: the next one shows other exercises. During a call it waits.

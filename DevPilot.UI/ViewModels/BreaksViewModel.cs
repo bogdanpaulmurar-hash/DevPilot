@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Input;
 using DevPilot.Core.Breaks;
 using DevPilot.Core.Interfaces;
+using DevPilot.Core.Rehab;
 using DevPilot.Models;
 using DevPilot.UI.Breaks;
 using DevPilot.UI.Mvvm;
@@ -290,12 +291,47 @@ public sealed class BreaksViewModel : ObservableObject, IPage
             BuildExercises();
             BuildRules();
         });
+        ApplyProgramCommand = new RelayCommand(() =>
+        {
+            var preset = RehabSheet.RebuildPreset(Settings);
+            BreakCatalog.ApplyPreset(Settings, preset);
+            _config.Touch(ConfigArea.Breaks);
+            ProgramStatus = Settings.Rehab.DeskPool.Count == 0
+                ? "No exercises yet: press Sync now first."
+                : $"Rehab reminders are on: change position every {preset.Rules[0].EveryMinutes} min, exercise break every {preset.Rules[1].EveryMinutes} min ({preset.Rules[1].ExerciseIds.Count} exercises each, rotating).";
+        });
+        BuildRehabExercises();
         Controller.HistoryChanged += (_, _) => BuildHistory();
+        _config.Changed += (_, _) => Application.Current?.Dispatcher.BeginInvoke(BuildRehabExercises);
         _config.Changed += (_, a) => { if (a == ConfigArea.All) Application.Current.Dispatcher.BeginInvoke(OnShown); };
         OnShown();
     }
 
     public BreakSettings Settings => _config.Current.Breaks;
+
+    public ICommand ApplyProgramCommand { get; }
+    private string _programStatus = string.Empty;
+    public string ProgramStatus { get => _programStatus; private set => Set(ref _programStatus, value); }
+
+    /// <summary>The desk exercises of the sheet that rehab breaks rotate through; each can be switched off.</summary>
+    public ObservableCollection<BreakExercise> DeskExercises { get; } = [];
+    private string _exerciseSummary = string.Empty;
+    public string ExerciseSummary { get => _exerciseSummary; private set => Set(ref _exerciseSummary, value); }
+
+    private void BuildRehabExercises()
+    {
+        var wanted = Settings.Rehab.DeskPool.Select(id => Settings.Exercises.FirstOrDefault(e => e.Id == id)).OfType<BreakExercise>().ToList();
+        if (!wanted.SequenceEqual(DeskExercises))
+        {
+            DeskExercises.Clear();
+            foreach (var e in wanted) DeskExercises.Add(e);
+        }
+        int others = Settings.Exercises.Count(e => e.Id.StartsWith(RehabSheet.IdPrefix, StringComparison.Ordinal)) - wanted.Count;
+        ExerciseSummary = wanted.Count == 0
+            ? "No exercises yet: switch on the sheet above and press Sync now."
+            : $"{wanted.Count} for the desk or chair" + (others > 0 ? $" · {others} more from the sheet are for home (not used in breaks)" : string.Empty);
+    }
+
 
     public BreakPresetVM? SelectedPreset
     {
