@@ -82,8 +82,11 @@ public static class RehabSheet
             if (FigureAnimations.All.Any(a => a.Id == i.Animation)) ex.Animation = i.Animation;
         }
 
-        var desk = items.Where(i => i.Package && (i.Context.Contains("birou", StringComparison.OrdinalIgnoreCase) || i.Context.Contains("scaun", StringComparison.OrdinalIgnoreCase)))
-            .Select(i => IdPrefix + i.Code).Take(3).ToList();
+        // every desk exercise of the sheet (the kinetotherapist's package first, then the ones added in the phone app);
+        // one break shows a few of them and each finished break moves on, see RehabRotation
+        var pool = items.Where(IsDesk).OrderByDescending(i => i.Package).Select(i => IdPrefix + i.Code).ToList();
+        s.Rehab.DeskPool = pool;
+        var desk = pool.Take(Math.Clamp(s.Rehab.ExercisesPerBreak, 1, 6)).ToList();
         s.Presets.RemoveAll(p => p.Id == PresetId);
         s.Presets.Add(new BreakPreset
         {
@@ -96,6 +99,9 @@ public static class RehabSheet
             ],
         });
     }
+
+    private static bool IsDesk(RehabExercise i) =>
+        i.Context.Contains("birou", StringComparison.OrdinalIgnoreCase) || i.Context.Contains("scaun", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>One journal row as the gateway expects it (without the secret). The id is made once, so a retry never duplicates it.</summary>
     public static string EntryJson(string tip, string value, string comment, string device, DateTime at, string slot = "") =>

@@ -21,4 +21,8 @@ public class RehabSettings
     public string EveningTime { get; set; } = "21:00";
     /// <summary>Minutes before an unanswered check-in comes back.</summary>
     public int CheckinRepeatMinutes { get; set; } = 15;
+    /// <summary>How many sheet exercises one rehab break shows; each finished break moves on to the next ones of the pool.</summary>
+    public int ExercisesPerBreak { get; set; } = 3;
+    /// <summary>Ids (rehab-...) of every desk exercise of the sheet, package ones first; set by the sync, no texts.</summary>
+    public List<string> DeskPool { get; set; } = [];
 }

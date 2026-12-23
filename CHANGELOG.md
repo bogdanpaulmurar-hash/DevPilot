@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.42.0
+- **Rehab breaks use every desk exercise of the sheet and rotate them.** The preset *Rehab (from the sheet)* now draws on all active exercises whose context says desk or chair (the kinetotherapist's package first, then the ones added in the phone app), not only on three of the package. A rehab break shows 3 of them (setting *Exercises per break*, kept in the settings file); each finished or skipped break moves the reminder on to the next ones, so the same three do not repeat. The journal rows of a break name the exercises it really showed. Needs a *Sync now* after the update to build the pool; reminders you already applied rotate too when all their exercises are from the sheet. Tests: `RehabRotationTests`.
+
 ## 2.41.0
 - **New *Rehab* page.** The *Rehab profile* card (sheet address, secret, check-in times), the back-feel note and the warning-signs card moved from *Breaks* to their own page. Breaks keeps reminders, presets, exercises and history.
 - **One place for pain.** A back-feel note (0-10) is still kept locally and is now also written to the shared journal (`durere`, same as the phone app) when the rehab sheet is on, so laptop notes, laptop check-ins and phone entries sit together.
