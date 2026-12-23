@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.40.2
+- **Breaks: the Rehab profile card is now second on the page** (right after the status), not far down below *Notice and postpone*. Layout only.
+
 ## 2.40.1
 - **Repositories: a local copy on another branch is flagged.** When the local copy is on a different branch than the cloud copy, the row shows `local 2.39.0 on <branch>` and the tooltip says what to run (`git switch <branch>`). Before, a pull there said "up to date" while the version stayed old. - **Repositories: *Browse…* for the install script.** Next to *Install command* a button picks the script (`.cmd`, `.bat`, `.ps1`, `.py`) and writes the command for you; it runs from the script's own folder (`cd /d "sub" && call "x.cmd"`), paths inside the repository stay relative. Typing a command still works. Tests: `InstallCommandBuilderTests`.
 - Tests for the branch flag: `RepoBranchCheckTests`. Not built or tested locally (CI only).
