@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.47.0
+- **Rehab page: *Summaries* and *New exercise*.** *Summaries*: ask for today's or the weekly summary (the same request the phone app sends) and read the ones the sheet wrote; the text is shown only, never stored by DevPilot. *New exercise*: add an exercise of your own to the sheet (name, how, in bed / standing / desk); it shows as extra after the next sync. Tests: `RehabSummariesTests`. The request shapes come from the phone app's source and were not run against the real sheet.
+
 ## 2.46.0
 - **Rehab page: duplicate hint.** In the card *Exercises in the breaks*, general (shipped) exercises that show the same animation as an exercise of the sheet are listed, with a button *Switch off the general duplicates* (only switches them off in the Breaks library, nothing is deleted). Nothing changes by itself. Test: `RehabDuplicateTests`.
 
