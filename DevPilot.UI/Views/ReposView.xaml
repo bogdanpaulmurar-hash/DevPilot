@@ -136,11 +136,14 @@
                                                         <ColumnDefinition Width="Auto"/>
                                                         <ColumnDefinition Width="*"/>
                                                         <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
                                                     <TextBlock Text="Install command" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                                     <TextBox Grid.Column="1" FontFamily="{StaticResource MonoFont}" Text="{Binding InstallCommand, UpdateSourceTrigger=LostFocus}"
                                                              ToolTip="Empty = found automatically: an install script (Install.bat, scripts\install.cmd), else dotnet build for a C# project"/>
-                                                    <Button Grid.Column="2" Content="Reinstall now" Margin="6,0,0,0" Command="{Binding ReinstallCommand}"
+                                                    <Button Grid.Column="2" Content="Browse…" Margin="6,0,0,0" Command="{Binding BrowseInstallCommand}"
+                                                            ToolTip="Pick the install script (.cmd, .bat, .ps1, .py); the command is written for you and runs from the script's folder"/>
+                                                    <Button Grid.Column="3" Content="Reinstall now" Margin="6,0,0,0" Command="{Binding ReinstallCommand}"
                                                             IsEnabled="{Binding CanReinstall}" ToolTip="Close the tools, install, start them again (no git pull)"/>
                                                 </Grid>
                                                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">

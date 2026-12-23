@@ -122,6 +122,11 @@ public sealed class RepoRowVM : ObservableObject
         ReinstallCommand = new RelayCommand(() => owner.RunInBackground(this, RepoAction.Update(), RepoUpdateMode.ReinstallOnly));
         MoreCommand = new RelayCommand(() => owner.ShowMoreActions(this));
         CloneCommand = new RelayCommand(() => owner.CloneFromRepository(this));
+        BrowseInstallCommand = new RelayCommand(() =>
+        {
+            if (ReposViewModel.PickFile("Install script of this repository", InstallPath, "Scripts (*.cmd;*.bat;*.ps1;*.py)|*.cmd;*.bat;*.ps1;*.py|All files|*.*") is { } f)
+                InstallCommand = InstallCommandBuilder.FromFile(InstallPath, f);
+        });
         BrowseLocalCommand = new RelayCommand(() => { if (ReposViewModel.PickFolder("Local copy: the folder the application runs from", LocalPath) is { } f) LocalPath = f; });
         BrowseCloudCommand = new RelayCommand(() => { if (ReposViewModel.PickFolder("Cloud copy: the clone on the synced drive", CloudPathSetting) is { } f) CloudPathSetting = f; });
         _localVersion = HasLocal ? RepoVersion.Read(LocalCopyPath!) : RepoVersionInfo.None;
@@ -135,6 +140,7 @@ public sealed class RepoRowVM : ObservableObject
     public string CloneTip => HasLocal
         ? $"Clone the cloud copy into the local folder: {LocalCopyPath}"
         : "Clone this repository to a local folder. DevPilot asks which drive first, then saves it as the Local path.";
+    public ICommand BrowseInstallCommand { get; }
     public ICommand BrowseLocalCommand { get; }
     public ICommand BrowseCloudCommand { get; }
 
@@ -930,6 +936,20 @@ public sealed class ReposViewModel : ObservableObject, IPage
         RepoUpdatePlanner.Plan(RepoCopies.InstallPath(repo, cfg), cfg, tools);
 
     /// <summary>A folder picker; null when cancelled. Starts in <paramref name="current"/> or its parent.</summary>
+    internal static string? PickFile(string title, string startFolder, string filter)
+    {
+        try
+        {
+            var dlg = new Microsoft.Win32.OpenFileDialog { Title = title, Filter = filter };
+            if (Directory.Exists(startFolder)) dlg.InitialDirectory = startFolder;
+            // Same owner rule as PickFolder.
+            var owner = Application.Current?.Windows.OfType<Views.MainWindow>()
+                .FirstOrDefault(w => w.IsVisible && w.WindowState != WindowState.Minimized);
+            return (owner is null ? dlg.ShowDialog() : dlg.ShowDialog(owner)) == true ? dlg.FileName : null;
+        }
+        catch (Exception) { return null; }
+    }
+
     internal static string? PickFolder(string title, string current)
     {
         try

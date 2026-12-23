@@ -5,6 +5,7 @@ Manual test steps per version (what you do → what should happen). Automated te
 ## 2.40.1 — local copy on another branch
 
 1. Put the local copy on another branch (`git switch -c test-x` there), open Repositories → the row shows `local <version> on test-x`; hover → tooltip warns and names `git switch main`.
+3. ⚙ of a repository → *Install command* → *Browse…* → pick a script in a subfolder → the field shows `cd /d "sub" && call "x.cmd"`; *Reinstall now* runs it. A script in the root gives just `call "x.cmd"`.
 2. `git switch main` there → the text goes back to `local <version>` (after Scan again or an action on the row).
 
 ## 2.40.0 — Rehab profile, check-ins, notice corner
