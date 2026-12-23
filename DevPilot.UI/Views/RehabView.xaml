@@ -117,6 +117,20 @@
                     <TextBlock Text="The desk and chair exercises of the sheet that the rehab break rotates through (physio package first). Switch off the ones you do not want; then press &#8220;Use the rehab programme now&#8221; on the Breaks page." Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,6"/>
                     <TextBlock Text="" Height="0"/>
                     <TextBlock Text="{Binding ExerciseSummary}" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                    <StackPanel Margin="0,4,0,0">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasDuplicates}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock Text="{Binding DuplicateText}" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                        <Button Content="Switch off the general duplicates" Command="{Binding HideDuplicatesCommand}" HorizontalAlignment="Left" Margin="0,4,0,0" ToolTip="Only switches them off in the Breaks library; nothing is deleted"/>
+                    </StackPanel>
                     <ItemsControl ItemsSource="{Binding DeskExercises}" Margin="0,4,0,0">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>

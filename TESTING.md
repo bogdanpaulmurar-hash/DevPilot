@@ -330,3 +330,6 @@ Needs ZonePilot 0.2.0 or newer (install it with `scripts\install.cmd` from its r
 1. Rehab > card *Today*: it lists today's medicine doses and the physio package; ones already ticked on the phone show as taken/done.
 2. Press *Done* on a medicine and *Partly* on an exercise: the line shows the state; after *Refresh* it is still there, and the rows appear in the Sheet like the phone's.
 3. Offline: the tick still shows and is sent later.
+
+## 2.46.0
+1. After a Sync, Rehab > *Exercises in the breaks*: if general exercises repeat a sheet exercise, a line lists them; the button switches them off in the Breaks library.
