@@ -120,6 +120,17 @@ public sealed class RehabService
         return json is null ? null : DayMode.Parse(json, today);
     }
 
+    /// <summary>The journal of the last days, newest first (blocking; null when offline or refused).</summary>
+    public IReadOnlyList<RehabDay>? FetchDays(DateTime now, int days = 7)
+    {
+        var json = _gateway.Get("limit=400");
+        return json is null ? null : RehabJournal.ParseDays(json, now, days);
+    }
+
+    /// <summary>Queues a pain note (0-10) for the journal, in the same form the phone app writes it.</summary>
+    public void QueuePain(BreakSettings s, int score, DateTime at) =>
+        _outbox.Add(RehabSheet.EntryJson(RehabJournal.PainType, Math.Clamp(score, 0, 10).ToString(), "nota rapida pe laptop", s.Rehab.DeviceName, at));
+
     public bool Configured => _gateway.Configured;
     public bool HasSecret => _gateway.HasSecret;
     public void SaveSecret(string secret) => _gateway.SaveSecret(secret);

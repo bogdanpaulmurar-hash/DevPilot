@@ -131,7 +131,12 @@ Each reminder has a *Test reminder* button: the notice card and the break appear
 
 ## Rehab profile (shared sheet)
 
-For a recovery programme that is also followed on a phone app: the **Rehab profile** card on the Breaks page connects to
+The **Rehab** page holds: the sheet card below, the back-feel note (0-10, also written to the journal as a `durere` row when the
+sheet is on, like the phone app does), the fixed warning-signs card and *Last days (shared journal)*: per day the pain
+(average, highest; from pain notes and check-ins), distinct exercises done, skipped ones, medicines and steps, read from the
+sheet (`limit=400`) so the phone and the laptops show the same days. The Breaks page keeps only reminders, exercises and history.
+
+For a recovery programme that is also followed on a phone app: the **Rehab profile** card on the **Rehab** page (own entry in the menu, since 2.41.0) connects to
 the Apps Script web app of a shared sheet.
 
 - **Exercises in.** Every hour (and on *Sync now*) the active rows of the sheet's exercise tab become library exercises

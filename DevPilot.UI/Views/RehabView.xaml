@@ -1,0 +1,100 @@
+<UserControl x:Class="DevPilot.UI.Views.RehabView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:DevPilot.UI.ViewModels"
+             xmlns:svc="clr-namespace:DevPilot.UI.Services"
+             xmlns:core="clr-namespace:DevPilot.Core.Interfaces;assembly=DevPilot.Core">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" svc:EditTracker.Area="{x:Static core:ConfigArea.Breaks}">
+        <StackPanel Margin="32,4,32,32" MaxWidth="860" HorizontalAlignment="Left">
+            <TextBlock Text="Rehab" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="The recovery programme: the shared sheet (also used by the phone app), the morning and evening check-in, how the back feels and the last days." Style="{StaticResource PageSubtitle}" TextWrapping="Wrap"/>
+            <!-- Rehab profile -->
+            <Border Style="{StaticResource Card}" Margin="0,20,0,12">
+                <StackPanel>
+                    <TextBlock Text="Rehab profile (shared sheet)" Style="{StaticResource SectionTitle}"/>
+                    <CheckBox Style="{StaticResource Switch}" Content="Use the shared rehab sheet: exercises come from it, finished breaks are written back" IsChecked="{Binding Settings.Rehab.Enabled}"/>
+                    <TextBlock Text="After the first sync, apply the preset &#8220;Rehab (from the sheet)&#8221; on the Breaks page (Presets) to use its reminders. The intervals are not medically validated." Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                    <WrapPanel Margin="0,10,0,0">
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="Web app address (ends with /exec)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Settings.Rehab.ExecUrl, UpdateSourceTrigger=PropertyChanged}" Width="340" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="Secret (stored encrypted for this Windows user)" Style="{StaticResource FieldLabel}"/>
+                            <StackPanel Orientation="Horizontal">
+                                <PasswordBox x:Name="RehabSecret" Width="200"/>
+                                <Button Content="Save secret" Click="SaveRehabSecret_Click" Margin="8,0,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="Device name in the journal" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Settings.Rehab.DeviceName, UpdateSourceTrigger=PropertyChanged}" Width="120" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </WrapPanel>
+                    <CheckBox Style="{StaticResource Switch}" Content="Morning and evening check-in on this computer (pain, feeling, medicines)" IsChecked="{Binding Settings.Rehab.CheckinsEnabled}" Margin="0,6,0,0"/>
+                    <WrapPanel Margin="0,6,0,0">
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="Morning at (HH:MM)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Settings.Rehab.MorningTime, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="Evening at (HH:MM)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Settings.Rehab.EveningTime, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="Ask again after (min)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Settings.Rehab.CheckinRepeatMinutes, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </WrapPanel>
+                    <TextBlock Text="A check-in waits during calls and meetings, comes back until answered, and stops when you answer it on the phone or another laptop." Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                    <Button Content="Sync now" Command="{Binding SyncRehabCommand}" HorizontalAlignment="Left" Margin="0,6,0,0"/>
+                    <TextBlock Text="{Binding Controller.RehabStatus}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Pain note and warning signs -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="{Binding PainTitle}" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="{Binding PainHint}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <ItemsControl ItemsSource="{Binding PainScores}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding}" Width="38" Margin="0,0,6,6"
+                                        Command="{Binding DataContext.SetPainCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding PainSaved}" Style="{StaticResource Hint}"/>
+                    <TextBlock Text="On this computer" Style="{StaticResource Hint}" Margin="0,8,0,0"/>
+                    <ItemsControl ItemsSource="{Binding PainDays}" Margin="0,6,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate><TextBlock Text="{Binding}" Style="{StaticResource Hint}" Margin="0,1,0,1"/></DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding AlarmTitle}" FontWeight="SemiBold" Margin="0,14,0,2"/>
+                    <TextBlock Text="{Binding AlarmText}" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Shared journal -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Last days (shared journal)" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="Phone and laptops together: pain, exercises, skipped ones, medicines, steps." Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <ItemsControl ItemsSource="{Binding JournalDays}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate><TextBlock Text="{Binding}" Style="{StaticResource Hint}" Margin="0,1,0,1"/></DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding JournalStatus}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                    <Button Content="Refresh" Command="{Binding RefreshCommand}" HorizontalAlignment="Left" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

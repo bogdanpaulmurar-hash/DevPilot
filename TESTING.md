@@ -2,6 +2,14 @@
 
 Manual test steps per version (what you do → what should happen). Automated tests run in GitHub Actions.
 
+## 2.41.0 — Rehab page
+
+1. The menu has *Rehab* right after *Breaks*. The Breaks page no longer has the Rehab profile and back-feel cards.
+2. Rehab: sheet address, secret and check-in times are as before (values kept); *Sync now* still reads the exercises.
+3. Tap a 0-10 button → "saved" line; with the sheet on, the phone app (or the sheet) shows a `durere` row from `laptop`; offline, it is sent later.
+4. *Last days (shared journal)* lists today and earlier days with pain / exercises / skipped / medicines / steps; *Refresh* reads again; with the sheet off it says how to switch it on.
+5. Switch the language of the break screens → the back-feel texts change language.
+
 ## 2.40.2 — Rehab card on top
 
 1. Breaks page: the card *Rehab profile (shared sheet)* is right under the status block, before *Language of the break screens*; everything else is unchanged.

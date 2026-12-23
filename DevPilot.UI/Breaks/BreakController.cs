@@ -239,6 +239,24 @@ public sealed class BreakController : ObservableObject
         : !_rehab.Configured ? (_rehab.HasSecret ? "Enter the address of the sheet's web app." : "Save the secret and enter the address of the sheet's web app.")
         : string.IsNullOrEmpty(_rehabStatus) ? "Waiting for the first sync…" : _rehabStatus;
 
+    /// <summary>A "how does the back feel" note: kept locally, and sent to the shared journal when the rehab profile is on.</summary>
+    public void AddPainNote(int score)
+    {
+        var now = DateTime.Now;
+        Pain.Add(score, now);
+        if (!Settings.Rehab.Enabled || !_rehab.Configured) return;
+        _rehab.QueuePain(Settings, score, now);
+        Task.Run(() => { try { _rehab.Flush(); } catch (Exception ex) { _log.LogDebug(ex, "Rehab flush failed"); } });
+    }
+
+    /// <summary>The last days of the shared journal (blocking; call from a background thread). Null when offline or not set up.</summary>
+    public IReadOnlyList<RehabDay>? FetchRehabDays()
+    {
+        if (!Settings.Rehab.Enabled || !_rehab.Configured) return null;
+        try { return _rehab.FetchDays(DateTime.Now); }
+        catch (Exception ex) { _log.LogDebug(ex, "Rehab journal read failed"); return null; }
+    }
+
     public void SaveRehabSecret(string secret)
     {
         try { _rehab.SaveSecret(secret); _rehabStatus = string.Empty; }

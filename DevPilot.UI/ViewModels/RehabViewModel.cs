@@ -1,0 +1,97 @@
+using System.Collections.ObjectModel;
+using System.Windows;
+using System.Windows.Input;
+using DevPilot.Core.Breaks;
+using DevPilot.Core.Interfaces;
+using DevPilot.Core.Rehab;
+using DevPilot.Models;
+using DevPilot.UI.Breaks;
+using DevPilot.UI.Mvvm;
+
+namespace DevPilot.UI.ViewModels;
+
+/// <summary>The Rehab page: the shared sheet, the check-ins, the back-feel note and the last days of the shared journal.</summary>
+public sealed class RehabViewModel : ObservableObject
+{
+    private readonly IConfigStore _config;
+    private string _painSaved = string.Empty;
+    private string _journalStatus = string.Empty;
+    private bool _loading;
+
+    public RehabViewModel(IConfigStore config, BreakController controller)
+    {
+        _config = config;
+        Controller = controller;
+        SyncRehabCommand = new RelayCommand(() => { Controller.SyncRehab(); RefreshJournal(); });
+        RefreshCommand = new RelayCommand(RefreshJournal);
+        SetPainCommand = new RelayCommand((object? p) =>
+        {
+            var score = p is int i ? i : int.TryParse(p?.ToString(), out var n) ? n : 0;
+            Controller.AddPainNote(score);
+            PainSaved = BreakText.Get(Settings.Language, "painSaved", score);
+            BuildLocalPain();
+            if (Settings.Rehab.Enabled) RefreshJournal();
+        });
+        Controller.HistoryChanged += (_, _) => Application.Current?.Dispatcher.BeginInvoke(BuildLocalPain);
+        _config.Changed += (_, _) => Application.Current?.Dispatcher.BeginInvoke(() =>
+        {
+            OnPropertyChanged(nameof(PainTitle));
+            OnPropertyChanged(nameof(PainHint));
+            OnPropertyChanged(nameof(AlarmTitle));
+            OnPropertyChanged(nameof(AlarmText));
+        });
+        BuildLocalPain();
+        RefreshJournal();
+    }
+
+    public BreakController Controller { get; }
+    public BreakSettings Settings => _config.Current.Breaks;
+
+    public ICommand SyncRehabCommand { get; }
+    public ICommand RefreshCommand { get; }
+    public ICommand SetPainCommand { get; }
+
+    /// <summary>Called by the page with the typed secret; it is stored encrypted and never shown again.</summary>
+    public void SaveRehabSecret(string secret) => Controller.SaveRehabSecret(secret);
+
+    public IReadOnlyList<int> PainScores { get; } = Enumerable.Range(0, 11).ToList();
+    public string PainSaved { get => _painSaved; private set => Set(ref _painSaved, value); }
+    public string PainTitle => BreakText.Get(Settings.Language, "painTitle");
+    public string PainHint => BreakText.Get(Settings.Language, "painHint");
+    public string AlarmTitle => BreakText.Get(Settings.Language, "alarmTitle");
+    public string AlarmText => BreakText.Get(Settings.Language, "alarmText");
+
+    /// <summary>Pain notes kept on this computer, by day.</summary>
+    public ObservableCollection<string> PainDays { get; } = [];
+
+    /// <summary>The last days of the shared journal (phone and laptops together).</summary>
+    public ObservableCollection<string> JournalDays { get; } = [];
+    public string JournalStatus { get => _journalStatus; private set => Set(ref _journalStatus, value); }
+
+    public void BuildLocalPain()
+    {
+        PainDays.Clear();
+        foreach (var d in Controller.Pain.Recent(DateTime.Now, 7)) PainDays.Add(PainLog.Describe(d, Settings.Language));
+    }
+
+    /// <summary>Reads the shared journal in the background and fills <see cref="JournalDays"/> on the UI thread.</summary>
+    public void RefreshJournal()
+    {
+        if (_loading) return;
+        if (!Settings.Rehab.Enabled) { JournalDays.Clear(); JournalStatus = "Switch on the shared rehab sheet above to see the journal here."; return; }
+        _loading = true;
+        JournalStatus = "Reading the journal…";
+        Task.Run(() =>
+        {
+            var days = Controller.FetchRehabDays();
+            Application.Current?.Dispatcher.BeginInvoke(() =>
+            {
+                _loading = false;
+                if (days is null) { JournalStatus = "The journal could not be read (offline, or the address and secret are not set)."; return; }
+                JournalDays.Clear();
+                foreach (var d in days) JournalDays.Add(RehabJournal.Describe(d));
+                JournalStatus = days.Count == 0 ? "No entries in the last 7 days." : $"Last 7 days · read {DateTime.Now:HH:mm}";
+            });
+        });
+    }
+}
