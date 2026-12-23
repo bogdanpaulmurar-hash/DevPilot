@@ -81,7 +81,7 @@ public partial class CheckinWindow : Window
         ZonesExpander.Visibility = Visibility.Visible;
         foreach (var zone in RehabBody.PainZones)
         {
-            var box = new CheckBox { Content = zone.Name, Margin = new Thickness(0, 0, 14, 3) };
+            var box = new CheckBox { Content = zone.Label(_lang), Margin = new Thickness(0, 0, 14, 3) };
             _zoneBoxes.Add((zone, box));
             ZonesPanel.Children.Add(box);
         }

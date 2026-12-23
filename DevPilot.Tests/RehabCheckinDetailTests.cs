@@ -18,6 +18,17 @@ public class RehabCheckinDetailTests
     }
 
     [Fact]
+    public void Zone_labels_follow_the_screen_language_but_the_journal_keeps_the_phone_text()
+    {
+        var z = RehabBody.PainZones.Single(x => x.Id == 5);
+        Assert.Equal("fesă stângă", z.Label("ro"));
+        Assert.Equal("buttock, left", z.Label("en"));
+        Assert.Equal("buttock, left", z.Label(null));
+        Assert.All(RehabBody.PainZones, x => Assert.NotEmpty(x.English));
+        Assert.Contains("5 fesă stângă", RehabBody.PainSummary([5]));
+    }
+
+    [Fact]
     public void The_comment_lists_medicines_by_name_then_zones_numbness_steps_and_note()
     {
         var a = new CheckinAnswer(4, "Bine", null, "4 200", "ok", null, null, ["Med A", "Med B (seara)"], [4, 5], 5, RehabBody.Right);

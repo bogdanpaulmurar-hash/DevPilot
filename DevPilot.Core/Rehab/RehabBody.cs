@@ -3,33 +3,37 @@ using System.Text.Json;
 namespace DevPilot.Core.Rehab;
 
 /// <summary>A pain zone on the back of the body. Names are the ones the phone app writes, so both read alike.</summary>
-public sealed record PainZone(int Id, string Name, bool Left, bool Right);
+public sealed record PainZone(int Id, string Name, bool Left, bool Right, string English = "")
+{
+    /// <summary>The name to show on screen: English unless the break language is Romanian. The journal always gets <see cref="Name"/>.</summary>
+    public string Label(string? language) => string.Equals(language, "ro", StringComparison.OrdinalIgnoreCase) || English.Length == 0 ? Name : English;
+}
 
 /// <summary>The zones and the journal text for pain and numbness, in the format of the phone app.</summary>
 public static class RehabBody
 {
     public static readonly IReadOnlyList<PainZone> PainZones =
     [
-        new(1, "spate sus", false, false),
-        new(2, "lombar stânga", true, false),
-        new(3, "lombar dreapta", false, true),
-        new(4, "centru lombar / sacru", false, false),
-        new(5, "fesă stângă", true, false),
-        new(6, "fesă dreaptă", false, true),
-        new(7, "coapsă spate stânga", true, false),
-        new(8, "coapsă exterior stânga", true, false),
-        new(9, "coapsă spate dreapta", false, true),
-        new(10, "coapsă exterior dreapta", false, true),
-        new(11, "spatele genunchiului stâng", true, false),
-        new(12, "spatele genunchiului drept", false, true),
-        new(13, "gambă spate stânga", true, false),
-        new(14, "gambă exterior stânga", true, false),
-        new(15, "gambă spate dreapta", false, true),
-        new(16, "gambă exterior dreapta", false, true),
-        new(17, "gleznă / călcâi stânga", true, false),
-        new(18, "gleznă / călcâi dreapta", false, true),
-        new(19, "talpă / picior stânga", true, false),
-        new(20, "talpă / picior dreapta", false, true),
+        new(1, "spate sus", false, false, "upper back"),
+        new(2, "lombar stânga", true, false, "lower back, left"),
+        new(3, "lombar dreapta", false, true, "lower back, right"),
+        new(4, "centru lombar / sacru", false, false, "lower back centre / sacrum"),
+        new(5, "fesă stângă", true, false, "buttock, left"),
+        new(6, "fesă dreaptă", false, true, "buttock, right"),
+        new(7, "coapsă spate stânga", true, false, "thigh back, left"),
+        new(8, "coapsă exterior stânga", true, false, "thigh outer side, left"),
+        new(9, "coapsă spate dreapta", false, true, "thigh back, right"),
+        new(10, "coapsă exterior dreapta", false, true, "thigh outer side, right"),
+        new(11, "spatele genunchiului stâng", true, false, "back of the knee, left"),
+        new(12, "spatele genunchiului drept", false, true, "back of the knee, right"),
+        new(13, "gambă spate stânga", true, false, "calf back, left"),
+        new(14, "gambă exterior stânga", true, false, "calf outer side, left"),
+        new(15, "gambă spate dreapta", false, true, "calf back, right"),
+        new(16, "gambă exterior dreapta", false, true, "calf outer side, right"),
+        new(17, "gleznă / călcâi stânga", true, false, "ankle / heel, left"),
+        new(18, "gleznă / călcâi dreapta", false, true, "ankle / heel, right"),
+        new(19, "talpă / picior stânga", true, false, "sole / foot, left"),
+        new(20, "talpă / picior dreapta", false, true, "sole / foot, right"),
     ];
 
     public const string Left = "stânga";
