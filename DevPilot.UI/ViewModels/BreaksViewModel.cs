@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Input;
 using DevPilot.Core.Breaks;
 using DevPilot.Core.Interfaces;
+using DevPilot.Core.Rehab;
 using DevPilot.Models;
 using DevPilot.UI.Breaks;
 using DevPilot.UI.Mvvm;
@@ -217,6 +218,8 @@ public sealed class BreaksViewModel : ObservableObject, IPage
     public ICommand DeletePresetCommand { get; }
     public ICommand TakeBreakCommand { get; }
     public ICommand PauseHourCommand { get; }
+    public ICommand MeetingHourCommand { get; }
+    public ICommand MeetingEndCommand { get; }
     public ICommand PauseTodayCommand { get; }
     public ICommand ResumeCommand { get; }
     public ICommand IdentifyCommand { get; }
@@ -280,6 +283,8 @@ public sealed class BreaksViewModel : ObservableObject, IPage
         PauseHourCommand = new RelayCommand(() => Controller.PauseFor(TimeSpan.FromHours(1)));
         PauseTodayCommand = new RelayCommand(() => Controller.PauseFor(null));
         ResumeCommand = new RelayCommand(Controller.Resume);
+        MeetingHourCommand = new RelayCommand(() => Controller.StartMeeting(TimeSpan.FromHours(1)));
+        MeetingEndCommand = new RelayCommand(Controller.EndMeeting);
         IdentifyCommand = new RelayCommand(Controller.IdentifyMonitors);
         RefreshScreensCommand = new RelayCommand(BuildScreens);
         RestoreSuggestionsCommand = new RelayCommand(() =>
@@ -290,12 +295,26 @@ public sealed class BreaksViewModel : ObservableObject, IPage
             BuildExercises();
             BuildRules();
         });
+        ApplyProgramCommand = new RelayCommand(() =>
+        {
+            var preset = RehabSheet.RebuildPreset(Settings);
+            BreakCatalog.ApplyPreset(Settings, preset);
+            _config.Touch(ConfigArea.Breaks);
+            ProgramStatus = Settings.Rehab.DeskPool.Count == 0
+                ? "No exercises yet: press Sync now first."
+                : $"Rehab reminders are on: change position every {preset.Rules[0].EveryMinutes} min, exercise break every {preset.Rules[1].EveryMinutes} min ({preset.Rules[1].ExerciseIds.Count} exercises each, rotating).";
+        });
         Controller.HistoryChanged += (_, _) => BuildHistory();
         _config.Changed += (_, a) => { if (a == ConfigArea.All) Application.Current.Dispatcher.BeginInvoke(OnShown); };
         OnShown();
     }
 
     public BreakSettings Settings => _config.Current.Breaks;
+
+    public ICommand ApplyProgramCommand { get; }
+    private string _programStatus = string.Empty;
+    public string ProgramStatus { get => _programStatus; private set => Set(ref _programStatus, value); }
+
 
     public BreakPresetVM? SelectedPreset
     {

@@ -23,6 +23,8 @@
                     <WrapPanel Margin="0,12,0,0">
                         <Button Style="{StaticResource AccentButton}" Content="Take a break now" Command="{Binding TakeBreakCommand}" Margin="0,0,8,6"/>
                         <Button Content="Pause 1 hour" Command="{Binding PauseHourCommand}" Margin="0,0,8,6"/>
+                        <Button Content="I'm in a meeting (1 h)" Command="{Binding MeetingHourCommand}" Margin="0,0,8,6" ToolTip="Use it when the call or the meeting is not detected: reminders wait for one hour, or until you press Meeting over"/>
+                        <Button Content="Meeting over" Command="{Binding MeetingEndCommand}" Margin="0,0,8,6"/>
                         <Button Content="Pause for today" Command="{Binding PauseTodayCommand}" Margin="0,0,8,6"/>
                         <Button Style="{StaticResource GhostButton}" Content="Resume" Command="{Binding ResumeCommand}" Margin="0,0,8,6"
                                 Visibility="{Binding Controller.IsPaused, Converter={StaticResource BoolToVis}}"/>
@@ -33,6 +35,32 @@
             </Border>
 
             <!-- Language of the break screens -->
+            <!-- Rehab programme in the breaks -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Rehab exercises in the breaks" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="Exercises from the rehab sheet in the break reminders: a short change of position and an exercise break that rotates through the desk and chair exercises below (physio package first). A reminder waits during calls and meetings, and two close ones are merged, so they never pile up." Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <WrapPanel>
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="Change position every (min)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Settings.Rehab.PostureEveryMinutes, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="Exercise break every (min)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Settings.Rehab.ExerciseEveryMinutes, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="Exercises per break (1-6)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Settings.Rehab.ExercisesPerBreak, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </WrapPanel>
+                    <Button Content="Use the rehab programme now" Command="{Binding ApplyProgramCommand}" HorizontalAlignment="Left" Margin="0,2,0,0" ToolTip="Replaces the current reminders on the Breaks page with these two; the old ones stay available as presets"/>
+                    <TextBlock Text="{Binding ProgramStatus}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                    <TextBlock Text="The list of exercises used in these breaks is on the Rehab page." Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                    <TextBlock Text="After changing the intervals or switching exercises on the Rehab page, press the button again. The break screen shows the animation when the exercise has one." Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+
             <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                 <StackPanel>
                     <TextBlock Text="Language of the break screens" Style="{StaticResource SectionTitle}"/>

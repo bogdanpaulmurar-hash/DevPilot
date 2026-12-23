@@ -106,7 +106,21 @@ public sealed class BreakController : ObservableObject
 
     // ── Status for the page and the tray ─────────────────────────────────
     public IReadOnlyList<string> CallApps => _callApps;
-    public bool InCall => _callApps.Count > 0;
+    public bool InCall => _callApps.Count > 0 || InManualMeeting;
+
+    // "I'm in a meeting": for when the call or the calendar is not detected. Runtime only, ends by itself.
+    private DateTime? _meetingUntil;
+    public bool InManualMeeting => _meetingUntil is { } u && DateTime.Now < u;
+    public void StartMeeting(TimeSpan span)
+    {
+        _meetingUntil = DateTime.Now + span;
+        Changed();
+    }
+    public void EndMeeting()
+    {
+        _meetingUntil = null;
+        Changed();
+    }
 
     public string Status
     {
@@ -129,7 +143,8 @@ public sealed class BreakController : ObservableObject
         }
     }
 
-    public string CallStatus => !Settings.DetectCalls ? T("callsOff")
+    public string CallStatus => InManualMeeting ? T("manualMeeting", _meetingUntil!.Value.ToString("HH:mm"))
+        : !Settings.DetectCalls ? T("callsOff")
         : InCall ? T("inCall", string.Join(", ", _callApps))
         : T("noCall");
 
@@ -234,7 +249,7 @@ public sealed class BreakController : ObservableObject
             Task.Run(() => { try { _rehab.Flush(); } catch (Exception ex) { _log.LogDebug(ex, "Rehab flush failed"); } });
         // the next break of that reminder shows the next exercises of the pool
         if (Settings.Rehab.Enabled && entry.Outcome is (BreakOutcome.Completed or BreakOutcome.Skipped)
-            && Settings.Rules.FirstOrDefault(r => r.Name == entry.Rule) is { } finished && RehabRotation.Rotate(finished, Settings.Rehab))
+            && Settings.Rules.FirstOrDefault(r => r.Name == entry.Rule) is { } finished && RehabRotation.Rotate(finished, Settings.Rehab, RehabSheet.ActivePool(Settings)))
             _config.Touch(ConfigArea.Breaks);
     }
 

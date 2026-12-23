@@ -41,7 +41,9 @@ public sealed class RehabViewModel : ObservableObject
             OnPropertyChanged(nameof(PainHint));
             OnPropertyChanged(nameof(AlarmTitle));
             OnPropertyChanged(nameof(AlarmText));
+            BuildExercises();
         });
+        BuildExercises();
         BuildLocalPain();
         RefreshJournal();
     }
@@ -69,6 +71,25 @@ public sealed class RehabViewModel : ObservableObject
 
     /// <summary>Pain notes kept on this computer, by day.</summary>
     public ObservableCollection<string> PainDays { get; } = [];
+
+    /// <summary>The desk exercises of the sheet that rehab breaks rotate through; each can be switched off.</summary>
+    public ObservableCollection<BreakExercise> DeskExercises { get; } = [];
+    private string _exerciseSummary = string.Empty;
+    public string ExerciseSummary { get => _exerciseSummary; private set => Set(ref _exerciseSummary, value); }
+
+    private void BuildExercises()
+    {
+        var wanted = Settings.Rehab.DeskPool.Select(id => Settings.Exercises.FirstOrDefault(e => e.Id == id)).OfType<BreakExercise>().ToList();
+        if (!wanted.SequenceEqual(DeskExercises))
+        {
+            DeskExercises.Clear();
+            foreach (var e in wanted) DeskExercises.Add(e);
+        }
+        int others = Settings.Exercises.Count(e => e.Id.StartsWith(RehabSheet.IdPrefix, StringComparison.Ordinal)) - wanted.Count;
+        ExerciseSummary = wanted.Count == 0
+            ? "No exercises yet: switch on the sheet above and press Sync now."
+            : $"{wanted.Count} for the desk or chair" + (others > 0 ? $" · {others} more from the sheet are for home (not used in breaks)" : string.Empty);
+    }
 
     /// <summary>The last days of the shared journal (phone and laptops together).</summary>
     public ObservableCollection<string> JournalDays { get; } = [];

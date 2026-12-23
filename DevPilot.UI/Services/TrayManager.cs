@@ -174,6 +174,9 @@ public sealed class TrayManager : IDisposable
         yield return _breaks.IsPaused
             ? FlyoutItem.Action("Resume break reminders", Glyphs.Play, () => _breaks.Resume())
             : FlyoutItem.Action("Pause break reminders for 1 hour", Glyphs.Clock, () => _breaks.PauseFor(TimeSpan.FromHours(1)));
+        yield return _breaks.InManualMeeting
+            ? FlyoutItem.Action("Meeting over: reminders back", Glyphs.Play, () => _breaks.EndMeeting())
+            : FlyoutItem.Action("I'm in a meeting (1 hour)", Glyphs.Clock, () => _breaks.StartMeeting(TimeSpan.FromHours(1)));
     }
 
     public void Dispose()

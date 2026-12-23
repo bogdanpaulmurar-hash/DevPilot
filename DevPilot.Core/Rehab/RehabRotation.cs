@@ -29,10 +29,12 @@ public static class RehabRotation
         rule.ExerciseIds.Count > 0 && pool.Count > rule.ExerciseIds.Count && rule.ExerciseIds.All(pool.Contains);
 
     /// <summary>Moves the rule on to the next exercises; false when it does not apply.</summary>
-    public static bool Rotate(BreakRule rule, RehabSettings rehab)
+    public static bool Rotate(BreakRule rule, RehabSettings rehab, IReadOnlyList<string>? pool = null)
     {
-        if (!Applies(rule, rehab.DeskPool)) return false;
-        rule.ExerciseIds = Next(rehab.DeskPool, rule.ExerciseIds, rule.ExerciseIds.Count);
+        pool ??= rehab.DeskPool;
+        // the rule belongs to the rehab pool even when some of its exercises were switched off since
+        if (rule.ExerciseIds.Count == 0 || pool.Count <= rule.ExerciseIds.Count || !rule.ExerciseIds.All(rehab.DeskPool.Contains)) return false;
+        rule.ExerciseIds = Next(pool, rule.ExerciseIds, rule.ExerciseIds.Count);
         return true;
     }
 }
