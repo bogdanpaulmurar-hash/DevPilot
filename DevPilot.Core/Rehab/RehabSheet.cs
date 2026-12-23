@@ -84,20 +84,31 @@ public static class RehabSheet
 
         // every desk exercise of the sheet (the kinetotherapist's package first, then the ones added in the phone app);
         // one break shows a few of them and each finished break moves on, see RehabRotation
-        var pool = items.Where(IsDesk).OrderByDescending(i => i.Package).Select(i => IdPrefix + i.Code).ToList();
-        s.Rehab.DeskPool = pool;
-        var desk = pool.Take(Math.Clamp(s.Rehab.ExercisesPerBreak, 1, 6)).ToList();
-        s.Presets.RemoveAll(p => p.Id == PresetId);
-        s.Presets.Add(new BreakPreset
+        s.Rehab.DeskPool = items.Where(IsDesk).OrderByDescending(i => i.Package).Select(i => IdPrefix + i.Code).ToList();
+        RebuildPreset(s);
+    }
+
+    /// <summary>The desk pool without the exercises the user switched off.</summary>
+    public static List<string> ActivePool(BreakSettings s) =>
+        s.Rehab.DeskPool.Where(id => s.Exercises.Any(e => e.Id == id && e.Enabled)).ToList();
+
+    /// <summary>(Re)creates the "Rehab (from the sheet)" preset from the active pool and the intervals of the rehab settings.</summary>
+    public static BreakPreset RebuildPreset(BreakSettings s)
+    {
+        var desk = ActivePool(s).Take(Math.Clamp(s.Rehab.ExercisesPerBreak, 1, 6)).ToList();
+        var preset = new BreakPreset
         {
             Id = PresetId,
             Name = "Rehab (from the sheet)",
             Rules =
             [
-                new BreakRule { Id = IdPrefix + "pos", Name = "Change position", Kind = BreakKind.Posture, EveryMinutes = 20, DurationMinutes = 1, Display = BreakDisplay.Card },
-                new BreakRule { Id = IdPrefix + "break", Name = "Rehab break", Kind = BreakKind.Exercise, EveryMinutes = 40, DurationMinutes = 5, AutoDuration = desk.Count > 0, ExerciseIds = desk },
+                new BreakRule { Id = IdPrefix + "pos", Name = "Change position", Kind = BreakKind.Posture, EveryMinutes = Math.Clamp(s.Rehab.PostureEveryMinutes, 5, 240), DurationMinutes = 1, Display = BreakDisplay.Card },
+                new BreakRule { Id = IdPrefix + "break", Name = "Rehab break", Kind = BreakKind.Exercise, EveryMinutes = Math.Clamp(s.Rehab.ExerciseEveryMinutes, 5, 240), DurationMinutes = 5, AutoDuration = desk.Count > 0, ExerciseIds = desk },
             ],
-        });
+        };
+        s.Presets.RemoveAll(p => p.Id == PresetId);
+        s.Presets.Add(preset);
+        return preset;
     }
 
     private static bool IsDesk(RehabExercise i) =>

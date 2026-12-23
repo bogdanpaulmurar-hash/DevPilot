@@ -57,6 +57,40 @@
                 </StackPanel>
             </Border>
 
+            <!-- Rehab programme in the breaks -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Rehab in the breaks" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="The rehab programme replaces the general reminders: a short change of position and an exercise break that rotates through the desk and chair exercises below (physio package first). A reminder waits during calls and meetings, and two close ones are merged, so they never pile up." Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <WrapPanel>
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="Change position every (min)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Settings.Rehab.PostureEveryMinutes, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="Exercise break every (min)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Settings.Rehab.ExerciseEveryMinutes, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,18,6">
+                            <TextBlock Text="Exercises per break (1-6)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Settings.Rehab.ExercisesPerBreak, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </WrapPanel>
+                    <Button Content="Use the rehab programme now" Command="{Binding ApplyProgramCommand}" HorizontalAlignment="Left" Margin="0,2,0,0" ToolTip="Replaces the current reminders on the Breaks page with these two; the old ones stay available as presets"/>
+                    <TextBlock Text="{Binding ProgramStatus}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                    <TextBlock Text="Exercises used in breaks" FontWeight="SemiBold" Margin="0,12,0,2"/>
+                    <TextBlock Text="{Binding ExerciseSummary}" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                    <ItemsControl ItemsSource="{Binding DeskExercises}" Margin="0,4,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Style="{StaticResource Switch}" Content="{Binding Name}" IsChecked="{Binding Enabled}" Margin="0,2,0,2"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="After changing the intervals or the exercises press the button again. The break screen shows the animation when the exercise has one." Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+
             <!-- Pain note and warning signs -->
             <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                 <StackPanel>
