@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.40.0
 - **Breaks: notices and check-ins in a chosen corner (default top left).** New setting *Corner for notices and check-ins* on the Breaks page moves the notice before a reminder (Start / +5 / +10 / +15), the countdown card and the rehab check-in card (Send / snooze 5-60 min) to any corner of the work area; it was bottom right before. Tray balloons (Windows toasts) stay where Windows puts them. Not built or tested locally (CI only).
 - **Rehab: a free day is a valid choice of work place.** The journal row `locatie` may say `liber` (written by the phone app); the laptop then stays quiet for the day like at home.
 - **Rehab: choose where you work and where the break reminders go.** The morning check-in on the laptop asks *Office / Home* and, at the office, whether break reminders come on *this laptop* or the *phone*; the choice is written to the journal (`locatie`, `pauze: devpilot | telefon | fara`) and read back by the phone app and by DevPilot on any computer. At home, or when the phone owns the breaks, this computer stays quiet that day (check-ins are not affected). Without a choice nothing changes. Not built or tested locally (CI only).

@@ -2,6 +2,15 @@
 
 Manual test steps per version (what you do → what should happen). Automated tests run in GitHub Actions.
 
+## 2.40.0 — Rehab profile, check-ins, notice corner
+
+1. Update, open *Breaks*: the card *Rehab profile (shared sheet)* is there (below the presets/history). Version shown is 2.40.0.
+2. Tick *Use the shared rehab sheet*, enter the web-app address and secret (*Save secret*), *Sync now* → status says how many exercises were read; they appear in the exercise list as `rehab-…`.
+3. *Presets* → *Rehab (from the sheet)* → *Use this preset*; *Test reminder* on the break shows the sheet exercises.
+4. Check-ins: at 09:00 / 21:00 (or set a near time) a small card asks pain / feeling / medicines; *Send* and the snooze buttons work; the answer shows in the sheet journal.
+5. *Corner for notices and check-ins*: pick another corner → the next notice appears there.
+6. Without the rehab switch nothing of the above shows or runs.
+
 ## 2.39.0 — pull waits for the synced drive
 
 1. Repositories page → *Automatic pull* card: the switch *Wait until a synced drive… has finished writing a clone* is on, quiet time 120 s.
