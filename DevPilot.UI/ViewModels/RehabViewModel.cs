@@ -23,7 +23,7 @@ public sealed class RehabViewModel : ObservableObject
         _config = config;
         Controller = controller;
         SyncRehabCommand = new RelayCommand(() => { Controller.SyncRehab(); RefreshJournal(); });
-        RefreshCommand = new RelayCommand(RefreshJournal);
+        RefreshCommand = new RelayCommand(() => { RefreshJournal(); RefreshToday(); });
         OpenMorningCommand = new RelayCommand(() => CheckinStatus = Controller.OpenCheckin(false));
         OpenEveningCommand = new RelayCommand(() => CheckinStatus = Controller.OpenCheckin(true));
         SetPainCommand = new RelayCommand((object? p) =>
@@ -46,6 +46,7 @@ public sealed class RehabViewModel : ObservableObject
         BuildExercises();
         BuildLocalPain();
         RefreshJournal();
+        RefreshToday();
     }
 
     public BreakController Controller { get; }
@@ -91,6 +92,33 @@ public sealed class RehabViewModel : ObservableObject
             : $"{wanted.Count} for the desk or chair" + (others > 0 ? $" · {others} more from the sheet are for home (not used in breaks)" : string.Empty);
     }
 
+    /// <summary>Today's medicine doses and physio package, each tickable; read from the journal so phone ticks show here.</summary>
+    public ObservableCollection<TodayItemVM> TodayItems { get; } = [];
+    private string _todayStatus = string.Empty;
+    public string TodayStatus { get => _todayStatus; private set => Set(ref _todayStatus, value); }
+    private bool _todayLoading;
+
+    public void RefreshToday()
+    {
+        if (_todayLoading) return;
+        if (!Settings.Rehab.Enabled) { TodayItems.Clear(); TodayStatus = "Switch on the shared rehab sheet above to see today's list."; return; }
+        _todayLoading = true;
+        TodayStatus = "Reading today…";
+        Task.Run(() =>
+        {
+            var items = Controller.FetchRehabToday();
+            Application.Current?.Dispatcher.BeginInvoke(() =>
+            {
+                _todayLoading = false;
+                if (items is null) { TodayStatus = "Today's list could not be read (offline, or the address and secret are not set)."; return; }
+                TodayItems.Clear();
+                foreach (var i in items) TodayItems.Add(new TodayItemVM(i, Controller));
+                int open = items.Count(i => i.State == TodayState.Open);
+                TodayStatus = items.Count == 0 ? "Nothing planned in the sheet for today." : $"{items.Count - open} of {items.Count} done · read {DateTime.Now:HH:mm}";
+            });
+        });
+    }
+
     /// <summary>The last days of the shared journal (phone and laptops together).</summary>
     public ObservableCollection<string> JournalDays { get; } = [];
     public string JournalStatus { get => _journalStatus; private set => Set(ref _journalStatus, value); }
@@ -120,5 +148,41 @@ public sealed class RehabViewModel : ObservableObject
                 JournalStatus = days.Count == 0 ? "No entries in the last 7 days." : $"Last 7 days · read {DateTime.Now:HH:mm}";
             });
         });
+    }
+}
+
+/// <summary>One line of today's list. Pressing a button writes to the journal at once and shows the new state.</summary>
+public sealed class TodayItemVM : ObservableObject
+{
+    private readonly BreakController _controller;
+    private TodayState _state;
+
+    public TodayItemVM(TodayItem item, BreakController controller)
+    {
+        Item = item;
+        _controller = controller;
+        _state = item.State;
+        DoneCommand = new RelayCommand(() => Set(TodayState.Done));
+        PartialCommand = new RelayCommand(() => Set(TodayState.Partial));
+        SkipCommand = new RelayCommand(() => Set(TodayState.Skipped));
+    }
+
+    public TodayItem Item { get; }
+    public string Title => Item.Title;
+    public bool IsMedicine => Item.IsMedicine;
+    public bool IsExercise => !Item.IsMedicine;
+    public bool IsOpen => _state == TodayState.Open;
+    public string StateText => _state switch { TodayState.Done => Item.IsMedicine ? "taken" : "done", TodayState.Partial => "partly", TodayState.Skipped => "skipped", _ => string.Empty };
+    public ICommand DoneCommand { get; }
+    public ICommand PartialCommand { get; }
+    public ICommand SkipCommand { get; }
+
+    private void Set(TodayState state)
+    {
+        if (_state != TodayState.Open) return;
+        _controller.RecordToday(Item, state);
+        _state = state;
+        OnPropertyChanged(nameof(IsOpen));
+        OnPropertyChanged(nameof(StateText));
     }
 }

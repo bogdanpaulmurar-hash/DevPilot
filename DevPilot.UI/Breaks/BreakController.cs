@@ -268,6 +268,23 @@ public sealed class BreakController : ObservableObject
         Task.Run(() => { try { _rehab.Flush(); } catch (Exception ex) { _log.LogDebug(ex, "Rehab flush failed"); } });
     }
 
+    /// <summary>Today's medicines and physio package (blocking; call from a background thread). Null when offline or not set up.</summary>
+    public IReadOnlyList<TodayItem>? FetchRehabToday()
+    {
+        if (!Settings.Rehab.Enabled || !_rehab.Configured) return null;
+        try { return _rehab.FetchToday(DateTime.Now); }
+        catch (Exception ex) { _log.LogDebug(ex, "Rehab today read failed"); return null; }
+    }
+
+    /// <summary>Writes a ticked medicine or exercise to the journal now (retried from the outbox when offline).</summary>
+    public void RecordToday(TodayItem item, TodayState state)
+    {
+        if (!Settings.Rehab.Enabled) return;
+        if (item.IsMedicine) _rehab.QueueMedicine(Settings, item.Key, DateTime.Now);
+        else _rehab.QueueExercise(Settings, item.Key, state, DateTime.Now);
+        Task.Run(() => { try { _rehab.Flush(); } catch (Exception ex) { _log.LogDebug(ex, "Rehab flush failed"); } });
+    }
+
     /// <summary>The last days of the shared journal (blocking; call from a background thread). Null when offline or not set up.</summary>
     public IReadOnlyList<RehabDay>? FetchRehabDays()
     {

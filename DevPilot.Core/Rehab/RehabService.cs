@@ -152,6 +152,26 @@ public sealed class RehabService
         return RehabMeds.ForCheckin(meds, evening, DateOnly.FromDateTime(now), taken);
     }
 
+    /// <summary>Today's medicine doses and physio package with their state from the journal (blocking; null when offline).</summary>
+    public IReadOnlyList<TodayItem>? FetchToday(DateTime now)
+    {
+        var ex = Fetch();
+        if (ex is null) return null;
+        var plan = _gateway.Get("what=meds");
+        var meds = plan is null ? [] : RehabMeds.Parse(plan);
+        return RehabToday.Build(ex, meds, _gateway.Get("limit=400"), DateOnly.FromDateTime(now));
+    }
+
+    /// <summary>Queues a package exercise as done, partly done or skipped, in the phone app's wording.</summary>
+    public void QueueExercise(BreakSettings s, string code, TodayState state, DateTime at) =>
+        _outbox.Add(state == TodayState.Skipped
+            ? RehabSheet.EntryJson("skip", code, "motiv: nefacut", s.Rehab.DeviceName, at)
+            : RehabSheet.EntryJson("exercitiu", code, state == TodayState.Partial ? "facut partial" : "bifat manual", s.Rehab.DeviceName, at));
+
+    /// <summary>Queues a medicine dose as taken.</summary>
+    public void QueueMedicine(BreakSettings s, string key, DateTime at) =>
+        _outbox.Add(RehabSheet.EntryJson("medicament", key, "luat", s.Rehab.DeviceName, at));
+
     public bool Configured => _gateway.Configured;
     public bool HasSecret => _gateway.HasSecret;
     public void SaveSecret(string secret) => _gateway.SaveSecret(secret);
