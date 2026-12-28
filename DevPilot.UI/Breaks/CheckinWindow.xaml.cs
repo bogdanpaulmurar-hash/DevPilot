@@ -86,7 +86,7 @@ public partial class CheckinWindow : Window
         ZonesPanel.Children.Add(BuildBody());
         NumbLabel.Text = T("ciNumb");
         var numbButtons = new List<ToggleButton>();
-        for (int i = 1; i <= 10; i++)
+        for (int i = 0; i <= 10; i++)
         {
             int value = i;
             var b = Chip(i.ToString(), 34);

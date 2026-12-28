@@ -48,7 +48,7 @@ public static class RehabBody
 
     /// <summary>"stânga; zone: nespecificat; nivel 5/10", as the phone writes it without foot zones.</summary>
     public static string NumbnessSummary(string? side, int? level) =>
-        (side is Left or Right ? side : "nespecificat") + "; zone: nespecificat" + (level is { } l ? $"; nivel {Math.Clamp(l, 1, 10)}/10" : string.Empty);
+        (side is Left or Right ? side : "nespecificat") + "; zone: nespecificat" + (level is { } l ? $"; nivel {Math.Clamp(l, 0, 10)}/10" : string.Empty);
 }
 
 /// <summary>One medicine of the plan (the "medicamente" tab). Only what the check-in needs.</summary>
