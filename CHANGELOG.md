@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.52.0
+- **Rehab check-in: how you worked at home.** The evening questions of a home-work day now ask the position first (on a chair / lying down on the floor or bed / other), then for how long, with *deloc* (not at all) as a choice; the pain/numbness onset question applies to any position. The journal row `sedere` now reads `poz: <position>; aparitie: <when>` (the earlier text was `scaun acasa; ...`). No new sheet column, so the sheet script needs no redeploy.
+
 ## 2.51.0
 - **Rehab check-in: foot map for numbness, more realistic pictures.** After choosing the side, the foot is drawn from below, the side and above (same 28 zones and numbering as the phone); the zones go in the journal row as on the phone. The body and foot pictures now have shading, hair, soft anatomy lines and zones that follow the body instead of floating circles. Tests: `FootFigureTests`. Not run on Windows (CI builds only).
 

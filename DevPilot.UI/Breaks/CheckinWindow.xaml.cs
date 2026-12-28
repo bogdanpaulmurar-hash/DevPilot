@@ -32,6 +32,7 @@ public partial class CheckinWindow : Window
     private readonly bool _medList;
     private string? _sitDuration;
     private string? _sitOnset;
+    private string? _sitPosition;
 
     public CheckinWindow(string language, bool evening, Action<CheckinAnswer> onSend, Action<int> onLater, IReadOnlyList<string>? medicines = null, bool askSitting = false)
     {
@@ -125,10 +126,18 @@ public partial class CheckinWindow : Window
 
         if (askSitting)
         {
-            SitLabel.Text = T("ciSit"); SitOnsetLabel.Text = T("ciSitOnset");
+            SitPosLabel.Text = T("ciSitPos"); SitLabel.Text = T("ciSit"); SitOnsetLabel.Text = T("ciSitOnset");
+            SitPosLabel.Visibility = SitPosPanel.Visibility = Visibility.Visible;
             SitLabel.Visibility = SitPanel.Visibility = SitOnsetLabel.Visibility = SitOnsetPanel.Visibility = Visibility.Visible;
+            var posButtons = new List<ToggleButton>();
+            foreach (var (key, stored) in new[] { ("ciPosChair", "scaun"), ("ciPosLying", "intins (covor / pat)"), ("ciPosOther", "altfel") })
+            {
+                var b = Chip(T(key), 0); var v = stored;
+                b.Click += (_, _) => { _sitPosition = v; Only(posButtons, b); };
+                posButtons.Add(b); SitPosPanel.Children.Add(b);
+            }
             var durButtons = new List<ToggleButton>();
-            foreach (var d in new[] { "sub 1 h", "1-2 h", "2-4 h", "4-6 h", "peste 6 h" })
+            foreach (var d in new[] { "deloc", "sub 1 h", "1-2 h", "2-4 h", "4-6 h", "peste 6 h" })
             {
                 var b = Chip(d, 0); var v = d;
                 b.Click += (_, _) => { _sitDuration = v; Only(durButtons, b); };
@@ -388,7 +397,7 @@ public partial class CheckinWindow : Window
         var zones = RehabBody.PainZones.Where(z => _zones.Contains(z.Id)).Select(z => z.Id).ToList();
         var taken = _medList ? _medBoxes.Where(b => b.IsChecked == true).Select(b => (string)b.Content).ToList() : null;
         var answer = new CheckinAnswer(_pain.Value, _feeling, _medList ? null : _meds, _evening ? StepsBox.Text : string.Empty, NoteBox.Text, _evening ? null : _place, _evening ? null : _notify,
-            taken, zones, _numbness, _numbness is null ? null : _numbSide, _sitDuration, _sitOnset, _numbZones.ToList());
+            taken, zones, _numbness, _numbness is null ? null : _numbSide, _sitDuration, _sitOnset, _numbZones.ToList(), _sitPosition);
         Close();
         _onSend(answer);
     }
