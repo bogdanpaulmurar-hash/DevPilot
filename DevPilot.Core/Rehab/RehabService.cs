@@ -113,8 +113,8 @@ public sealed class RehabService
             _outbox.Add(RehabSheet.EntryJson("medicament", med, "luat la check-in", s.Rehab.DeviceName, at));
         if (a.PainZones is { Count: > 0 } zones)
             _outbox.Add(RehabSheet.EntryJson(RehabJournal.PainType, a.Pain.ToString(), RehabBody.PainSummary(zones) + "; la check-in", s.Rehab.DeviceName, at));
-        if (a.Numbness is not null || a.NumbnessSide is not null)
-            _outbox.Add(RehabSheet.EntryJson("amorteala", a.Numbness?.ToString() ?? string.Empty, RehabBody.NumbnessSummary(a.NumbnessSide, a.Numbness) + "; la check-in", s.Rehab.DeviceName, at));
+        if (a.Numbness is not null || a.NumbnessSide is not null || a.NumbnessZones is { Count: > 0 })
+            _outbox.Add(RehabSheet.EntryJson("amorteala", a.Numbness?.ToString() ?? string.Empty, RehabBody.NumbnessSummary(a.NumbnessSide, a.Numbness, a.NumbnessZones) + "; la check-in", s.Rehab.DeviceName, at));
         if (evening && new string((a.Steps ?? string.Empty).Where(char.IsDigit).ToArray()) is { Length: > 0 } steps)
             _outbox.Add(RehabSheet.EntryJson("pasi", steps, "la check-in", s.Rehab.DeviceName, at));
         if (!evening && a.Place is "birou" or "munca_acasa" or "acasa" or "liber")

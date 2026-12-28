@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.51.0
+- **Rehab check-in: foot map for numbness, more realistic pictures.** After choosing the side, the foot is drawn from below, the side and above (same 28 zones and numbering as the phone); the zones go in the journal row as on the phone. The body and foot pictures now have shading, hair, soft anatomy lines and zones that follow the body instead of floating circles. Tests: `FootFigureTests`. Not run on Windows (CI builds only).
+
+## 2.50.0
+- **Rehab check-in: numbness scale starts at 0.** 0 = none, written as `nivel 0/10` like the phone app. The laptop still asks only side and number; the foot zones stay on the phone.
+
 ## 2.49.0
 - **Rehab check-in: pick the pain zones on a body.** The list of check boxes is replaced by a human silhouette seen from behind; click where it hurts, click again to remove. Same zones, ids and journal text as before, and the same picture as the phone app (whose rectangles became a silhouette too). Geometry and hit test live in `Core/Rehab/BodyFigure` (tests: `BodyFigureTests`). The drawing was not run on Windows (CI builds only).
 

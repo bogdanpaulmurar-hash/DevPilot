@@ -36,6 +36,13 @@ public static class RehabBody
         new(20, "talpă / picior dreapta", false, true, "sole / foot, right"),
     ];
 
+    /// <summary>"1 talpă: haluce, 14 lateral: gleznă (maleola)" (ids ascending, as the phone writes them), or "nespecificat".</summary>
+    public static string FootZoneNames(IEnumerable<int>? ids)
+    {
+        List<string> chosen = ids is null ? [] : FootFigure.Spots.Where(s => ids.Contains(s.Id)).Select(s => $"{s.Id} {s.Name}").ToList();
+        return chosen.Count == 0 ? "nespecificat" : string.Join(", ", chosen);
+    }
+
     public const string Left = "stânga";
     public const string Right = "dreapta";
 
@@ -47,8 +54,8 @@ public static class RehabBody
     }
 
     /// <summary>"stânga; zone: nespecificat; nivel 5/10", as the phone writes it without foot zones.</summary>
-    public static string NumbnessSummary(string? side, int? level) =>
-        (side is Left or Right ? side : "nespecificat") + "; zone: nespecificat" + (level is { } l ? $"; nivel {Math.Clamp(l, 1, 10)}/10" : string.Empty);
+    public static string NumbnessSummary(string? side, int? level, IEnumerable<int>? zones = null) =>
+        (side is Left or Right ? side : "nespecificat") + "; zone: " + FootZoneNames(zones) + (level is { } l ? $"; nivel {Math.Clamp(l, 0, 10)}/10" : string.Empty);
 }
 
 /// <summary>One medicine of the plan (the "medicamente" tab). Only what the check-in needs.</summary>

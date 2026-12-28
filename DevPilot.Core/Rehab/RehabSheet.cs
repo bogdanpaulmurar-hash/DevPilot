@@ -167,7 +167,7 @@ public static class RehabSheet
             "meds: " + (a.Medicines is { } names ? (names.Count == 0 ? "-" : string.Join(", ", names)) : a.MedsTaken is null ? "-" : a.MedsTaken.Value ? "da" : "nu"),
         };
         if (a.PainZones is { Count: > 0 } zones) parts.Add(RehabBody.PainSummary(zones));
-        if (a.Numbness is not null || a.NumbnessSide is not null) parts.Add("amorteala: " + RehabBody.NumbnessSummary(a.NumbnessSide, a.Numbness));
+        if (a.Numbness is not null || a.NumbnessSide is not null || a.NumbnessZones is { Count: > 0 }) parts.Add("amorteala: " + RehabBody.NumbnessSummary(a.NumbnessSide, a.Numbness, a.NumbnessZones));
         if (evening) parts.Add("pasi: " + (string.IsNullOrWhiteSpace(a.Steps) ? "-" : new string(a.Steps.Where(char.IsDigit).ToArray())));
         if (!string.IsNullOrWhiteSpace(a.Note)) parts.Add("nota: " + a.Note.Trim().Replace(';', ','));
         return string.Join("; ", parts);
@@ -182,7 +182,7 @@ public static class RehabSheet
 /// </remarks>
 public sealed record CheckinAnswer(int Pain, string Feeling, bool? MedsTaken, string Steps, string Note, string? Place = null, string? Notify = null,
     IReadOnlyList<string>? Medicines = null, IReadOnlyList<int>? PainZones = null, int? Numbness = null, string? NumbnessSide = null,
-    string? SitDuration = null, string? SitOnset = null);
+    string? SitDuration = null, string? SitOnset = null, IReadOnlyList<int>? NumbnessZones = null);
 
 /// <summary>
 /// Where today is worked ("birou", "munca_acasa" for the home desk, or "acasa"/"liber" without work) and where the break reminders go ("telefon", "devpilot" or "fara"), as chosen in the
