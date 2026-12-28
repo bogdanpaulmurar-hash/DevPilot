@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Media;
 using DevPilot.Core.Breaks;
 using DevPilot.Core.Rehab;
 
@@ -24,7 +25,7 @@ public partial class CheckinWindow : Window
     private string _place = "birou";
     private string _notify = "devpilot";
     private readonly List<CheckBox> _medBoxes = [];
-    private readonly List<(PainZone Zone, CheckBox Box)> _zoneBoxes = [];
+    private readonly HashSet<int> _zones = [];
     private int? _numbness;
     private string? _numbSide;
     private readonly bool _medList;
@@ -81,12 +82,8 @@ public partial class CheckinWindow : Window
         }
         ZonesExpander.Header = T("ciZones");
         ZonesExpander.Visibility = Visibility.Visible;
-        foreach (var zone in RehabBody.PainZones)
-        {
-            var box = new CheckBox { Content = zone.Label(_lang), Margin = new Thickness(0, 0, 14, 3) };
-            _zoneBoxes.Add((zone, box));
-            ZonesPanel.Children.Add(box);
-        }
+        ZonesExpander.IsExpanded = true;
+        ZonesPanel.Children.Add(BuildBody());
         NumbLabel.Text = T("ciNumb");
         var numbButtons = new List<ToggleButton>();
         for (int i = 1; i <= 10; i++)
@@ -186,6 +183,67 @@ public partial class CheckinWindow : Window
 
     public DevPilot.Models.NoticeCorner Corner { get; set; } = DevPilot.Models.NoticeCorner.TopLeft;
 
+    /// <summary>The human silhouette seen from behind: click where it hurts, click again to remove (same picture as the phone).</summary>
+    private UIElement BuildBody()
+    {
+        const double W = 220, H = 352;
+        var panel = new StackPanel { Margin = new Thickness(0, 4, 0, 0) };
+        var canvas = new Canvas { Width = W, Height = H, Background = Brushes.Transparent, HorizontalAlignment = HorizontalAlignment.Left };
+        var skin = new SolidColorBrush(Color.FromRgb(0xF1, 0xE8, 0xDC));
+        var edge = new SolidColorBrush(Color.FromRgb(0x8A, 0x8A, 0x8A));
+        Point P(double x, double y) => new(x * W, BodyFigure.PictureY(y) * H);
+        var summary = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) };
+
+        // arms first, so the shoulders overlap them
+        foreach (var right in new[] { false, true })
+        {
+            double M(double x) => right ? 1 - x : x;
+            var sh = P(M(0.235), 0.07); var el = P(M(0.15), 0.27); var wr = P(M(0.11), 0.42);
+            foreach (var (a, b, t) in new[] { (sh, el, 0.085 * W), (el, wr, 0.065 * W) })
+            {
+                canvas.Children.Add(new System.Windows.Shapes.Line { X1 = a.X, Y1 = a.Y, X2 = b.X, Y2 = b.Y, Stroke = edge, StrokeThickness = t + 3, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, IsHitTestVisible = false });
+                canvas.Children.Add(new System.Windows.Shapes.Line { X1 = a.X, Y1 = a.Y, X2 = b.X, Y2 = b.Y, Stroke = skin, StrokeThickness = t, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, IsHitTestVisible = false });
+            }
+        }
+        var pts = BodyFigure.Outline();
+        Point Mid(int i) { var a = pts[i]; var b = pts[(i + 1) % pts.Count]; return P((a.X + b.X) / 2, (a.Y + b.Y) / 2); }
+        var fig = new PathFigure { StartPoint = Mid(pts.Count - 1), IsClosed = true };
+        for (int i = 0; i < pts.Count; i++)
+            fig.Segments.Add(new QuadraticBezierSegment(P(pts[i].X, pts[i].Y), Mid(i), true));
+        canvas.Children.Add(new System.Windows.Shapes.Path { Data = new PathGeometry(new[] { fig }), Fill = skin, Stroke = edge, StrokeThickness = 1.5, IsHitTestVisible = false });
+        var headR = 0.075 * W;
+        canvas.Children.Add(new System.Windows.Shapes.Ellipse { Width = headR * 2, Height = headR * 2, Fill = skin, Stroke = edge, StrokeThickness = 1.5, IsHitTestVisible = false });
+        Canvas.SetLeft(canvas.Children[^1], 0.5 * W - headR); Canvas.SetTop(canvas.Children[^1], 0.058 * H - headR);
+
+        var marks = new Dictionary<int, System.Windows.Shapes.Ellipse>();
+        foreach (var s in BodyFigure.Spots)
+        {
+            var e = new System.Windows.Shapes.Ellipse { Width = s.Rx * W * 2, Height = s.Ry * 0.9 * H * 2, Fill = new SolidColorBrush(Color.FromArgb(0x26, 0, 0, 0)), Stroke = edge, StrokeThickness = 1, IsHitTestVisible = false };
+            Canvas.SetLeft(e, s.Cx * W - s.Rx * W); Canvas.SetTop(e, BodyFigure.PictureY(s.Cy) * H - s.Ry * 0.9 * H);
+            canvas.Children.Add(e);
+            marks[s.Id] = e;
+        }
+        void Refresh()
+        {
+            foreach (var (id, e) in marks)
+            {
+                var on = _zones.Contains(id);
+                e.Fill = new SolidColorBrush(on ? Color.FromArgb(0xCC, 0xB3, 0x26, 0x1E) : Color.FromArgb(0x26, 0, 0, 0));
+                e.Stroke = on ? new SolidColorBrush(Color.FromRgb(0x8C, 0x1D, 0x18)) : edge;
+            }
+            summary.Text = _zones.Count == 0 ? string.Empty : string.Join(", ", RehabBody.PainZones.Where(z => _zones.Contains(z.Id)).Select(z => z.Label(_lang)));
+        }
+        canvas.MouseLeftButtonDown += (_, e) =>
+        {
+            var p = e.GetPosition(canvas);
+            if (BodyFigure.HitTest(p.X / W, p.Y / H) is { } id && !_zones.Remove(id)) _zones.Add(id);
+            Refresh();
+        };
+        panel.Children.Add(canvas);
+        panel.Children.Add(summary);
+        return panel;
+    }
+
     private string T(string key) => BreakText.Get(_lang, key);
 
     private static ToggleButton Chip(string text, double width)
@@ -209,7 +267,7 @@ public partial class CheckinWindow : Window
             return;
         }
         _answered = true;
-        var zones = _zoneBoxes.Where(z => z.Box.IsChecked == true).Select(z => z.Zone.Id).ToList();
+        var zones = RehabBody.PainZones.Where(z => _zones.Contains(z.Id)).Select(z => z.Id).ToList();
         var taken = _medList ? _medBoxes.Where(b => b.IsChecked == true).Select(b => (string)b.Content).ToList() : null;
         var answer = new CheckinAnswer(_pain.Value, _feeling, _medList ? null : _meds, _evening ? StepsBox.Text : string.Empty, NoteBox.Text, _evening ? null : _place, _evening ? null : _notify,
             taken, zones, _numbness, _numbness is null ? null : _numbSide, _sitDuration, _sitOnset);

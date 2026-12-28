@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.49.0
+- **Rehab check-in: pick the pain zones on a body.** The list of check boxes is replaced by a human silhouette seen from behind; click where it hurts, click again to remove. Same zones, ids and journal text as before, and the same picture as the phone app (whose rectangles became a silhouette too). Geometry and hit test live in `Core/Rehab/BodyFigure` (tests: `BodyFigureTests`). The drawing was not run on Windows (CI builds only).
+
 ## 2.48.0
 - **Rehab check-in: working from home.** The morning *Where do you work today?* now has *Working from home* next to *Office* and *Home, not working*. On a home-work day the breaks (5 min every 40 min, position change) behave like at the office, including the laptop-or-phone choice; the choice is written as `locatie` / `munca_acasa` so the phone reads the same. In the evening check-in of such a day two optional questions ask how long you sat and when pain or numbness appeared; they are written as a `sedere` row. Tests: `RehabCheckinTests` (home-work day). Not run on Windows (CI only).
 
