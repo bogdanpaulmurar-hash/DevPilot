@@ -34,6 +34,16 @@ public static class BodyFigure
         (0.45, 0.995), (0.46, 0.94), (0.41, 0.88), (0.46, 0.74), (0.46, 0.64), (0.49, 0.50), (0.50, 0.44),
     ];
 
+    /// <summary>Soft contour lines of the back (left half, mirrored): shoulder blade, gluteal fold, knee crease, calf, Achilles tendon.</summary>
+    public static readonly IReadOnlyList<IReadOnlyList<(double X, double Y)>> Detail =
+    [
+        [(0.45, 0.06), (0.38, 0.10), (0.41, 0.16)],
+        [(0.27, 0.44), (0.38, 0.47), (0.49, 0.45)],
+        [(0.28, 0.64), (0.37, 0.66), (0.46, 0.64)],
+        [(0.29, 0.70), (0.32, 0.77), (0.39, 0.80), (0.44, 0.74)],
+        [(0.38, 0.84), (0.385, 0.91)],
+    ];
+
     /// <summary>The whole closed outline, left side down, right side (mirrored) up.</summary>
     public static IReadOnlyList<(double X, double Y)> Outline()
     {
