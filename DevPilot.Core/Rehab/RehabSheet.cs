@@ -181,15 +181,19 @@ public static class RehabSheet
 /// as a level 1-10 and a side ("stânga" / "dreapta").
 /// </remarks>
 public sealed record CheckinAnswer(int Pain, string Feeling, bool? MedsTaken, string Steps, string Note, string? Place = null, string? Notify = null,
-    IReadOnlyList<string>? Medicines = null, IReadOnlyList<int>? PainZones = null, int? Numbness = null, string? NumbnessSide = null);
+    IReadOnlyList<string>? Medicines = null, IReadOnlyList<int>? PainZones = null, int? Numbness = null, string? NumbnessSide = null,
+    string? SitDuration = null, string? SitOnset = null);
 
 /// <summary>
-/// Where today is worked ("birou" or "acasa") and where the break reminders go ("telefon", "devpilot" or "fara"), as chosen in the
+/// Where today is worked ("birou", "munca_acasa" for the home desk, or "acasa"/"liber" without work) and where the break reminders go ("telefon", "devpilot" or "fara"), as chosen in the
 /// morning check-in on any device. Without a choice nothing changes: this computer behaves as before.
 /// </summary>
 public sealed record DayMode(string Place, string Notify)
 {
-    public bool LaptopBreaks => Place == "birou" && Notify == "devpilot";
+    public bool LaptopBreaks => Place is "birou" or "munca_acasa" && Notify == "devpilot";
+
+    /// <summary>A day of work with breaks (office, or the desk at home); other places keep only check-ins and medicines.</summary>
+    public static bool IsWorkPlace(string? place) => place is "birou" or "munca_acasa";
 
     /// <summary>The newest choice written today in the journal rows (<c>tip = locatie</c>), or null.</summary>
     public static DayMode? Parse(string json, DateTime today)
@@ -209,7 +213,7 @@ public sealed record DayMode(string Place, string Notify)
                 var comment = Cell(7);
                 var at = comment.IndexOf(':');
                 var notify = (at >= 0 ? comment[(at + 1)..] : comment).Trim();
-                if (place is "birou" or "acasa" or "liber") found = new DayMode(place, notify.Length == 0 ? "telefon" : notify);
+                if (place is "birou" or "munca_acasa" or "acasa" or "liber") found = new DayMode(place, notify.Length == 0 ? "telefon" : notify);
             }
             return found;
         }

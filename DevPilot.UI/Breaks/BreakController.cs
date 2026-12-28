@@ -392,8 +392,8 @@ public sealed class BreakController : ObservableObject
             {
                 _manualSlot = null;
                 _rehab.QueueCheckin(Settings, slot, evening, answer, DateTime.Now);
-                if (!evening && answer.Place is "birou" or "acasa")
-                    _dayMode = new DayMode(answer.Place!, answer.Place == "acasa" ? "fara" : (answer.Notify ?? "telefon"));
+                if (!evening && answer.Place is "birou" or "munca_acasa" or "acasa")
+                    _dayMode = new DayMode(answer.Place!, !DayMode.IsWorkPlace(answer.Place) ? "fara" : (answer.Notify ?? "telefon"));
                 Task.Run(() => { try { _rehab.Flush(); } catch (Exception ex) { _log.LogDebug(ex, "Rehab flush failed"); } });
                 _rehabStatus = $"Check-in saved {DateTime.Now:HH:mm}";
                 OnPropertyChanged(nameof(RehabStatus));
@@ -405,7 +405,7 @@ public sealed class BreakController : ObservableObject
                 // a chosen snooze (5/15/30/60 min) replaces the repeat time; closing without a choice keeps the repeat time
                 if (snooze > 0) { _lastCheckinShown = DateTime.Now; _checkinWaitMinutes = snooze; }
             },
-            medicines);
+            medicines, evening && _dayMode?.Place == "munca_acasa");
         _checkinWin = win;
         win.Corner = Settings.NoticeCorner;
         win.Show();

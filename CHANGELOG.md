@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.48.0
+- **Rehab check-in: working from home.** The morning *Where do you work today?* now has *Working from home* next to *Office* and *Home, not working*. On a home-work day the breaks (5 min every 40 min, position change) behave like at the office, including the laptop-or-phone choice; the choice is written as `locatie` / `munca_acasa` so the phone reads the same. In the evening check-in of such a day two optional questions ask how long you sat and when pain or numbness appeared; they are written as a `sedere` row. Tests: `RehabCheckinTests` (home-work day). Not run on Windows (CI only).
+
 ## 2.47.0
 - **Rehab page: *Summaries* and *New exercise*.** *Summaries*: ask for today's or the weekly summary (the same request the phone app sends) and read the ones the sheet wrote; the text is shown only, never stored by DevPilot. *New exercise*: add an exercise of your own to the sheet (name, how, in bed / standing / desk); it shows as extra after the next sync. Tests: `RehabSummariesTests`. The request shapes come from the phone app's source and were not run against the real sheet.
 
