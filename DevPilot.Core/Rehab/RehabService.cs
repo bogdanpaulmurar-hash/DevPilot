@@ -117,8 +117,10 @@ public sealed class RehabService
             _outbox.Add(RehabSheet.EntryJson("amorteala", a.Numbness?.ToString() ?? string.Empty, RehabBody.NumbnessSummary(a.NumbnessSide, a.Numbness) + "; la check-in", s.Rehab.DeviceName, at));
         if (evening && new string((a.Steps ?? string.Empty).Where(char.IsDigit).ToArray()) is { Length: > 0 } steps)
             _outbox.Add(RehabSheet.EntryJson("pasi", steps, "la check-in", s.Rehab.DeviceName, at));
-        if (!evening && a.Place is "birou" or "acasa" or "liber")
-            _outbox.Add(RehabSheet.DayModeEntry(new DayMode(a.Place!, a.Place != "birou" ? "fara" : (a.Notify ?? "telefon")), s.Rehab.DeviceName, at));
+        if (!evening && a.Place is "birou" or "munca_acasa" or "acasa" or "liber")
+            _outbox.Add(RehabSheet.DayModeEntry(new DayMode(a.Place!, !DayMode.IsWorkPlace(a.Place) ? "fara" : (a.Notify ?? "telefon")), s.Rehab.DeviceName, at));
+        if (evening && !string.IsNullOrWhiteSpace(a.SitDuration))
+            _outbox.Add(RehabSheet.EntryJson("sedere", a.SitDuration!, "scaun acasa; aparitie: " + (string.IsNullOrWhiteSpace(a.SitOnset) ? "-" : a.SitOnset), s.Rehab.DeviceName, at));
         MarkAnswered(slot);
     }
 

@@ -28,8 +28,10 @@ public partial class CheckinWindow : Window
     private int? _numbness;
     private string? _numbSide;
     private readonly bool _medList;
+    private string? _sitDuration;
+    private string? _sitOnset;
 
-    public CheckinWindow(string language, bool evening, Action<CheckinAnswer> onSend, Action<int> onLater, IReadOnlyList<string>? medicines = null)
+    public CheckinWindow(string language, bool evening, Action<CheckinAnswer> onSend, Action<int> onLater, IReadOnlyList<string>? medicines = null, bool askSitting = false)
     {
         InitializeComponent();
         _lang = language;
@@ -117,6 +119,26 @@ public partial class CheckinWindow : Window
             MedsPanel.Children.Add(b);
         }
 
+        if (askSitting)
+        {
+            SitLabel.Text = T("ciSit"); SitOnsetLabel.Text = T("ciSitOnset");
+            SitLabel.Visibility = SitPanel.Visibility = SitOnsetLabel.Visibility = SitOnsetPanel.Visibility = Visibility.Visible;
+            var durButtons = new List<ToggleButton>();
+            foreach (var d in new[] { "sub 1 h", "1-2 h", "2-4 h", "4-6 h", "peste 6 h" })
+            {
+                var b = Chip(d, 0); var v = d;
+                b.Click += (_, _) => { _sitDuration = v; Only(durButtons, b); };
+                durButtons.Add(b); SitPanel.Children.Add(b);
+            }
+            var onsetButtons = new List<ToggleButton>();
+            foreach (var (key, stored) in new[] { ("ciSitNone", "nu a aparut"), ("ciSit1", "sub 1 h"), ("ciSit12", "1-2 h"), ("ciSit24", "2-4 h"), ("ciSit4", "peste 4 h") })
+            {
+                var b = Chip(T(key), 0); var v = stored;
+                b.Click += (_, _) => { _sitOnset = v; Only(onsetButtons, b); };
+                onsetButtons.Add(b); SitOnsetPanel.Children.Add(b);
+            }
+        }
+
         if (!evening)
         {
             PlaceLabel.Text = T("ciPlace"); NotifyLabel.Text = T("ciNotify");
@@ -124,7 +146,7 @@ public partial class CheckinWindow : Window
             NotifyLabel.Visibility = NotifyPanel.Visibility = Visibility.Visible;
             var placeButtons = new List<ToggleButton>();
             var notifyButtons = new List<ToggleButton>();
-            foreach (var (key, value) in new[] { ("ciOffice", "birou"), ("ciHome", "acasa") })
+            foreach (var (key, value) in new[] { ("ciOffice", "birou"), ("ciHomeWork", "munca_acasa"), ("ciHome", "acasa") })
             {
                 var b = Chip(T(key), 0);
                 var v = value;
@@ -132,7 +154,7 @@ public partial class CheckinWindow : Window
                 b.Click += (_, _) =>
                 {
                     _place = v; Only(placeButtons, b);
-                    NotifyLabel.Visibility = NotifyPanel.Visibility = v == "birou" ? Visibility.Visible : Visibility.Collapsed;
+                    NotifyLabel.Visibility = NotifyPanel.Visibility = DayMode.IsWorkPlace(v) ? Visibility.Visible : Visibility.Collapsed;
                 };
                 placeButtons.Add(b);
                 PlacePanel.Children.Add(b);
@@ -190,7 +212,7 @@ public partial class CheckinWindow : Window
         var zones = _zoneBoxes.Where(z => z.Box.IsChecked == true).Select(z => z.Zone.Id).ToList();
         var taken = _medList ? _medBoxes.Where(b => b.IsChecked == true).Select(b => (string)b.Content).ToList() : null;
         var answer = new CheckinAnswer(_pain.Value, _feeling, _medList ? null : _meds, _evening ? StepsBox.Text : string.Empty, NoteBox.Text, _evening ? null : _place, _evening ? null : _notify,
-            taken, zones, _numbness, _numbness is null ? null : _numbSide);
+            taken, zones, _numbness, _numbness is null ? null : _numbSide, _sitDuration, _sitOnset);
         Close();
         _onSend(answer);
     }

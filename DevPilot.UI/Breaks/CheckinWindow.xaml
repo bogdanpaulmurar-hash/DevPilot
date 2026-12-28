@@ -30,6 +30,10 @@
             <WrapPanel x:Name="NumbSidePanel"/>
             <TextBlock x:Name="StepsLabel" Style="{StaticResource Hint}" Margin="0,10,0,4" Visibility="Collapsed"/>
             <TextBox x:Name="StepsBox" Width="120" HorizontalAlignment="Left" Visibility="Collapsed"/>
+            <TextBlock x:Name="SitLabel" Style="{StaticResource Hint}" Margin="0,10,0,4" Visibility="Collapsed"/>
+            <WrapPanel x:Name="SitPanel" Visibility="Collapsed"/>
+            <TextBlock x:Name="SitOnsetLabel" Style="{StaticResource Hint}" Margin="0,10,0,4" Visibility="Collapsed"/>
+            <WrapPanel x:Name="SitOnsetPanel" Visibility="Collapsed"/>
             <TextBlock x:Name="PlaceLabel" Style="{StaticResource Hint}" Margin="0,10,0,4" Visibility="Collapsed"/>
             <WrapPanel x:Name="PlacePanel" Visibility="Collapsed"/>
             <TextBlock x:Name="NotifyLabel" Style="{StaticResource Hint}" Margin="0,10,0,4" Visibility="Collapsed"/>

@@ -119,6 +119,7 @@ public class RehabCheckinTests
         Assert.True(m!.LaptopBreaks);
         Assert.False(new DayMode("birou", "telefon").LaptopBreaks);
         Assert.False(new DayMode("acasa", "fara").LaptopBreaks);
+        Assert.True(new DayMode("munca_acasa", "devpilot").LaptopBreaks);
         Assert.Null(DayMode.Parse(json, new DateTime(2026, 12, 16)));
         Assert.Null(DayMode.Parse("nope", new DateTime(2026, 12, 15)));
     }
