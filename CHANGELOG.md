@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.54.1
+- **Remove git locks** always writes its result on the row ("No lock files found in .git." or the list of removed files) instead of a short notification.
+
 ## 2.54.0
 - **Repair: *Remove git locks*.** When git cannot write because a lock file is in the way (`Unable to create '….git/index.lock': File exists`, `could not write index`, common on a synced drive after an interrupted command), *Repair…* suggests *Remove git locks* first. It lists the `*.lock` files in `.git` (top level and `refs`), asks, and deletes them only when no git process runs on the PC; no work file is touched. Then run the action again. Tests: `RepoRepairTests`. Not run on Windows (CI builds only).
 

@@ -1132,11 +1132,8 @@ public sealed class ReposViewModel : ObservableObject, IPage
     private bool ConfirmRemoveLocks(RepoRowVM row, string copyPath)
     {
         var locks = RepoLocks.Find(copyPath);
-        if (locks.Count == 0)
-        {
-            Notifier.Info($"{row.Name}: no lock files", "Nothing to remove in .git. If git still cannot write, the drive may be syncing: pause it and try again.");
-            return false;
-        }
+        // Nothing to list: run it anyway, so the row says "No lock files found" instead of a toast that is easy to miss.
+        if (locks.Count == 0) return true;
         var owner = Application.Current.MainWindow ?? Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
         var text = $"{row.Name}: delete these git lock files?\n\n{string.Join("\n", locks.Take(8).Select(f => RepoLocks.Shown(copyPath, f)))}" +
                    (locks.Count > 8 ? $"\n+{locks.Count - 8} more" : string.Empty) +
