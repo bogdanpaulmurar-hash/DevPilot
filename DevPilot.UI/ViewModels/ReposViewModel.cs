@@ -1059,7 +1059,7 @@ public sealed class ReposViewModel : ObservableObject, IPage
         {
             var branch = RepoScanner.IsRepo(copy.Path) ? RepoScanner.ReadBranch(copy.Path) : string.Empty;
             var detail = kind == RepoRepairKind.CheckoutDefault && branch.Length > 0 ? $"now on {branch}" : RepoRepairs.Detail(kind);
-            var label = RepoRepairs.Label(kind) + (withCopyName ? $" · {copy.Label} copy" : string.Empty);
+            var label = RepoRepairs.Label(kind) + (withCopyName ? $" · {copy.Label}" : string.Empty);
             return FlyoutItem.Action(label, kind == RepoRepairKind.ResetToOrigin ? Glyphs.Delete : kind == RepoRepairKind.Status ? Glyphs.Search : Glyphs.Sync,
                 () => RunRepair(row, copy.Path, kind), detail: detail);
         }

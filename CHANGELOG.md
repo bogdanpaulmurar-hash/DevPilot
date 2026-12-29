@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.53.1
+- **Repair menu: shorter labels.** The entries were cut off by the menu width (*git status* showed as "git…"). They now read *Status · cloud*, *Fetch · local*, *Pull, long timeout*, *Checkout main*, *Reset to origin*, with the git command as the small text.
+
 ## 2.53.0
 - **Repositories: *Repair…* menu.** A repository whose last action did not work gets a *Repair…* button (also in the ⋯ menu): ready-made git actions per copy (cloud / local), the ones that fit the problem first: *git status* (branch, changes, last commits), *git fetch*, *git pull --ff-only with a long timeout* (30 min), *git checkout main*, and *Reset to origin* (asks first; uncommitted changes are lost, commits that exist only locally stay on a `devpilot-backup-…` branch). Plus *Open folder* and *Copy the output*.
 - **Slow synced drives.** A pull on a clone on Google Drive / OneDrive may now take up to 10 minutes (was 3); the limit is a setting on the Repositories page (1 to 120 min). The timeout message names the limit.
