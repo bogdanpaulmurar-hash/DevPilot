@@ -182,7 +182,7 @@ public static class RehabSheet
 /// </remarks>
 public sealed record CheckinAnswer(int Pain, string Feeling, bool? MedsTaken, string Steps, string Note, string? Place = null, string? Notify = null,
     IReadOnlyList<string>? Medicines = null, IReadOnlyList<int>? PainZones = null, int? Numbness = null, string? NumbnessSide = null,
-    string? SitDuration = null, string? SitOnset = null, IReadOnlyList<int>? NumbnessZones = null);
+    string? SitDuration = null, string? SitOnset = null, IReadOnlyList<int>? NumbnessZones = null, string? SitPosition = null);
 
 /// <summary>
 /// Where today is worked ("birou", "munca_acasa" for the home desk, or "acasa"/"liber" without work) and where the break reminders go ("telefon", "devpilot" or "fara"), as chosen in the
