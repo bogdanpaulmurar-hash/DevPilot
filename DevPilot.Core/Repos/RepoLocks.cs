@@ -18,6 +18,9 @@ public static class RepoLocks
         try
         {
             found.AddRange(Directory.EnumerateFiles(git, "*.lock", SearchOption.TopDirectoryOnly));
+            // A synced drive can hide a file from the listing: look for the usual ones by name as well.
+            foreach (var name in new[] { "index.lock", "HEAD.lock", "config.lock", "shallow.lock", "packed-refs.lock", "ORIG_HEAD.lock", "FETCH_HEAD.lock", "MERGE_HEAD.lock" })
+                if (File.Exists(Path.Combine(git, name))) found.Add(Path.Combine(git, name));
             var refs = Path.Combine(git, "refs");
             if (Directory.Exists(refs)) found.AddRange(Directory.EnumerateFiles(refs, "*.lock", SearchOption.AllDirectories).Take(MaxFiles));
         }
@@ -28,23 +31,34 @@ public static class RepoLocks
     /// <summary>The path as shown to the user: relative to the clone.</summary>
     public static string Shown(string repo, string file) => Path.GetRelativePath(repo, file);
 
+    /// <summary>A lock older than this is stale: a running git holds a lock for seconds, so another git process on the PC does not make it live.</summary>
+    public static readonly TimeSpan StaleAfter = TimeSpan.FromMinutes(2);
+
     /// <summary>
-    /// Deletes the lock files. <paramref name="gitRunning"/>: true when a git process is running anywhere; then nothing is
-    /// deleted, because a running git may own the lock. Returns the lines for the output and whether everything worked.
+    /// Deletes the lock files. <paramref name="gitRunning"/>: true when a git process runs anywhere on the PC; then only
+    /// locks older than <see cref="StaleAfter"/> are deleted, younger ones may be in use. A read-only lock is made writable first.
+    /// Returns the lines for the output, whether nothing went wrong and whether some lock was left because it may be in use.
     /// </summary>
-    public static (bool Ok, bool Skipped, IReadOnlyList<string> Lines) Remove(string repo, Func<bool>? gitRunning)
+    public static (bool Ok, bool Skipped, IReadOnlyList<string> Lines) Remove(string repo, Func<bool>? gitRunning, DateTime? now = null)
     {
         var locks = Find(repo);
         if (locks.Count == 0) return (true, false, ["No lock files found in .git.", "If git still cannot write, the drive may be syncing: pause it and try again."]);
-        if (gitRunning?.Invoke() == true)
-            return (false, true, ["A git process is running, so a lock may be in use. Nothing was deleted.", "Close terminals, editors and other tools that use git, then try again."]);
+        var at = now ?? DateTime.Now;
+        bool running = gitRunning?.Invoke() == true;
         var lines = new List<string>();
-        bool ok = true;
+        bool ok = true, left = false;
         foreach (var file in locks)
         {
             try
             {
                 var written = File.GetLastWriteTime(file);
+                if (running && at - written < StaleAfter)
+                {
+                    left = true;
+                    lines.Add($"Left {Shown(repo, file)} (written {written:T}): a git process is running and the lock is recent, so it may be in use. Close terminals and editors that use git, wait two minutes and try again.");
+                    continue;
+                }
+                File.SetAttributes(file, FileAttributes.Normal);
                 File.Delete(file);
                 lines.Add($"Removed {Shown(repo, file)} (written {written:g})");
             }
@@ -54,6 +68,6 @@ public static class RepoLocks
                 lines.Add($"Could not remove {Shown(repo, file)}: {ex.Message}");
             }
         }
-        return (ok, false, lines);
+        return (ok, left, lines);
     }
 }

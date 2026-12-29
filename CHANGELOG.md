@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.54.2
+- **Remove git locks: no longer blocked by unrelated git processes.** A lock older than 2 minutes is stale and is deleted even when another git process (an editor, a terminal) runs; a recent one is left while git runs. A read-only lock is made writable first, the usual lock names are also looked up directly (a synced drive can hide a file from the listing), and the result is shown in a window.
+
 ## 2.54.1
 - **Remove git locks** always writes its result on the row ("No lock files found in .git." or the list of removed files) instead of a short notification.
 

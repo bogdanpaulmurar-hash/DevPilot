@@ -273,6 +273,18 @@ public sealed class RepoRepairTests : IDisposable
     }
 
     [Fact]
+    public async Task An_old_lock_is_removed_even_while_another_git_runs_and_a_read_only_one_too()
+    {
+        var repo = Repo("old");
+        var index = Lock(repo, "index.lock");
+        File.SetLastWriteTime(index, DateTime.Now.AddMinutes(-10));
+        File.SetAttributes(index, FileAttributes.ReadOnly);
+        var r = await RepoRepairs.RunAsync(new ScriptGit((_, _) => Ok()), repo, RepoRepairKind.RemoveLocks, DateTime.Now, gitRunning: () => true);
+        Assert.Equal(RepoCommandStatus.Succeeded, r.Status);
+        Assert.False(File.Exists(index));
+    }
+
+    [Fact]
     public async Task Remove_locks_with_nothing_to_remove_says_so()
     {
         var repo = Repo("none");

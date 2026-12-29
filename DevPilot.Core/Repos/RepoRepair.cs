@@ -169,9 +169,9 @@ public static class RepoRepairs
 
             case RepoRepairKind.RemoveLocks:
             {
-                var (ok, skipped, lines) = RepoLocks.Remove(path, gitRunning);
+                var (ok, skipped, lines) = RepoLocks.Remove(path, gitRunning, now);
                 var text = string.Join("\n", lines);
-                return Finish(ok ? RepoCommandStatus.Succeeded : skipped ? RepoCommandStatus.Skipped : RepoCommandStatus.Failed, ok || skipped ? 0 : -1, text);
+                return Finish(!ok ? RepoCommandStatus.Failed : skipped ? RepoCommandStatus.Skipped : RepoCommandStatus.Succeeded, ok ? 0 : -1, text);
             }
 
             case RepoRepairKind.CheckoutDefault:
