@@ -1060,7 +1060,7 @@ public sealed class ReposViewModel : ObservableObject, IPage
             var branch = RepoScanner.IsRepo(copy.Path) ? RepoScanner.ReadBranch(copy.Path) : string.Empty;
             var detail = kind == RepoRepairKind.CheckoutDefault && branch.Length > 0 ? $"now on {branch}" : RepoRepairs.Detail(kind);
             var label = RepoRepairs.Label(kind) + (withCopyName ? $" · {copy.Label}" : string.Empty);
-            return FlyoutItem.Action(label, kind == RepoRepairKind.ResetToOrigin ? Glyphs.Delete : kind == RepoRepairKind.Status ? Glyphs.Search : Glyphs.Sync,
+            return FlyoutItem.Action(label, kind is RepoRepairKind.ResetToOrigin or RepoRepairKind.RemoveLocks ? Glyphs.Delete : kind == RepoRepairKind.Status ? Glyphs.Search : Glyphs.Sync,
                 () => RunRepair(row, copy.Path, kind), detail: detail);
         }
 
@@ -1108,6 +1108,7 @@ public sealed class ReposViewModel : ObservableObject, IPage
                 return;
             }
             if (kind == RepoRepairKind.ResetToOrigin && !ConfirmReset(row, copyPath)) return;
+            if (kind == RepoRepairKind.RemoveLocks && !ConfirmRemoveLocks(row, copyPath)) return;
             var name = RepoRepairs.Label(kind);
             row.SetRunning(name);
             var result = await _repos.RepairAsync(row.Path, copyPath, kind);
@@ -1125,6 +1126,24 @@ public sealed class ReposViewModel : ObservableObject, IPage
             row.Busy = false;
             Notifier.Error("Repair", ex.Message);
         }
+    }
+
+    /// <summary>Lists the lock files first; false (and a note) when there are none or the user cancels.</summary>
+    private bool ConfirmRemoveLocks(RepoRowVM row, string copyPath)
+    {
+        var locks = RepoLocks.Find(copyPath);
+        if (locks.Count == 0)
+        {
+            Notifier.Info($"{row.Name}: no lock files", "Nothing to remove in .git. If git still cannot write, the drive may be syncing: pause it and try again.");
+            return false;
+        }
+        var owner = Application.Current.MainWindow ?? Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
+        var text = $"{row.Name}: delete these git lock files?\n\n{string.Join("\n", locks.Take(8).Select(f => RepoLocks.Shown(copyPath, f)))}" +
+                   (locks.Count > 8 ? $"\n+{locks.Count - 8} more" : string.Empty) +
+                   "\n\nThey are left behind when git was stopped or a drive held a file. Only do this when no git command, terminal or editor is using this repository; DevPilot refuses while a git process runs. No work file is touched.";
+        var answer = owner is null ? MessageBox.Show(text, "Remove git locks", MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.Cancel)
+                                   : MessageBox.Show(owner, text, "Remove git locks", MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.Cancel);
+        return answer == MessageBoxResult.OK;
     }
 
     /// <summary>The reset throws uncommitted changes away: say what goes, and that earlier commits keep a backup branch.</summary>

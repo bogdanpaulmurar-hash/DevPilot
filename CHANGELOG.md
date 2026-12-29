@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.54.0
+- **Repair: *Remove git locks*.** When git cannot write because a lock file is in the way (`Unable to create '….git/index.lock': File exists`, `could not write index`, common on a synced drive after an interrupted command), *Repair…* suggests *Remove git locks* first. It lists the `*.lock` files in `.git` (top level and `refs`), asks, and deletes them only when no git process runs on the PC; no work file is touched. Then run the action again. Tests: `RepoRepairTests`. Not run on Windows (CI builds only).
+
 ## 2.53.1
 - **Repair menu: shorter labels.** The entries were cut off by the menu width (*git status* showed as "git…"). They now read *Status · cloud*, *Fetch · local*, *Pull, long timeout*, *Checkout main*, *Reset to origin*, with the git command as the small text.
 
