@@ -27,6 +27,8 @@ public class RehabSettings
     public int PostureEveryMinutes { get; set; } = 20;
     /// <summary>Minutes between two exercise breaks of the rehab programme.</summary>
     public int ExerciseEveryMinutes { get; set; } = 40;
-    /// <summary>Ids (rehab-...) of every desk exercise of the sheet, package ones first; set by the sync, no texts.</summary>
+    /// <summary>Also rotate the sheet's exercises for bed and standing through the breaks (desk and chair ones come first); applied at the next sync.</summary>
+    public bool IncludeHomeExercises { get; set; } = true;
+    /// <summary>Ids (rehab-...) of every exercise of the sheet, package ones first; set by the sync, no texts.</summary>
     public List<string> DeskPool { get; set; } = [];
 }

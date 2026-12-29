@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.55.0
+- **Rehab breaks use the whole exercise list.** The rehab break now rotates through every active exercise of the sheet (the physio package first, desk and chair ones before bed and standing), not only the desk ones, so the list from the phone app shows up in the laptop breaks too. A break that does not fit where you are can be skipped. A new switch on the Rehab page (*Include bed and standing exercises*, on by default, applies at the next sync) restores the desk-only pool. Exercises can still be added on the Rehab page (*New exercise*). Tests: `RehabRotationTests`, `RehabTests`. Not run on Windows (CI builds only).
+
 ## 2.54.3
 - **Breaks: a started break no longer vanishes.** The break's own full-screen overlay made Windows report a full-screen "busy" state, which the presentation check read as a presentation: the break ended within seconds and the notice came back. The presentation check now pauses while a break runs (microphone/camera calls still end it). Test: `Presentation_probe_is_off_while_a_break_runs`. Not run on Windows (CI builds only).
 

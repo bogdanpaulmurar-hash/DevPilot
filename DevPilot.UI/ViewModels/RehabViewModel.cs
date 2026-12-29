@@ -104,7 +104,7 @@ public sealed class RehabViewModel : ObservableObject
         OnPropertyChanged(nameof(HasDuplicates));
         ExerciseSummary = wanted.Count == 0
             ? "No exercises yet: switch on the sheet above and press Sync now."
-            : $"{wanted.Count} for the desk or chair" + (others > 0 ? $" · {others} more from the sheet are for home (not used in breaks)" : string.Empty);
+            : $"{wanted.Count} exercises rotate through the breaks" + (others > 0 ? $" · {others} more from the sheet are not used (switch on \u201cInclude bed and standing exercises\u201d and sync)" : string.Empty);
     }
 
     /// <summary>Today's medicine doses and physio package, each tickable; read from the journal so phone ticks show here.</summary>

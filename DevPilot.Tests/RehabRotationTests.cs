@@ -40,7 +40,7 @@ public class RehabRotationTests
     }
 
     [Fact]
-    public void Apply_builds_the_pool_from_all_desk_exercises_package_first()
+    public void Apply_builds_the_pool_package_first_and_desk_before_home()
     {
         const string json = """
             {"exercitii":[
@@ -53,8 +53,23 @@ public class RehabRotationTests
             """;
         var s = new BreakSettings();
         RehabSheet.Apply(s, RehabSheet.ParseExercises(json));
-        Assert.Equal(["rehab-k1", "rehab-k2", "rehab-k3", "rehab-x1"], s.Rehab.DeskPool);
+        Assert.Equal(["rehab-k1", "rehab-k2", "rehab-k3", "rehab-f1", "rehab-x1"], s.Rehab.DeskPool);
         var rule = s.Presets.Single(p => p.Id == RehabSheet.PresetId).Rules.Single(r => r.Kind == BreakKind.Exercise);
         Assert.Equal(["rehab-k1", "rehab-k2", "rehab-k3"], rule.ExerciseIds);
+    }
+
+    [Fact]
+    public void Home_exercises_can_be_left_out_of_the_pool()
+    {
+        const string json = """
+            {"exercitii":[
+              {"cod":"k1","nume_video":"Desk","descriere":"s","context":"birou","activ":"da","validat_kineto":"da"},
+              {"cod":"f1","nume_video":"Floor","descriere":"s","context":"pat","activ":"da","validat_kineto":"da"}
+            ]}
+            """;
+        var s = new BreakSettings();
+        s.Rehab.IncludeHomeExercises = false;
+        RehabSheet.Apply(s, RehabSheet.ParseExercises(json));
+        Assert.Equal(["rehab-k1"], s.Rehab.DeskPool);
     }
 }
