@@ -518,7 +518,8 @@ public sealed class BreakController : ObservableObject
             {
                 _lastCallProbe = now;
                 var found = _probes.ActiveCallApps(s.IgnoredMicApps).ToList();
-                if (s.DetectPresenting && _probes.IsPresenting()) found.Add("presenting");
+                if (CallDetection.ProbePresenting(s.DetectPresenting, Scheduler.Phase) && _probes.IsPresenting()) found.Add("presenting");
+                if (Scheduler.Phase == BreakPhase.Running) _callApps = _callApps.Where(a => a != "presenting").ToList(); // never our own overlay
                 if (found.Count > 0) { _callApps = found; _lastCallSeen = now; }
                 else if (now - _lastCallSeen >= TimeSpan.FromSeconds(Math.Clamp(s.CallGraceSeconds, 0, 300))) _callApps = [];
             }

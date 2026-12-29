@@ -301,6 +301,15 @@ public class BreakTests
     }
 
     [Fact]
+    public void Presentation_probe_is_off_while_a_break_runs()
+    {
+        Assert.False(CallDetection.ProbePresenting(true, BreakPhase.Running));
+        Assert.True(CallDetection.ProbePresenting(true, BreakPhase.Notice));
+        Assert.True(CallDetection.ProbePresenting(true, BreakPhase.Waiting));
+        Assert.False(CallDetection.ProbePresenting(false, BreakPhase.Waiting));
+    }
+
+    [Fact]
     public void Call_detection_reads_usage_records()
     {
         var uses = new[]
