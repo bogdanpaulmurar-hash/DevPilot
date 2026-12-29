@@ -218,4 +218,66 @@ public sealed class RepoRepairTests : IDisposable
         Assert.Equal(RepoCommandStatus.Succeeded, r.Status);
         Assert.Same(r, svc.LastCommandResult(repo));
     }
+
+    // ── Lock files ──────────────────────────────────────────────────────
+
+    private static string Lock(string repo, string relative)
+    {
+        var f = Path.Combine(repo, ".git", relative);
+        Directory.CreateDirectory(Path.GetDirectoryName(f)!);
+        File.WriteAllText(f, "");
+        return f;
+    }
+
+    [Fact]
+    public void A_lock_error_suggests_removing_the_locks_first()
+    {
+        var p = RepoRepairs.Detect("fatal: Unable to create 'G:/My Drive/Dev/AutoPilot/.git/index.lock': File exists.", false);
+        Assert.True(p.HasFlag(RepoProblem.Locked));
+        Assert.Equal(RepoRepairKind.RemoveLocks, RepoRepairs.Suggest(p)[0]);
+        Assert.True(RepoRepairs.Detect("git could not set the changes aside: error: could not write index", false).HasFlag(RepoProblem.Locked));
+    }
+
+    [Fact]
+    public void Locks_are_found_in_git_and_refs_but_not_elsewhere()
+    {
+        var repo = Repo("locks");
+        var index = Lock(repo, "index.lock");
+        var head = Lock(repo, @"refs\heads\main.lock");
+        File.WriteAllText(Path.Combine(repo, "notes.lock"), "work file");
+        var found = RepoLocks.Find(repo);
+        Assert.Equal(2, found.Count);
+        Assert.Contains(index, found);
+        Assert.Contains(head, found);
+    }
+
+    [Fact]
+    public async Task Remove_locks_deletes_them_when_no_git_runs()
+    {
+        var repo = Repo("rm");
+        var index = Lock(repo, "index.lock");
+        var r = await RepoRepairs.RunAsync(new ScriptGit((_, _) => Ok()), repo, RepoRepairKind.RemoveLocks, DateTime.Now, gitRunning: () => false);
+        Assert.Equal(RepoCommandStatus.Succeeded, r.Status);
+        Assert.False(File.Exists(index));
+        Assert.Contains("index.lock", r.OutputTail);
+    }
+
+    [Fact]
+    public async Task Remove_locks_refuses_while_git_runs_and_deletes_nothing()
+    {
+        var repo = Repo("busy");
+        var index = Lock(repo, "index.lock");
+        var r = await RepoRepairs.RunAsync(new ScriptGit((_, _) => Ok()), repo, RepoRepairKind.RemoveLocks, DateTime.Now, gitRunning: () => true);
+        Assert.Equal(RepoCommandStatus.Skipped, r.Status);
+        Assert.True(File.Exists(index));
+    }
+
+    [Fact]
+    public async Task Remove_locks_with_nothing_to_remove_says_so()
+    {
+        var repo = Repo("none");
+        var r = await RepoRepairs.RunAsync(new ScriptGit((_, _) => Ok()), repo, RepoRepairKind.RemoveLocks, DateTime.Now);
+        Assert.Equal(RepoCommandStatus.Succeeded, r.Status);
+        Assert.Contains("No lock files", r.OutputTail);
+    }
 }

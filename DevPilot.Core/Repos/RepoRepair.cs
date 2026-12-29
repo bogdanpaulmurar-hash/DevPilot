@@ -13,6 +13,8 @@ public enum RepoRepairKind
     PullLong,
     /// <summary><c>git checkout</c> of the main branch of the remote.</summary>
     CheckoutDefault,
+    /// <summary>Deletes stale <c>*.lock</c> files in <c>.git</c> (only when no git process runs).</summary>
+    RemoveLocks,
     /// <summary>Makes the branch equal to origin. Throws away uncommitted changes; local commits stay on a backup branch. Asked first.</summary>
     ResetToOrigin,
 }
@@ -29,6 +31,8 @@ public enum RepoProblem
     WrongBranch = 16,
     Syncing = 32,
     Other = 64,
+    /// <summary>git cannot write because a lock file exists or the index is not writable.</summary>
+    Locked = 128,
 }
 
 /// <summary>Picks the repairs worth showing first, and runs them. Output never goes beyond what git printed.</summary>
@@ -38,7 +42,7 @@ public static class RepoRepairs
     public static readonly TimeSpan LongTimeout = TimeSpan.FromMinutes(30);
 
     public static readonly IReadOnlyList<RepoRepairKind> All =
-        [RepoRepairKind.Status, RepoRepairKind.Fetch, RepoRepairKind.PullLong, RepoRepairKind.CheckoutDefault, RepoRepairKind.ResetToOrigin];
+        [RepoRepairKind.Status, RepoRepairKind.Fetch, RepoRepairKind.PullLong, RepoRepairKind.CheckoutDefault, RepoRepairKind.RemoveLocks, RepoRepairKind.ResetToOrigin];
 
     public static string Label(RepoRepairKind kind) => kind switch
     {
@@ -46,6 +50,7 @@ public static class RepoRepairs
         RepoRepairKind.Fetch => "Fetch",
         RepoRepairKind.PullLong => "Pull, long timeout",
         RepoRepairKind.CheckoutDefault => "Checkout main",
+        RepoRepairKind.RemoveLocks => "Remove git locks",
         _ => "Reset to origin",
     };
 
@@ -55,6 +60,7 @@ public static class RepoRepairs
         RepoRepairKind.Fetch => "git fetch",
         RepoRepairKind.PullLong => "ff-only, 30 min",
         RepoRepairKind.CheckoutDefault => "switch branch",
+        RepoRepairKind.RemoveLocks => "stale .lock files",
         _ => "asks first",
     };
 
@@ -69,6 +75,8 @@ public static class RepoRepairs
         if (Has("does not track a remote branch") || Has("no upstream")) p |= RepoProblem.NoUpstream;
         if (Has("cannot be reached") || Has("remote unreachable")) p |= RepoProblem.Offline;
         if (Has("still syncing") || Has("still seems to write")) p |= RepoProblem.Syncing;
+        if (Has(".lock': File exists") || Has("index.lock") || Has("could not write index") || Has("another git process")
+            || Has("unable to write new index") || Has("unable to create") && Has(".lock")) p |= RepoProblem.Locked;
         return p;
     }
 
@@ -77,6 +85,7 @@ public static class RepoRepairs
     {
         var list = new List<RepoRepairKind>();
         void Add(params RepoRepairKind[] kinds) { foreach (var k in kinds) if (!list.Contains(k)) list.Add(k); }
+        if (problem.HasFlag(RepoProblem.Locked)) Add(RepoRepairKind.RemoveLocks, RepoRepairKind.Status);
         if (problem.HasFlag(RepoProblem.TimedOut) || problem.HasFlag(RepoProblem.Syncing)) Add(RepoRepairKind.PullLong, RepoRepairKind.Status, RepoRepairKind.Fetch);
         if (problem.HasFlag(RepoProblem.WrongBranch) || problem.HasFlag(RepoProblem.NoUpstream)) Add(RepoRepairKind.CheckoutDefault, RepoRepairKind.Status, RepoRepairKind.Fetch);
         if (problem.HasFlag(RepoProblem.Diverged)) Add(RepoRepairKind.Status, RepoRepairKind.Fetch, RepoRepairKind.ResetToOrigin);
@@ -99,7 +108,7 @@ public static class RepoRepairs
     /// Runs one repair in <paramref name="path"/>. The result is shown like any repository command (status line,
     /// last lines, full output). A timeout is reported as such, never as an exit code.
     /// </summary>
-    public static async Task<RepoCommandResult> RunAsync(IGitRunner git, string path, RepoRepairKind kind, DateTime now, CancellationToken ct = default)
+    public static async Task<RepoCommandResult> RunAsync(IGitRunner git, string path, RepoRepairKind kind, DateTime now, CancellationToken ct = default, Func<bool>? gitRunning = null)
     {
         var name = Label(kind);
         var steps = new List<(string Command, GitRun Run)>();
@@ -157,6 +166,13 @@ public static class RepoRepairs
                     return p;
                 }
                 return Finish(RepoCommandStatus.Succeeded, 0, string.Empty);
+
+            case RepoRepairKind.RemoveLocks:
+            {
+                var (ok, skipped, lines) = RepoLocks.Remove(path, gitRunning);
+                var text = string.Join("\n", lines);
+                return Finish(ok ? RepoCommandStatus.Succeeded : skipped ? RepoCommandStatus.Skipped : RepoCommandStatus.Failed, ok || skipped ? 0 : -1, text);
+            }
 
             case RepoRepairKind.CheckoutDefault:
             {

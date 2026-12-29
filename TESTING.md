@@ -2,6 +2,13 @@
 
 Manual test steps per version (what you do → what should happen). Automated tests run in GitHub Actions.
 
+## 2.54.0 — Remove git locks
+
+1. In a test clone create an empty file `.git\index.lock`, then run *Pull* on its row → fails with `index.lock … File exists`; *Repair…* lists *Remove git locks* first.
+2. Run it → a window lists `.git\index.lock`; *OK* → the row says *Remove git locks: Done* and the file is gone; *Pull* works again.
+3. Start a long git command (for example `git gc` in a big clone) and try again → *Skipped*, nothing deleted.
+4. With no lock files → "No lock files found".
+
 ## 2.53.0 — Repair menu, slow synced drives
 
 1. Repositories → a repository with a cloud copy on Google Drive: *Update* while the drive is slow → the row says *Partial* (not *Failed (exit code 0)*), names the cloud copy and a *Repair…* button appears.

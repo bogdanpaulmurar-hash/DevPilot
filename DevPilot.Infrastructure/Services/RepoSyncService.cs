@@ -303,7 +303,7 @@ public sealed class RepoSyncService : IDisposable
                 result = new RepoCommandResult(repo, name, RepoCommandStatus.Failed, -1, "The folder is not a git repository: " + copyPath, DateTime.Now, ShowAllLines: true);
             else
             {
-                try { result = await Task.Run(() => RepoRepairs.RunAsync(_git, copyPath, kind, DateTime.Now, ct), ct).ConfigureAwait(false); }
+                try { result = await Task.Run(() => RepoRepairs.RunAsync(_git, copyPath, kind, DateTime.Now, ct, AnyGitRunning), ct).ConfigureAwait(false); }
                 catch (OperationCanceledException) { throw; }
                 catch (Exception ex) { result = new RepoCommandResult(repo, name, RepoCommandStatus.StartFailed, -1, ex.Message, DateTime.Now); }
                 lock (_ownWrites) _ownWrites[RepoScanner.Normalize(copyPath)] = DateTime.UtcNow;
@@ -314,6 +314,17 @@ public sealed class RepoSyncService : IDisposable
             return result;
         }
         finally { End(key); }
+    }
+
+    /// <summary>True while any git process runs on this PC (it may own a lock file).</summary>
+    private static bool AnyGitRunning()
+    {
+        try
+        {
+            foreach (var p in System.Diagnostics.Process.GetProcessesByName("git")) { p.Dispose(); return true; }
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { return true; }
+        return false;
     }
 
     /// <summary>When DevPilot's own last git action on a clone ended: its changes in <c>.git</c> are not the drive syncing.</summary>
