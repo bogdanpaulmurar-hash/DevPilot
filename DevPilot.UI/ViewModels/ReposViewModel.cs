@@ -1116,6 +1116,8 @@ public sealed class ReposViewModel : ObservableObject, IPage
             row.LastCommand = null;
             row.CommandResult = result;
             row.RefreshCopies();
+            // The lock removal has nothing else to show for itself: say what happened in a window, not only on the row.
+            if (kind == RepoRepairKind.RemoveLocks) ShowRepairResult(row, result);
             var last = RepoCommandRunner.LastLines(result.OutputTail, 1);
             if (result.IsOk) Notifier.Info($"{row.Name}: {name} done", last);
             else if (result.Status == RepoCommandStatus.Busy) Notifier.Info("Repositories", result.OutputTail);
@@ -1126,6 +1128,15 @@ public sealed class ReposViewModel : ObservableObject, IPage
             row.Busy = false;
             Notifier.Error("Repair", ex.Message);
         }
+    }
+
+    private static void ShowRepairResult(RepoRowVM row, RepoCommandResult result)
+    {
+        var owner = Application.Current.MainWindow ?? Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
+        var text = $"{row.Name}: {result.StatusText}\n\n{result.OutputTail}";
+        var icon = result.IsOk ? MessageBoxImage.Information : MessageBoxImage.Warning;
+        if (owner is null) MessageBox.Show(text, result.Name, MessageBoxButton.OK, icon);
+        else MessageBox.Show(owner, text, result.Name, MessageBoxButton.OK, icon);
     }
 
     /// <summary>Lists the lock files first; false (and a note) when there are none or the user cancels.</summary>

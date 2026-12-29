@@ -104,7 +104,7 @@ A row whose last action did not work shows *Repair…* (the ⋯ menu has it too)
 - *Status* (git status): branch, changes, last three commits (changes nothing).
 - *Fetch* (git fetch): downloads new commits (changes no file).
 - *Pull, long timeout* (git pull --ff-only): the normal pull with up to 30 minutes, for a slow synced drive.
-- *Remove git locks*: deletes stale `*.lock` files in `.git` and `.git\refs` (`index.lock` and the like) after listing them and asking. Offered first when git says `Unable to create '….lock': File exists` or `could not write index`. Refused while any git process runs on the PC; no work file is touched.
+- *Remove git locks*: deletes stale `*.lock` files in `.git` and `.git\refs` (`index.lock` and the like) after listing them and asking. Offered first when git says `Unable to create '….lock': File exists` or `could not write index`. A lock older than 2 minutes is deleted even when another git process runs (an editor, a terminal); a recent one is left while git runs. No work file is touched.
 - *Checkout main*: switches to the main branch of the remote (git refuses when changes would be lost).
 - *Reset to origin*: asks first. Makes the branch equal to its upstream (else origin's main branch); uncommitted changes to tracked files are lost, commits that exist only locally stay on a new branch `devpilot-backup-<date>-<time>`. Nothing is changed on the remote.
 - *Open folder* and *Copy the output* (the text of *Full output*, for a message).
