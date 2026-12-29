@@ -60,6 +60,13 @@ public static class CallDetection
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 
+    /// <summary>
+    /// Whether the full-screen / presentation probe may run. While a break is running its own full-screen overlay makes
+    /// Windows report a "busy" full-screen state, which would read as a presentation and end the break within seconds.
+    /// </summary>
+    public static bool ProbePresenting(bool detectPresenting, BreakPhase phase) =>
+        detectPresenting && phase != BreakPhase.Running;
+
     /// <summary>"C:#Program Files#App#app.exe" → "app"; "MSTeams_8wekyb3d8bbwe" → "MSTeams".</summary>
     public static string ShortName(string app)
     {

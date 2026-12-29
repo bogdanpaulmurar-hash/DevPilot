@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.54.3
+- **Breaks: a started break no longer vanishes.** The break's own full-screen overlay made Windows report a full-screen "busy" state, which the presentation check read as a presentation: the break ended within seconds and the notice came back. The presentation check now pauses while a break runs (microphone/camera calls still end it). Test: `Presentation_probe_is_off_while_a_break_runs`. Not run on Windows (CI builds only).
+
 ## 2.54.2
 - **Remove git locks: no longer blocked by unrelated git processes.** A lock older than 2 minutes is stale and is deleted even when another git process (an editor, a terminal) runs; a recent one is left while git runs. A read-only lock is made writable first, the usual lock names are also looked up directly (a synced drive can hide a file from the listing), and the result is shown in a window.
 
