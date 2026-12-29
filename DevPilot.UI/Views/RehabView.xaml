@@ -114,8 +114,8 @@
             <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                 <StackPanel>
                     <TextBlock Text="Exercises in the breaks" Style="{StaticResource SectionTitle}"/>
-                    <TextBlock Text="The desk and chair exercises of the sheet that the rehab break rotates through (physio package first). Switch off the ones you do not want; then press &#8220;Use the rehab programme now&#8221; on the Breaks page." Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,6"/>
-                    <TextBlock Text="" Height="0"/>
+                    <TextBlock Text="The exercises of the sheet that the rehab break rotates through (physio package first, desk and chair before bed and standing). Skip a break when it does not fit where you are. Switch off the ones you do not want; then press &#8220;Use the rehab programme now&#8221; on the Breaks page." Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                    <CheckBox Style="{StaticResource Switch}" Content="Include bed and standing exercises (applies at the next sync)" IsChecked="{Binding Settings.Rehab.IncludeHomeExercises}" Margin="0,0,0,6"/>
                     <TextBlock Text="{Binding ExerciseSummary}" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
                     <StackPanel Margin="0,4,0,0">
                         <StackPanel.Style>

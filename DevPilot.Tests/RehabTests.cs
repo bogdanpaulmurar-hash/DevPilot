@@ -60,7 +60,7 @@ public class RehabTests
         Assert.Contains(s.Exercises, e => e.Id == "mine");
         Assert.Contains(s.Exercises, e => e.Id == "rehab-a1" && e.Animation == "walk");
         var preset = Assert.Single(s.Presets, p => p.Id == RehabSheet.PresetId);
-        Assert.Equal(["rehab-a1"], preset.Rules.First(r => r.Kind == BreakKind.Exercise).ExerciseIds);
+        Assert.Equal(["rehab-a1", "rehab-b2"], preset.Rules.First(r => r.Kind == BreakKind.Exercise).ExerciseIds);
         RehabSheet.Apply(s, RehabSheet.ParseExercises(Sheet));
         Assert.Single(s.Presets, p => p.Id == RehabSheet.PresetId);
         Assert.Single(s.Exercises, e => e.Id == "rehab-a1");

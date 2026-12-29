@@ -84,7 +84,10 @@ public static class RehabSheet
 
         // every desk exercise of the sheet (the kinetotherapist's package first, then the ones added in the phone app);
         // one break shows a few of them and each finished break moves on, see RehabRotation
-        s.Rehab.DeskPool = items.Where(IsDesk).OrderByDescending(i => i.Package).Select(i => IdPrefix + i.Code).ToList();
+        // (optionally also the bed and standing ones, after the desk ones: a break can be skipped when it does not fit the place)
+        s.Rehab.DeskPool = items.Where(i => s.Rehab.IncludeHomeExercises || IsDesk(i))
+            .OrderByDescending(i => i.Package).ThenByDescending(IsDesk)
+            .Select(i => IdPrefix + i.Code).ToList();
         RebuildPreset(s);
     }
 
