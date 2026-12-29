@@ -35,7 +35,7 @@ public static class RepoLocks
     public static (bool Ok, bool Skipped, IReadOnlyList<string> Lines) Remove(string repo, Func<bool>? gitRunning)
     {
         var locks = Find(repo);
-        if (locks.Count == 0) return (true, false, ["No lock files found in .git."]);
+        if (locks.Count == 0) return (true, false, ["No lock files found in .git.", "If git still cannot write, the drive may be syncing: pause it and try again."]);
         if (gitRunning?.Invoke() == true)
             return (false, true, ["A git process is running, so a lock may be in use. Nothing was deleted.", "Close terminals, editors and other tools that use git, then try again."]);
         var lines = new List<string>();
