@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.53.0
+- **Repositories: *Repair…* menu.** A repository whose last action did not work gets a *Repair…* button (also in the ⋯ menu): ready-made git actions per copy (cloud / local), the ones that fit the problem first: *git status* (branch, changes, last commits), *git fetch*, *git pull --ff-only with a long timeout* (30 min), *git checkout main*, and *Reset to origin* (asks first; uncommitted changes are lost, commits that exist only locally stay on a `devpilot-backup-…` branch). Plus *Open folder* and *Copy the output*.
+- **Slow synced drives.** A pull on a clone on Google Drive / OneDrive may now take up to 10 minutes (was 3); the limit is a setting on the Repositories page (1 to 120 min). The timeout message names the limit.
+- **Update: *Partial* instead of *Failed (exit code 0)*.** When the local copy was updated and installed but the cloud copy could not be pulled, the row says *Partial* and names the copy; a failure without an exit code no longer shows one. Tests: `RepoRepairTests`. Not run on Windows (CI builds only).
+
 ## 2.52.0
 - **Rehab check-in: how you worked at home.** The evening questions of a home-work day now ask the position first (on a chair / lying down on the floor or bed / other), then for how long, with *deloc* (not at all) as a choice; the pain/numbness onset question applies to any position. The journal row `sedere` now reads `poz: <position>; aparitie: <when>` (the earlier text was `scaun acasa; ...`). No new sheet column, so the sheet script needs no redeploy.
 

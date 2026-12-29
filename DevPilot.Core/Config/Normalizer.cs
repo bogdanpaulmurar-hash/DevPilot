@@ -29,6 +29,7 @@ public static class Normalizer
         s.Repos.Excluded ??= [];
         s.Repos.IntervalMinutes = Math.Clamp(s.Repos.IntervalMinutes, RepoSettings.MinInterval, RepoSettings.MaxInterval);
         s.Repos.SyncQuietSeconds = Math.Clamp(s.Repos.SyncQuietSeconds, DevPilot.Core.Repos.SyncedDrive.MinQuietSeconds, DevPilot.Core.Repos.SyncedDrive.MaxQuietSeconds);
+        s.Repos.SyncedTimeoutMinutes = Math.Clamp(s.Repos.SyncedTimeoutMinutes, RepoSettings.MinSyncedTimeout, RepoSettings.MaxSyncedTimeout);
         if (!Enum.IsDefined(s.Repos.Auto)) s.Repos.Auto = RepoAutoPull.Off;
         DevPilot.Core.Repos.RepoConfigs.Normalize(s.Repos);
         s.Breaks ??= new BreakSettings();

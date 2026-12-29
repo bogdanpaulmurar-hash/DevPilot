@@ -95,7 +95,19 @@ Tools found by path (working folder, program or arguments inside the repository)
 | Not trusted by git | "dubious ownership": the folder belongs to another account (common on synced drives) | Run once: `git config --global --add safe.directory "<folder>"` |
 | Sign-in failed | The remote needs a sign-in git cannot ask for in the background (the message says which kind) | Click *Fix…*: see *Sign-in* below |
 | Remote unreachable | Offline, VPN or proxy | Try again later |
+| Timed out | git did not finish in time (3 min; 10 min on a synced drive, settable) | *Repair… → git pull --ff-only, long timeout* |
+| Partial (Update) | The local copy was updated and installed, another copy (usually the cloud copy) was not pulled | Read which one in the row, then *Repair…* |
 | git not found | Git for Windows is not installed | Install it and restart DevPilot |
+
+## Repair…
+A row whose last action did not work shows *Repair…* (the ⋯ menu has it too). It lists ready-made git actions for each copy, the ones that fit the last problem first, and *All repairs* per copy:
+- *git status*: branch, changes, last three commits (changes nothing).
+- *git fetch*: downloads new commits (changes no file).
+- *git pull --ff-only, long timeout*: the normal pull with up to 30 minutes, for a slow synced drive.
+- *git checkout main*: switches to the main branch of the remote (git refuses when changes would be lost).
+- *Reset to origin*: asks first. Makes the branch equal to its upstream (else origin's main branch); uncommitted changes to tracked files are lost, commits that exist only locally stay on a new branch `devpilot-backup-<date>-<time>`. Nothing is changed on the remote.
+- *Open folder* and *Copy the output* (the text of *Full output*, for a message).
+The result shows in the row like any action, with *Full output*. Pull and Update themselves still never merge, rebase or reset; only this menu does, and only after a click. The time a pull may take on a synced drive is a setting on the Repositories page (default 10 minutes).
 
 ## Sign-in
 Background runs never ask for a sign-in (nobody would see the question), so a missing one ends as "Sign-in failed". *Fix…* opens a console window where git may ask (Git Credential Manager can open a browser page). The window runs `git fetch` in each existing copy, which signs in and changes no file, and clones a local copy that is still missing. DevPilot waits for the window, then runs the pull or Update again by itself. If a step fails, the window stays open until a key is pressed, so the reason can be read. A clone that stops at a sign-in opens the same question right away and keeps the chosen folder as the Local path.

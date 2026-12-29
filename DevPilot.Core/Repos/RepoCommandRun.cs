@@ -18,6 +18,8 @@ public enum RepoCommandStatus
     Busy,
     /// <summary>Nothing was done on purpose (for example an update stopped by uncommitted changes).</summary>
     Skipped,
+    /// <summary>The main step worked, but another copy (for example the cloud copy) could not be pulled.</summary>
+    Partial,
 }
 
 public sealed record RepoCommandResult(string Path, string Name, RepoCommandStatus Status, int ExitCode, string OutputTail, DateTime At, bool ShowAllLines = false)
@@ -33,11 +35,12 @@ public sealed record RepoCommandResult(string Path, string Name, RepoCommandStat
     public string StatusText => Status switch
     {
         RepoCommandStatus.Succeeded => "Done",
-        RepoCommandStatus.Failed => $"Failed (exit code {ExitCode})",
+        RepoCommandStatus.Failed => ExitCode > 0 ? $"Failed (exit code {ExitCode})" : "Failed",
         RepoCommandStatus.TimedOut => "Timed out",
         RepoCommandStatus.StartFailed => "Could not start",
         RepoCommandStatus.Started => "Opened in a window",
         RepoCommandStatus.Skipped => "Skipped",
+        RepoCommandStatus.Partial => "Partial",
         _ => "Busy",
     };
 

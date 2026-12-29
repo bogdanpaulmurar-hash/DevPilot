@@ -121,6 +121,7 @@ public sealed class RepoRowVM : ObservableObject
         AddCommandCommand = new RelayCommand(AddCommand);
         ReinstallCommand = new RelayCommand(() => owner.RunInBackground(this, RepoAction.Update(), RepoUpdateMode.ReinstallOnly));
         MoreCommand = new RelayCommand(() => owner.ShowMoreActions(this));
+        RepairCommand = new RelayCommand(() => owner.ShowRepairMenu(this));
         CloneCommand = new RelayCommand(() => owner.CloneFromRepository(this));
         BrowseInstallCommand = new RelayCommand(() =>
         {
@@ -133,6 +134,7 @@ public sealed class RepoRowVM : ObservableObject
     }
 
     public ICommand MoreCommand { get; }
+    public ICommand RepairCommand { get; }
     public ICommand CloneCommand { get; }
 
     /// <summary>No local copy yet (none set, or its folder is still empty): offer "Clone from repository".</summary>
@@ -294,7 +296,7 @@ public sealed class RepoRowVM : ObservableObject
 
     /// <summary>The last action was skipped because tracked files have local changes.</summary>
     public bool LocalChangesProblem => CommandIsNewer
-        ? _command is { Status: RepoCommandStatus.Skipped } && RepoPull.IsLocalChangesText(_command.OutputTail)
+        ? _command is { Status: RepoCommandStatus.Skipped or RepoCommandStatus.Partial } && RepoPull.IsLocalChangesText(_command.OutputTail)
         : _pull is { Status: RepoPullStatus.LocalChanges };
 
     /// <summary>The last action was one of the repository's own commands (not a pull, Update or Reinstall).</summary>
@@ -305,11 +307,27 @@ public sealed class RepoRowVM : ObservableObject
 
     /// <summary>The last action failed because git needed a sign-in, or was skipped for local changes: offer the fix.</summary>
     public bool CanFix => !Busy && (CommandIsNewer
-        ? _command is { Status: RepoCommandStatus.Failed } && RepoCommandRunner.NeedsSignIn(_command.OutputTail) || LocalChangesProblem
+        ? _command is { Status: RepoCommandStatus.Failed or RepoCommandStatus.Partial } && RepoCommandRunner.NeedsSignIn(_command.OutputTail) || LocalChangesProblem
         : _pull is { Status: RepoPullStatus.AuthFailed } || LocalChangesProblem);
 
     public ICommand FixCommand => _fix ??= new RelayCommand(() => { if (LocalChangesProblem) Owner.FixLocalChanges(this); else Owner.FixSignIn(this); });
     private ICommand? _fix;
+
+    /// <summary>The last action did not work (failed, partly, skipped): the Repair menu has something to offer.</summary>
+    public bool CanRepair => !Busy && (CommandIsNewer
+        ? _command is { IsOk: false, Status: not RepoCommandStatus.Busy }
+        : _pull is { IsOk: false });
+
+    /// <summary>What the Repair menu reads from the last action (status line and message), plus a branch mismatch between the copies.</summary>
+    public RepoProblem Problem
+    {
+        get
+        {
+            var text = CommandIsNewer ? _command!.StatusText + "\n" + _command.OutputTail : _pull is null ? string.Empty : _pull.StatusText + "\n" + _pull.Message;
+            var p = RepoRepairs.Detect(text, OtherLocalBranch is not null);
+            return p == RepoProblem.None && CanRepair ? RepoProblem.Other : p;
+        }
+    }
 
     public ICommand ShowOutputCommand => _showOutput ??= new RelayCommand(ShowOutput);
     private ICommand? _showOutput;
@@ -531,7 +549,7 @@ public sealed class RepoRowVM : ObservableObject
                 return _command!.Status switch
                 {
                     RepoCommandStatus.Succeeded or RepoCommandStatus.Started => "ok",
-                    RepoCommandStatus.Busy or RepoCommandStatus.Skipped => "skipped",
+                    RepoCommandStatus.Busy or RepoCommandStatus.Skipped or RepoCommandStatus.Partial => "skipped",
                     _ => "failed",
                 };
             return _pull switch
@@ -552,6 +570,7 @@ public sealed class RepoRowVM : ObservableObject
         OnPropertyChanged(nameof(HasMessage));
         OnPropertyChanged(nameof(Transcript));
         OnPropertyChanged(nameof(CanFix));
+        OnPropertyChanged(nameof(CanRepair));
         OnPropertyChanged(nameof(Tone));
     }
 }
@@ -928,6 +947,7 @@ public sealed class ReposViewModel : ObservableObject, IPage
         {
             case RepoCommandStatus.Succeeded: Notifier.Info($"{row.Name}: {name.ToLowerInvariant()} done", body); break;
             case RepoCommandStatus.Skipped or RepoCommandStatus.Busy: Notifier.Info($"{row.Name}: {name.ToLowerInvariant()} skipped", body); break;
+            case RepoCommandStatus.Partial: Notifier.Error($"{row.Name}: {name.ToLowerInvariant()} partly done", body + "\nUse Repair for the copy that was not pulled."); break;
             default: Notifier.Error($"{row.Name}: {name.ToLowerInvariant()} failed", body); break;
         }
     }
@@ -1005,6 +1025,7 @@ public sealed class ReposViewModel : ObservableObject, IPage
         items.Add(FlyoutItem.Action(row.HasLocal ? "Open the cloud folder" : "Open folder", Glyphs.FolderOpen, () => OpenFolder(row.CloudCopyPath)));
         if (row.LocalCopyPath is { } local && Directory.Exists(local))
             items.Add(FlyoutItem.Action("Open the local folder", Glyphs.FolderOpen, () => OpenFolder(local)));
+        if (can) items.Add(FlyoutItem.Action("Repair…", Glyphs.Diagnostic, () => ShowRepairMenu(row), detail: "status, fetch, retry, switch branch, reset"));
         if (Directory.Exists(row.InstallPath))
             items.Add(FlyoutItem.Action("Open a terminal here", Glyphs.Terminal, () => OpenTerminal(row.InstallPath),
                 detail: row.HasLocal ? "local copy" : string.Empty));
@@ -1018,6 +1039,106 @@ public sealed class ReposViewModel : ObservableObject, IPage
     /// then others; never the synced drive) with the folder each would get, or any folder the user picks. The chosen
     /// folder becomes the Local path.
     /// </summary>
+    /// <summary>
+    /// The Repair menu: ready-made git actions per copy. The ones that fit the last problem come first, the rest are under
+    /// the copy's own entry. Nothing runs without a click; the reset asks first.
+    /// </summary>
+    internal void ShowRepairMenu(RepoRowVM row)
+    {
+        var copies = RepoCopies.All(row.Path, RepoConfigs.Find(Settings, row.Path));
+        bool two = copies.Count > 1;
+        var items = new List<FlyoutItem>();
+        if (row.Busy || _repos.IsRunning)
+        {
+            items.Add(FlyoutItem.Info("Something is running on this repository."));
+            ToolMenuWindow.ShowAtCursor(items, row.Name, "Repair", _config.Current.Hub);
+            return;
+        }
+
+        FlyoutItem Item(RepoRepairKind kind, RepoCopy copy, bool withCopyName)
+        {
+            var branch = RepoScanner.IsRepo(copy.Path) ? RepoScanner.ReadBranch(copy.Path) : string.Empty;
+            var detail = kind == RepoRepairKind.CheckoutDefault && branch.Length > 0 ? $"now on {branch}" : RepoRepairs.Detail(kind);
+            var label = RepoRepairs.Label(kind) + (withCopyName ? $" · {copy.Label} copy" : string.Empty);
+            return FlyoutItem.Action(label, kind == RepoRepairKind.ResetToOrigin ? Glyphs.Delete : kind == RepoRepairKind.Status ? Glyphs.Search : Glyphs.Sync,
+                () => RunRepair(row, copy.Path, kind), detail: detail);
+        }
+
+        var suggested = RepoRepairs.Suggest(row.Problem);
+        if (suggested.Count > 0)
+        {
+            items.Add(FlyoutItem.Header("Suggested for what just happened"));
+            foreach (var kind in suggested)
+                foreach (var copy in copies)
+                    items.Add(Item(kind, copy, two));
+            items.Add(FlyoutItem.Separator());
+        }
+
+        foreach (var copy in copies)
+        {
+            var c = copy;
+            items.Add(new FlyoutItem
+            {
+                Label = two ? $"All repairs · {c.Label} copy" : "All repairs",
+                Glyph = Glyphs.Diagnostic,
+                Children = () => RepoRepairs.All.Select(k => Item(k, c, false)).ToList(),
+            });
+        }
+        items.Add(FlyoutItem.Separator());
+        foreach (var copy in copies.Where(c => Directory.Exists(c.Path)))
+            items.Add(FlyoutItem.Action(two ? $"Open the {copy.Label} folder" : "Open folder", Glyphs.FolderOpen, () => OpenFolder(copy.Path)));
+        if (row.Transcript.Length > 0)
+            items.Add(FlyoutItem.Action("Copy the output", Glyphs.Document, () => CopyOutput(row)));
+        ToolMenuWindow.ShowAtCursor(items, row.Name, "Repair", _config.Current.Hub);
+    }
+
+    private static void CopyOutput(RepoRowVM row)
+    {
+        try { Clipboard.SetText(row.Transcript); Notifier.Info("Output copied", row.Name); }
+        catch (Exception ex) { Notifier.Error("Copy the output", ex.Message); }
+    }
+
+    internal async void RunRepair(RepoRowVM row, string copyPath, RepoRepairKind kind)
+    {
+        try
+        {
+            if (_repos.IsRunning || row.Busy)
+            {
+                Notifier.Info("Repositories", "Something is already running on this repository.");
+                return;
+            }
+            if (kind == RepoRepairKind.ResetToOrigin && !ConfirmReset(row, copyPath)) return;
+            var name = RepoRepairs.Label(kind);
+            row.SetRunning(name);
+            var result = await _repos.RepairAsync(row.Path, copyPath, kind);
+            row.Busy = false;
+            row.LastCommand = null;
+            row.CommandResult = result;
+            row.RefreshCopies();
+            var last = RepoCommandRunner.LastLines(result.OutputTail, 1);
+            if (result.IsOk) Notifier.Info($"{row.Name}: {name} done", last);
+            else if (result.Status == RepoCommandStatus.Busy) Notifier.Info("Repositories", result.OutputTail);
+            else Notifier.Error($"{row.Name}: {name} — {result.StatusText.ToLowerInvariant()}", last);
+        }
+        catch (Exception ex)
+        {
+            row.Busy = false;
+            Notifier.Error("Repair", ex.Message);
+        }
+    }
+
+    /// <summary>The reset throws uncommitted changes away: say what goes, and that earlier commits keep a backup branch.</summary>
+    private bool ConfirmReset(RepoRowVM row, string copyPath)
+    {
+        var owner = Application.Current.MainWindow ?? Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
+        var text = $"{row.Name}: make this copy equal to origin?\n\n{copyPath}\n\n" +
+                   "Uncommitted changes to tracked files are lost. Commits that exist only here stay on a new branch named devpilot-backup-… (git branch lists it).\n\n" +
+                   "Nothing is changed on the remote.";
+        var answer = owner is null ? MessageBox.Show(text, "Reset to origin", MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel)
+                                   : MessageBox.Show(owner, text, "Reset to origin", MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel);
+        return answer == MessageBoxResult.OK;
+    }
+
     internal void CloneFromRepository(RepoRowVM row)
     {
         if (_repos.IsRunning || row.Busy)

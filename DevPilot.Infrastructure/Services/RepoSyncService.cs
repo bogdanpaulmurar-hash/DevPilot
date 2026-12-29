@@ -278,8 +278,42 @@ public sealed class RepoSyncService : IDisposable
         if (copy.Kind == RepoCopyKind.Local && RepoCopies.NeedsClone(copy.Path))
             return await RepoCopies.CloneAsync(_git, RepoCopies.CloudPath(repo, cfg), copy.Path, ct).ConfigureAwait(false);
         if (await WaitForSyncAsync(copy, step, ct).ConfigureAwait(false) is { } syncing) return syncing;
-        try { return await _pull.PullAsync(copy.Path, ct).ConfigureAwait(false); }
+        try { return await _pull.PullAsync(copy.Path, ct, PullTimeoutFor(copy.Path)).ConfigureAwait(false); }
         finally { lock (_ownWrites) _ownWrites[RepoScanner.Normalize(copy.Path)] = DateTime.UtcNow; }
+    }
+
+    /// <summary>A clone on a synced drive is slow (the drive scans every file git touches): it gets the longer, settable timeout.</summary>
+    private TimeSpan PullTimeoutFor(string path) =>
+        SyncedDrive.IsSynced(path) ? RepoPull.SyncedTimeout(Settings) : RepoPull.PullTimeout;
+
+    /// <summary>
+    /// A ready-made repair of the Repair menu on one copy of a repository (see <see cref="RepoRepairs"/>). Returns a Busy
+    /// result when something else runs on the repository; the result is shown like the result of a command.
+    /// </summary>
+    public async Task<RepoCommandResult> RepairAsync(string repo, string copyPath, RepoRepairKind kind, CancellationToken ct = default)
+    {
+        var key = RepoScanner.Normalize(repo);
+        var name = RepoRepairs.Label(kind);
+        if (!TryBegin(key, out var refusal)) return new RepoCommandResult(repo, name, RepoCommandStatus.Busy, -1, refusal, DateTime.Now);
+        try
+        {
+            using var scope = _activity?.Begin($"{name} · {Path.GetFileName(repo.TrimEnd('\\', '/'))}");
+            RepoCommandResult result;
+            if (!RepoScanner.IsRepo(copyPath))
+                result = new RepoCommandResult(repo, name, RepoCommandStatus.Failed, -1, "The folder is not a git repository: " + copyPath, DateTime.Now, ShowAllLines: true);
+            else
+            {
+                try { result = await Task.Run(() => RepoRepairs.RunAsync(_git, copyPath, kind, DateTime.Now, ct), ct).ConfigureAwait(false); }
+                catch (OperationCanceledException) { throw; }
+                catch (Exception ex) { result = new RepoCommandResult(repo, name, RepoCommandStatus.StartFailed, -1, ex.Message, DateTime.Now); }
+                lock (_ownWrites) _ownWrites[RepoScanner.Normalize(copyPath)] = DateTime.UtcNow;
+            }
+            lock (_busy) _lastCommand[key] = result;
+            _logger.LogInformation("Repair {Name} in {Copy}: {Status}", name, copyPath, result.Status);
+            CommandFinished?.Invoke(this, result);
+            return result;
+        }
+        finally { End(key); }
     }
 
     /// <summary>When DevPilot's own last git action on a clone ended: its changes in <c>.git</c> are not the drive syncing.</summary>
@@ -378,8 +412,8 @@ public sealed class RepoSyncService : IDisposable
         var problems = new List<RepoPullResult>();
         RepoCommandResult Finish(RepoCommandStatus status, List<string> text, int exit = 0)
         {
-            if (status == RepoCommandStatus.Succeeded && problems.Count > 0)
-                status = problems.Any(p => !p.IsSkipped) ? RepoCommandStatus.Failed : RepoCommandStatus.Skipped;
+            // The install worked but a copy was not pulled: say so instead of "Failed (exit code 0)".
+            if (status == RepoCommandStatus.Succeeded && problems.Count > 0) status = RepoCommandStatus.Partial;
             return Done(status, text, exit);
         }
 

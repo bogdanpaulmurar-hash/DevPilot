@@ -2,6 +2,16 @@
 
 Manual test steps per version (what you do → what should happen). Automated tests run in GitHub Actions.
 
+## 2.53.0 — Repair menu, slow synced drives
+
+1. Repositories → a repository with a cloud copy on Google Drive: *Update* while the drive is slow → the row says *Partial* (not *Failed (exit code 0)*), names the cloud copy and a *Repair…* button appears.
+2. *Repair…* → the first entries are for a timeout: *git pull --ff-only, long timeout · cloud copy*. Run it → the row shows the result; *Full output* shows what git printed.
+3. *Repair… → All repairs · cloud copy → git status* shows the branch and last commits; *git fetch* changes nothing in the folder.
+4. A copy on a feature branch (the version line says "on …") → *Repair…* suggests *git checkout main*.
+5. *Reset to origin* asks first; *Cancel* does nothing. On a test clone with a local commit: *OK* → files equal origin, `git branch` lists `devpilot-backup-…` with the commit.
+6. Repositories → settings card: *A pull on a synced drive may take up to N minutes* (default 10); set 1 and pull a big drive clone → "Timed out" names 1 min.
+7. *Copy the output* → paste into a note: the same text as *Full output*.
+
 ## 2.43.0 — detailed check-in, check-in buttons
 
 1. Rehab page → *Morning check-in now*: the card opens in the corner with pain, feeling, medicines (a tick list with the names due this morning, if the sheet has a plan; else yes/no), *Where does it hurt* (collapsed list of 20 zones), *Numbness* 1-10 with *Left/Right*, note. *Send*.
