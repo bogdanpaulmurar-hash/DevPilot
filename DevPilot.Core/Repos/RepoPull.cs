@@ -62,7 +62,11 @@ public sealed class RepoPull(IGitRunner git)
     public static readonly TimeSpan StatusTimeout = TimeSpan.FromSeconds(30);
     public static readonly TimeSpan PullTimeout = TimeSpan.FromMinutes(3);
 
-    public async Task<RepoPullResult> PullAsync(string repo, CancellationToken ct = default)
+    /// <summary>The timeout for a clone on a synced drive: the setting, kept inside its limits.</summary>
+    public static TimeSpan SyncedTimeout(DevPilot.Models.RepoSettings s) =>
+        TimeSpan.FromMinutes(Math.Clamp(s.SyncedTimeoutMinutes, DevPilot.Models.RepoSettings.MinSyncedTimeout, DevPilot.Models.RepoSettings.MaxSyncedTimeout));
+
+    public async Task<RepoPullResult> PullAsync(string repo, CancellationToken ct = default, TimeSpan? timeout = null)
     {
         if (!Directory.Exists(repo) || !RepoScanner.IsRepo(repo))
             return Result(repo, RepoPullStatus.NotARepo, "The folder is not a git repository (any more).");
@@ -79,8 +83,8 @@ public sealed class RepoPull(IGitRunner git)
                 with { Output = RepoOutput.Step("git status --porcelain --untracked-files=no", status.StdOut, status.StdErr) };
 
         var before = RepoVersion.Read(repo);
-        var pull = await git.RunAsync(repo, ["pull", "--ff-only"], PullTimeout, ct).ConfigureAwait(false);
-        if (Problem(repo, pull) is { } failed) return failed with { Before = before, After = before, Output = RepoOutput.Step("git pull --ff-only", pull.StdOut, pull.StdErr) };
+        var pull = await git.RunAsync(repo, ["pull", "--ff-only"], timeout ?? PullTimeout, ct).ConfigureAwait(false);
+        if (Problem(repo, pull, timeout ?? PullTimeout) is { } failed) return failed with { Before = before, After = before, Output = RepoOutput.Step("git pull --ff-only", pull.StdOut, pull.StdErr) };
         var outcome = Classify(pull.ExitCode, pull.StdOut, pull.StdErr);
         var after = outcome == RepoPullStatus.Updated ? RepoVersion.Read(repo) : before;
         var message = Describe(outcome, pull.StdOut, pull.StdErr);
@@ -149,10 +153,12 @@ public sealed class RepoPull(IGitRunner git)
         return results;
     }
 
-    private static RepoPullResult? Problem(string repo, GitRun run)
+    private static RepoPullResult? Problem(string repo, GitRun run, TimeSpan? timeout = null)
     {
         if (run.GitMissing) return Result(repo, RepoPullStatus.GitMissing, "git was not found. Install Git for Windows and restart DevPilot.");
-        if (run.TimedOut) return Result(repo, RepoPullStatus.TimedOut, "git did not finish in time and was stopped.");
+        if (run.TimedOut) return Result(repo, RepoPullStatus.TimedOut, timeout is { } t
+            ? $"git did not finish in {Math.Max(1, (int)t.TotalMinutes)} min and was stopped. Use Repair → long timeout, or raise the limit for synced drives in the settings."
+            : "git did not finish in time and was stopped.");
         return null;
     }
 

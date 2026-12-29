@@ -89,6 +89,8 @@ public class RepoSettings
 {
     public const int MinInterval = 5;
     public const int MaxInterval = 1440;
+    public const int MinSyncedTimeout = 1;
+    public const int MaxSyncedTimeout = 120;
 
     /// <summary>Folder that holds the clones (searched a few levels deep). Empty = not set up.</summary>
     public string Root { get; set; } = string.Empty;
@@ -103,6 +105,8 @@ public class RepoSettings
     public bool WaitForSync { get; set; } = true;
     /// <summary>Seconds without changes in a clone's <c>.git</c> before it counts as synced.</summary>
     public int SyncQuietSeconds { get; set; } = 120;
+    /// <summary>Minutes a git pull may take on a clone on a synced drive (Google Drive is slow) before it is stopped as timed out.</summary>
+    public int SyncedTimeoutMinutes { get; set; } = 10;
     public DateTime? LastRun { get; set; }
     /// <summary>Per-repository settings (commands). A repository without an entry has git pull only.</summary>
     public List<RepoConfig> Items { get; set; } = [];

@@ -70,6 +70,7 @@
                                                     <Ellipse x:Name="Mark" Width="7" Height="7" Margin="0,0,6,0" VerticalAlignment="Center" Fill="Transparent"/>
                                                     <TextBlock Text="{Binding StatusText}" Style="{StaticResource Hint}"/>
 <Button Content="Full output" Margin="10,0,0,0" Padding="6,0" FontSize="11" Command="{Binding ShowOutputCommand}" ToolTip="Open everything the last action printed" Visibility="{Binding HasMessage, Converter={StaticResource BoolToVis}}"/>
+<Button Content="Repair…" Margin="6,0,0,0" Padding="6,0" FontSize="11" Command="{Binding RepairCommand}" ToolTip="Ready-made git actions for this repository: status, fetch, retry with a long timeout, switch branch, reset. The ones that fit the last problem come first." Visibility="{Binding CanRepair, Converter={StaticResource BoolToVis}}"/>
 <Button Content="Fix…" Margin="6,0,0,0" Padding="6,0" FontSize="11" Command="{Binding FixCommand}" ToolTip="Something blocks this repository (git sign-in, or changes not committed). Click to choose how to fix it." Visibility="{Binding CanFix, Converter={StaticResource BoolToVis}}"/>
                                                 </StackPanel>
                                                 <TextBlock Text="{Binding Message}" Cursor="Hand" ToolTip="Click for the full output" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="13,1,0,0"
@@ -224,6 +225,11 @@
                         <TextBlock Text="Synced when nothing in .git changed for" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <TextBox Text="{Binding Settings.SyncQuietSeconds, UpdateSourceTrigger=LostFocus}" Width="60"/>
                         <TextBlock Text="seconds (0 to 1800)" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <TextBlock Text="A pull on a synced drive may take up to" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox Text="{Binding Settings.SyncedTimeoutMinutes, UpdateSourceTrigger=LostFocus}" Width="60"/>
+                        <TextBlock Text="minutes (1 to 120), then it counts as timed out" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                     </StackPanel>
                     <TextBlock Style="{StaticResource Hint}" Margin="0,10,0,0" TextWrapping="Wrap"
                                Text="A clone on a synced drive is pulled only when the drive's temporary folders are empty, .git holds no conflict copy and nothing in .git changed for that time. DevPilot waits up to 3 minutes, then skips that copy ('drive still syncing'); the local copy is still pulled and installed. Work on a repository from one PC at a time. If git reports 'dubious ownership', run the command shown under that repository once."/>
