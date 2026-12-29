@@ -42,18 +42,18 @@ public static class RepoRepairs
 
     public static string Label(RepoRepairKind kind) => kind switch
     {
-        RepoRepairKind.Status => "git status",
-        RepoRepairKind.Fetch => "git fetch",
-        RepoRepairKind.PullLong => "git pull --ff-only, long timeout",
-        RepoRepairKind.CheckoutDefault => "git checkout main",
+        RepoRepairKind.Status => "Status",
+        RepoRepairKind.Fetch => "Fetch",
+        RepoRepairKind.PullLong => "Pull, long timeout",
+        RepoRepairKind.CheckoutDefault => "Checkout main",
         _ => "Reset to origin",
     };
 
     public static string Detail(RepoRepairKind kind) => kind switch
     {
-        RepoRepairKind.Status => "branch, changes, last commits",
-        RepoRepairKind.Fetch => "download only",
-        RepoRepairKind.PullLong => "up to 30 min",
+        RepoRepairKind.Status => "git status",
+        RepoRepairKind.Fetch => "git fetch",
+        RepoRepairKind.PullLong => "ff-only, 30 min",
         RepoRepairKind.CheckoutDefault => "switch branch",
         _ => "asks first",
     };
