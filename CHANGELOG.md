@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.55.1
+- **Breaks: the +5 / +10 / +15 min buttons work again when two reminders are due together.** A postponed longer reminder was merged straight back into the shorter one that was also due (and its due time pulled forward), so the notice came back at once and looked unchanged. A postponed reminder is now left out of that merge. Test: `A_postponed_longer_break_is_not_merged_back_by_a_shorter_one_that_is_due`. Not run on Windows (CI builds only).
+
 ## 2.55.0
 - **Rehab breaks use the whole exercise list.** The rehab break now rotates through every active exercise of the sheet (the physio package first, desk and chair ones before bed and standing), not only the desk ones, so the list from the phone app shows up in the laptop breaks too. A break that does not fit where you are can be skipped. A new switch on the Rehab page (*Include bed and standing exercises*, on by default, applies at the next sync) restores the desk-only pool. Exercises can still be added on the Rehab page (*New exercise*). Tests: `RehabRotationTests`, `RehabTests`. Not run on Windows (CI builds only).
 

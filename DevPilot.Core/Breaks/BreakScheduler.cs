@@ -40,6 +40,8 @@ public sealed class BreakScheduler
         /// <summary>The interval DueAt was computed with (minutes).</summary>
         public int Every;
         public int PostponedMinutes;
+        /// <summary>Set by a postpone; a postponed reminder is not merged back into a shorter one that is due.</summary>
+        public bool Postponed;
         public int? PendingEvery;
         public DateTime PendingSince;
     }
@@ -247,7 +249,7 @@ public sealed class BreakScheduler
         // A longer reminder due soon takes its place (the break includes the change of position).
         var window = TimeSpan.FromMinutes(Math.Clamp(s.MergeMinutes, 0, 30));
         var longer = ActiveRules()
-            .Where(r => Dur(r) > Dur(due) && _state[r.Id].DueAt <= _state[due.Id].DueAt + window)
+            .Where(r => Dur(r) > Dur(due) && !_state[r.Id].Postponed && _state[r.Id].DueAt <= _state[due.Id].DueAt + window)
             .OrderByDescending(Dur).FirstOrDefault();
         if (longer is not null)
         {
@@ -302,6 +304,7 @@ public sealed class BreakScheduler
         if (Current is null || minutes <= 0 || !PostponeChoices().Contains(minutes)) return false;
         var st = _state[Current.Id];
         st.DueAt = Max(st.DueAt, now) + TimeSpan.FromMinutes(minutes);
+        st.Postponed = true;
         // Postponing during a call or meeting does not use up the cap.
         if (!Blocked && Phase != BreakPhase.Deferred) st.PostponedMinutes += minutes;
         Current = null;

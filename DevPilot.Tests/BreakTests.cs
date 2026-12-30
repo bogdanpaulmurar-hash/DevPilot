@@ -45,6 +45,20 @@ public class BreakTests
     }
 
     [Fact]
+    public void A_postponed_longer_break_is_not_merged_back_by_a_shorter_one_that_is_due()
+    {
+        var p = Posture(); p.EveryMinutes = 48;
+        var s = new BreakScheduler(Settings(p, Long()));
+        Run(s, T0, T0.AddMinutes(46));
+        Assert.Equal("b", s.Current?.Id); // merged into the longer break
+        var at = T0.AddMinutes(46).AddSeconds(15);
+        Assert.True(s.Postpone(5, at));
+        var ev = Run(s, at.AddSeconds(15), at.AddMinutes(2));
+        Assert.DoesNotContain(ev, e => e.Rule.Id == "b");
+        Assert.True(s.DueAt("b") >= at.AddMinutes(5));
+    }
+
+    [Fact]
     public void Posture_due_close_to_a_longer_break_is_merged_into_it()
     {
         var p = Posture(); p.EveryMinutes = 48;
